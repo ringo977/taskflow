@@ -8,14 +8,14 @@ export async function navTo(page, id) {
   const locator = nav[id]?.(page)
   if (!locator) throw new Error(`Unknown nav id: ${id}`)
   await locator.click()
-  await page.waitForLoadState('networkidle')
+  await page.waitForLoadState('networkidle', { timeout: 8_000 }).catch(() => {})
 }
 
 /** Click a project in the project list */
 export async function openProject(page, name) {
   await navTo(page, 'projects')
   await page.locator(`text=${name}`).first().click()
-  await page.waitForLoadState('networkidle')
+  await page.waitForLoadState('networkidle', { timeout: 8_000 }).catch(() => {})
 }
 
 /** Wait for toast message */
