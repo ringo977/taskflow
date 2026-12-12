@@ -200,7 +200,7 @@ export default function BoardView({ tasks, secs, project, currentUser, myProject
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
               {editingSec === sec ? (
                 <input value={editSecName} onChange={e => setEditSecName(e.target.value)} autoFocus disabled={readOnly}
-                  style={{ fontSize: 12, fontWeight: 500, textTransform: 'uppercase', letterSpacing: '0.06em', flex: 1, padding: '2px 4px' }}
+                  style={{ fontSize: 13, fontWeight: 500, flex: 1, padding: '2px 4px' }}
                   onKeyDown={e => { if (e.key === 'Enter') renameSec(sec); if (e.key === 'Escape') setEditingSec(null) }}
                   onBlur={() => renameSec(sec)} />
               ) : (

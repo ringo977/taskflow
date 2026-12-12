@@ -300,6 +300,14 @@ mark { background: color-mix(in srgb, var(--c-warning) 25%, transparent); color:
   .board-container { padding: 12px 14px !important; gap: 12px !important; scroll-snap-type: x mandatory; scroll-padding: 0 14px; }
   .board-col { min-width: 84vw !important; width: 84vw !important; scroll-snap-align: start; }
 
+  /* Generic view padding */
+  .view-pad { padding: 16px 14px !important; }
+
+  /* Calendar — stack the upcoming list under the grid */
+  .cal-layout { flex-direction: column !important; padding: 12px 10px !important; }
+  .cal-upcoming { width: 100% !important; margin: 16px 0 0 !important; padding: 14px 4px 0 !important; border-left: none !important; border-top: 1px solid var(--bd3); }
+  .cal-overdue > .row-interactive:nth-of-type(n+3) { display: none; }
+
   /* Calendar — smaller cells */
   .cal-cell { min-height: 60px !important; padding: 2px !important; }
   .cal-chip { font-size: 11px !important; }

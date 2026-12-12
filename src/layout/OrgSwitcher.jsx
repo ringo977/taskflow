@@ -66,7 +66,7 @@ export default function OrgSwitcher({ orgs, activeOrgId, onSwitch, onAddOrg }) {
           border: '1px solid var(--bd2)', boxShadow: 'var(--shadow-lg)',
           zIndex: 500, padding: 10,
         }}>
-          <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--tx3)', textTransform: 'uppercase', letterSpacing: '0.06em', padding: '4px 8px', marginBottom: 6 }}>
+          <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--tx2)', padding: '4px 8px', marginBottom: 6 }}>
             {t.orgLabel ?? 'Organizations'}
           </div>
 
@@ -103,7 +103,7 @@ export default function OrgSwitcher({ orgs, activeOrgId, onSwitch, onAddOrg }) {
 
           {otherOrgs.length > 0 && (
             <div style={{ borderTop: '1px solid var(--bd3)', marginTop: 8, paddingTop: 8 }}>
-              <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--tx3)', textTransform: 'uppercase', letterSpacing: '0.06em', padding: '2px 10px', marginBottom: 4 }}>
+              <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--tx2)', padding: '2px 10px', marginBottom: 4 }}>
                 {t.otherOrgs ?? 'Other organizations'}
               </div>
               {otherOrgs.map(org => (

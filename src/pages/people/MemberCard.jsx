@@ -88,8 +88,6 @@ export default function MemberCard({ u, userTasks, projects, t }) {
             <div style={{
               fontSize: 12,
               color: 'var(--tx3)',
-              textTransform: 'uppercase',
-              letterSpacing: '0.04em',
             }}>
               {label}
             </div>
@@ -102,8 +100,6 @@ export default function MemberCard({ u, userTasks, projects, t }) {
           fontWeight: 600,
           color: 'var(--tx3)',
           marginBottom: 6,
-          textTransform: 'uppercase',
-          letterSpacing: '0.06em',
         }}>
           {t.projects}
         </div>

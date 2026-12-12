@@ -19,8 +19,7 @@ const CARD = {
 }
 
 const SECTION_TITLE = {
-  fontSize: 12, fontWeight: 600, color: 'var(--tx3)',
-  textTransform: 'uppercase', letterSpacing: '0.06em',
+  fontSize: 14, fontWeight: 600, color: 'var(--tx1)',
 }
 
 const STATUS_CFG = {

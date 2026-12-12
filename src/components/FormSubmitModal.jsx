@@ -170,7 +170,7 @@ export default function FormSubmitModal({ form, sections, onSubmit, onClose }) {
 
         <div style={{ display: 'flex', gap: 8, marginTop: 18 }}>
           <button onClick={handleSubmit}
-            style={{ fontSize: 13, padding: '8px 20px', background: 'var(--accent)', color: '#fff', border: 'none', borderRadius: 'var(--r1)', cursor: 'pointer', fontWeight: 500 }}>
+            style={{ fontSize: 13, padding: '8px 20px', background: 'var(--accent)', color: 'var(--on-accent)', border: 'none', borderRadius: 'var(--r1)', cursor: 'pointer', fontWeight: 500 }}>
             {t.formSubmit ?? 'Submit'}
           </button>
           <button onClick={onClose}

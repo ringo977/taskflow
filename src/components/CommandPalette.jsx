@@ -107,7 +107,7 @@ export default function CommandPalette({ tasks, projects, onOpenTask, onOpenProj
                 </div>
                 {item.detail && <div style={{ fontSize: 12, color: 'var(--tx3)' }}>{item.detail}</div>}
               </div>
-              <span style={{ fontSize: 12, color: 'var(--tx3)', textTransform: 'uppercase', letterSpacing: '0.04em', flexShrink: 0 }}>
+              <span style={{ fontSize: 13, color: 'var(--tx3)', flexShrink: 0 }}>
                 {item.type === 'task' ? 'task' : item.type === 'project' ? 'project' : ''}
               </span>
             </div>

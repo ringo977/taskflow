@@ -5,7 +5,7 @@ import { INITIAL_ORGS } from '@/data/orgs'
 import { signupOrgStorage } from '@/utils/storage'
 
 const inputStyle = { width: '100%', fontSize: '14px', padding: '10px 14px', borderRadius: 'var(--r1)' }
-const labelStyle = { fontSize: 12, color: 'var(--tx3)', display: 'block', marginBottom: 5, textTransform: 'uppercase', letterSpacing: '0.05em' }
+const labelStyle = { fontSize: 13, color: 'var(--tx3)', display: 'block', marginBottom: 5 }
 
 export default function LoginPage({ lang, setLang }) {
   const _t = useLang()

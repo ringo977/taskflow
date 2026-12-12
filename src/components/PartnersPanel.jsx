@@ -93,7 +93,7 @@ export default function PartnersPanel({
                     if (onDismissSuggestion) onDismissSuggestion(i)
                   } catch { /* handled by hook */ }
                 }}
-                style={{ fontSize: 12, padding: '2px 8px', background: 'var(--c-brand)', color: '#fff', border: 'none', borderRadius: 'var(--r1)', cursor: 'pointer', fontWeight: 600 }}
+                style={{ fontSize: 13, padding: '5px 10px', background: 'var(--bg-info)', color: 'var(--tx-info)', border: 'none', borderRadius: 'var(--r1)', cursor: 'pointer', fontWeight: 600 }}
               >
                 {t.createAndLink ?? 'Create & Link'}
               </button>
@@ -183,7 +183,7 @@ export default function PartnersPanel({
               {t.cancel}
             </button>
             <button onClick={handleSave}
-              style={{ fontSize: 12, padding: '4px 10px', background: 'var(--c-brand)', color: '#fff', border: 'none', borderRadius: 'var(--r1)', cursor: 'pointer', fontWeight: 600 }}>
+              style={{ fontSize: 13, padding: '5px 10px', background: 'var(--bg-info)', color: 'var(--tx-info)', border: 'none', borderRadius: 'var(--r1)', cursor: 'pointer', fontWeight: 600 }}>
               {editId ? (t.save ?? 'Save') : (t.addPartner ?? 'Add')}
             </button>
           </div>

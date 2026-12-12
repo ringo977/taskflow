@@ -229,7 +229,7 @@ function GoalEditor({ goal, pTasks, t, onSave, onCancel, onDelete }) {
       )}
 
       <div style={{ display: 'flex', gap: 6, marginTop: 2 }}>
-        <button onClick={handleSave} style={{ fontSize: 12, padding: '4px 12px', background: 'var(--accent)', color: '#fff', border: 'none', borderRadius: 'var(--r1)', cursor: 'pointer' }}>
+        <button onClick={handleSave} style={{ fontSize: 13, padding: '5px 10px', background: 'var(--bg-info)', color: 'var(--tx-info)', border: 'none', borderRadius: 'var(--r1)', cursor: 'pointer' }}>
           {goal ? (t.save ?? 'Save') : (t.add ?? 'Add')}
         </button>
         <button onClick={onCancel} style={{ fontSize: 12, padding: '4px 12px' }}>{t.cancel ?? 'Cancel'}</button>

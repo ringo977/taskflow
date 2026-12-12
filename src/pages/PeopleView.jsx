@@ -305,7 +305,7 @@ export default function PeopleView({ tasks, projects, currentUser, activeOrgId }
                 {ROLES.map(r => <option key={r} value={r}>{t[`role${r.charAt(0).toUpperCase() + r.slice(1)}`]}</option>)}
               </select>
               <button onClick={handleInvite} disabled={busy || !inviteEmail.trim()}
-                style={{ padding: '8px 20px', borderRadius: 'var(--r2)', border: 'none', background: 'var(--accent)', color: '#fff', fontSize: 13, fontWeight: 600, cursor: busy ? 'wait' : 'pointer', opacity: busy || !inviteEmail.trim() ? 0.5 : 1, display: 'flex', alignItems: 'center', gap: 6 }}>
+                style={{ padding: '8px 20px', borderRadius: 'var(--r2)', border: 'none', background: 'var(--accent)', color: 'var(--on-accent)', fontSize: 13, fontWeight: 600, cursor: busy ? 'wait' : 'pointer', opacity: busy || !inviteEmail.trim() ? 0.5 : 1, display: 'flex', alignItems: 'center', gap: 6 }}>
                 <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M14 2L7 14l-2-5-5-2L14 2z" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round"/></svg>
                 {t.invite}
               </button>
@@ -335,7 +335,7 @@ export default function PeopleView({ tasks, projects, currentUser, activeOrgId }
                     </div>
                   </div>
                   <button onClick={() => handleConfirmEmail(s.user_id)} disabled={busy}
-                    style={{ fontSize: 12, padding: '4px 12px', border: 'none', borderRadius: 'var(--r1)', background: 'var(--c-success)', color: '#fff', cursor: 'pointer', fontWeight: 600, opacity: busy ? 0.5 : 1, whiteSpace: 'nowrap' }}>
+                    style={{ fontSize: 13, padding: '5px 10px', border: 'none', borderRadius: 'var(--r1)', background: 'var(--bg-success)', color: 'var(--tx-success)', cursor: 'pointer', fontWeight: 600, opacity: busy ? 0.5 : 1, whiteSpace: 'nowrap' }}>
                     {t.confirmEmail ?? 'Confirm'}
                   </button>
                 </div>
@@ -360,7 +360,7 @@ export default function PeopleView({ tasks, projects, currentUser, activeOrgId }
                   </div>
                   <div style={{ display: 'flex', gap: 6 }}>
                     <button onClick={() => handleApprove(req.id)} disabled={busy}
-                      style={{ fontSize: 12, padding: '4px 12px', border: 'none', borderRadius: 'var(--r1)', background: 'var(--c-success)', color: '#fff', cursor: 'pointer', fontWeight: 600, opacity: busy ? 0.5 : 1 }}>
+                      style={{ fontSize: 13, padding: '5px 10px', border: 'none', borderRadius: 'var(--r1)', background: 'var(--bg-success)', color: 'var(--tx-success)', cursor: 'pointer', fontWeight: 600, opacity: busy ? 0.5 : 1 }}>
                       {t.approve ?? 'Approve'}
                     </button>
                     <button onClick={() => handleReject(req.id)} disabled={busy}
@@ -385,7 +385,7 @@ export default function PeopleView({ tasks, projects, currentUser, activeOrgId }
             {ROLES.map(r => <option key={r} value={r}>{t[`role${r.charAt(0).toUpperCase() + r.slice(1)}`]}</option>)}
           </select>
           <button onClick={handleBulkRoleChange} disabled={busy}
-            style={{ fontSize: 12, fontWeight: 500, padding: '4px 12px', border: 'none', borderRadius: 'var(--r1)', background: 'var(--accent)', color: '#fff', cursor: 'pointer', opacity: busy ? 0.5 : 1 }}>
+            style={{ fontSize: 13, fontWeight: 500, padding: '5px 10px', border: 'none', borderRadius: 'var(--r1)', background: 'var(--bg-info)', color: 'var(--tx-info)', cursor: 'pointer', opacity: busy ? 0.5 : 1 }}>
             {t.bulkChangeRole}
           </button>
           <button onClick={() => setSelectedIds(new Set())}
@@ -408,12 +408,12 @@ export default function PeopleView({ tasks, projects, currentUser, activeOrgId }
             <div />
             <SortHeader label={t.lastName ?? 'Last name'} field="last" sortField={sortField} sortDir={sortDir} onSort={handleSort} />
             <SortHeader label={t.firstName ?? 'First name'} field="first" sortField={sortField} sortDir={sortDir} onSort={handleSort} />
-            <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--tx3)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Email</div>
+            <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--tx2)' }}>Email</div>
             <SortHeader label="Role" field="role" sortField={sortField} sortDir={sortDir} onSort={handleSort} />
             <SortHeader label={t.openTasks} field="open" sortField={sortField} sortDir={sortDir} onSort={handleSort} style={{ justifyContent: 'center' }} />
             <SortHeader label={t.overdueLabel} field="overdue" sortField={sortField} sortDir={sortDir} onSort={handleSort} style={{ justifyContent: 'center' }} />
             <SortHeader label={t.completed} field="done" sortField={sortField} sortDir={sortDir} onSort={handleSort} style={{ justifyContent: 'center' }} />
-            <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--tx3)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t.projects}</div>
+            <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--tx2)' }}>{t.projects}</div>
             {editing && <div />}
           </div>
 

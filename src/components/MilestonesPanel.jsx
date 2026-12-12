@@ -138,7 +138,7 @@ export default function MilestonesPanel({
         <div style={{ ...sectionTitleStyle }}>{t.milestones ?? 'Milestones'}</div>
         {canManage && !showForm && (
           <button onClick={() => setShowForm(true)}
-            style={{ fontSize: 12, padding: '3px 10px', background: 'var(--c-success, #4CAF50)', color: '#fff', border: 'none', borderRadius: 'var(--r1)', cursor: 'pointer', fontWeight: 600 }}>
+            style={{ fontSize: 13, padding: '5px 10px', background: 'var(--bg-success)', color: 'var(--tx-success)', border: 'none', borderRadius: 'var(--r1)', cursor: 'pointer', fontWeight: 600 }}>
             + {t.addMilestone ?? 'Add MS'}
           </button>
         )}
@@ -183,7 +183,7 @@ export default function MilestonesPanel({
                 <>
                   <button onClick={e => { e.stopPropagation(); onSave({ id: ms.id, status: 'achieved' }) }}
                     title={t.approveMilestone ?? 'Approve'}
-                    style={{ fontSize: 12, padding: '1px 6px', background: 'var(--c-success)', color: '#fff', border: 'none', borderRadius: 3, cursor: 'pointer', fontWeight: 600 }}>
+                    style={{ fontSize: 13, padding: '5px 10px', background: 'var(--bg-success)', color: 'var(--tx-success)', border: 'none', borderRadius: 'var(--r1)', cursor: 'pointer', fontWeight: 600 }}>
                     ✓
                   </button>
                   <button onClick={e => { e.stopPropagation(); onSave({ id: ms.id, status: 'missed' }) }}
@@ -211,7 +211,7 @@ export default function MilestonesPanel({
               <div style={{ padding: '10px 12px', background: 'var(--bg2)', borderTop: '1px solid var(--bd3)' }}>
                 {ms.description && (
                   <div style={{ fontSize: 12, color: 'var(--tx2)', marginBottom: 8, lineHeight: 1.5 }}>
-                    <span style={{ fontWeight: 600, color: 'var(--tx3)', fontSize: 12, textTransform: 'uppercase' }}>{t.msMeansOfVerification ?? 'Means of verification'}</span><br />
+                    <span style={{ fontWeight: 600, color: 'var(--tx2)', fontSize: 13 }}>{t.msMeansOfVerification ?? 'Means of verification'}</span><br />
                     {ms.description}
                   </div>
                 )}
@@ -305,7 +305,7 @@ export default function MilestonesPanel({
               {t.cancel}
             </button>
             <button onClick={handleSave}
-              style={{ fontSize: 12, padding: '4px 10px', background: 'var(--c-success, #4CAF50)', color: '#fff', border: 'none', borderRadius: 'var(--r1)', cursor: 'pointer', fontWeight: 600 }}>
+              style={{ fontSize: 13, padding: '5px 10px', background: 'var(--bg-success)', color: 'var(--tx-success)', border: 'none', borderRadius: 'var(--r1)', cursor: 'pointer', fontWeight: 600 }}>
               {editId ? (t.save ?? 'Save') : (t.addMilestone ?? 'Add MS')}
             </button>
           </div>

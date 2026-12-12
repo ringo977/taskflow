@@ -80,7 +80,7 @@ export default function MilestoneMigrationHelper({
         <input value={quickName} onChange={e => setQuickName(e.target.value)}
           placeholder={t.msName ?? 'Name'} style={{ ...inputStyle, flex: 1 }} />
         <button onClick={handleQuickCreate}
-          style={{ fontSize: 12, padding: '4px 10px', background: 'var(--c-success, #4CAF50)', color: '#fff', border: 'none', borderRadius: 'var(--r1)', cursor: 'pointer', fontWeight: 600, whiteSpace: 'nowrap' }}>
+          style={{ fontSize: 13, padding: '5px 10px', background: 'var(--bg-success)', color: 'var(--tx-success)', border: 'none', borderRadius: 'var(--r1)', cursor: 'pointer', fontWeight: 600, whiteSpace: 'nowrap' }}>
           + {t.addMilestone ?? 'Add MS'}
         </button>
       </div>

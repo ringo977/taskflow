@@ -65,7 +65,7 @@ export default function TaskPanel({ task, projects, allTasks = [], currentUser, 
     }
   }, [menuOpen])
 
-  const sectionTitle = { fontSize: 12, fontWeight: 600, color: 'var(--tx3)', textTransform: 'uppercase', letterSpacing: '0.06em' }
+  const sectionTitle = { fontSize: 13, fontWeight: 600, color: 'var(--tx2)' }
 
   const TABS = [
     ['details',   t.tabDetails   ?? 'Details'],

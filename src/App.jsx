@@ -80,7 +80,6 @@ function App() {
   const pSecs = secs[pid] ?? ['To Do', 'In Progress', 'Done']
   const pTasks = tasks.filter(t => t.pid === pid)
   const selTask = tasks.find(t => t.id === ui.selId)
-  const showCtx = ['projects', 'portfolios'].includes(nav)
 
   // Shared UI bag for child components
   const uiBag = {
@@ -104,7 +103,12 @@ function App() {
         {/* ── Sidebar: navigation + project list (drawer on phones) ── */}
         <div className={`app-sidebar${mobileSidebar ? ' open' : ''}`}>
           <Sidebar dbStatus={dbStatus}
-            active={nav} onNav={(n) => { goNav(n); setMobileSidebar(false) }}
+            active={nav} onNav={(n) => {
+              // "Projects" with nothing selected would render an empty project: open the first one
+              if (n === 'projects' && !proj && projs[0]) selProj(projs[0].id)
+              else goNav(n)
+              setMobileSidebar(false)
+            }}
             currentUser={user} onLogout={async () => { await signOut(); setUser(null); setOrgs(INITIAL_ORGS) }}
             lang={lang} setLang={setLang} theme={theme} setTheme={setTheme}
             orgs={orgs} activeOrgId={activeOrgId}
@@ -112,7 +116,7 @@ function App() {
           >
             <Suspense fallback={null}>
               <ContextSidebar navId={nav === 'portfolios' ? 'portfolios' : 'projects'}
-                projects={projs} portfolios={ports} selPid={showCtx ? pid : null}
+                projects={projs} portfolios={ports} selPid={nav === 'projects' ? pid : null}
                 onSelProj={(id) => { selProj(id); setMobileSidebar(false) }}
                 onAddProject={() => { ui.setShowNewProj(true); setMobileSidebar(false) }}
                 currentUser={user} myProjectRoles={myProjectRoles}

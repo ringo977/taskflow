@@ -21,8 +21,7 @@ const CARD = {
 }
 
 const SECTION_TITLE = {
-  fontSize: 12, fontWeight: 600, color: 'var(--tx3)',
-  textTransform: 'uppercase', letterSpacing: '0.06em',
+  fontSize: 14, fontWeight: 600, color: 'var(--tx1)',
 }
 
 const PRI_COLORS = { high: 'var(--c-danger)', medium: 'var(--c-warning)', low: 'var(--c-lime, #8BC34A)' }
@@ -330,7 +329,7 @@ export default function ProjectDashboard({
   if (!proj) return null
 
   return (
-    <div style={{ flex: 1, overflow: 'auto', padding: '22px 26px' }}>
+    <div className="view-pad" style={{ flex: 1, overflow: 'auto', padding: '22px 26px' }}>
       {/* ── Top: status + KPI row + customize ─────────────── */}
       <div style={{ display: 'flex', gap: 14, marginBottom: 18, flexWrap: 'wrap', alignItems: 'center' }}>
         {/* Status badge */}
@@ -357,20 +356,20 @@ export default function ProjectDashboard({
         {/* Overdue KPI */}
         <div style={{ ...CARD, minWidth: 100, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center' }}>
           <span style={{ fontSize: 22, fontWeight: 600, color: odCount > 0 ? 'var(--c-danger)' : 'var(--c-success)' }}>{odCount}</span>
-          <span style={{ fontSize: 12, color: 'var(--tx3)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t.overdue ?? 'Overdue'}</span>
+          <span style={{ fontSize: 13, color: 'var(--tx3)' }}>{t.overdue ?? 'Overdue'}</span>
         </div>
 
         {/* Customize button */}
         <button onClick={() => setEditing(e => !e)}
           style={{ fontSize: 12, padding: '6px 12px', border: '1px solid var(--bd3)', borderRadius: 'var(--r1)',
             background: editing ? 'var(--c-brand)' : 'transparent',
-            color: editing ? '#fff' : 'var(--tx3)', cursor: 'pointer', alignSelf: 'center' }}>
+            color: editing ? 'var(--on-accent)' : 'var(--tx3)', cursor: 'pointer', alignSelf: 'center', whiteSpace: 'nowrap' }}>
           {editing ? (t.doneEditing ?? '✓ Done') : (t.editDashboard ?? '⚙ Customize')}
         </button>
       </div>
 
       {/* ── Configurable widget grid ──────────────────────── */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16 }}>
+      <div className="dash-widgets" style={{ display: 'flex', flexWrap: 'wrap', gap: 16 }}>
         {layout.map((widget, idx) => {
           const reg = PROJECT_WIDGET_REGISTRY.find(r => r.id === widget.id)
           const width = widget.size === 'full' ? '100%' : 'calc(50% - 8px)'

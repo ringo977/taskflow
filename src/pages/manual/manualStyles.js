@@ -30,7 +30,7 @@ export const S = {
     flex: 1, minWidth: 0, paddingTop: 32,
   },
   tocTitle: {
-    fontSize: 12, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.5px',
+    fontSize: 13, fontWeight: 600,
     color: 'var(--tx3)', margin: '0 0 12px',
   },
   tocLink: (active) => ({

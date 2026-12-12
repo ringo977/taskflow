@@ -122,7 +122,7 @@ function ProjectContent({
  * MainContent — dispatches to the correct page/view based on `nav`.
  */
 export default function MainContent({
-  nav, proj, pid, view, setView, tasks, pTasks, pSecs, projs, ports,
+  nav, proj, view, setView, tasks, pTasks, pSecs, projs, ports,
   secs, filters, setFilters, user, orgLoading, myProjectRoles, lang, tr,
   actions, ui,
 }) {
@@ -143,7 +143,7 @@ export default function MainContent({
       <div style={{ padding: 32, textAlign: 'center', color: 'var(--tx2)' }}>
         <div style={{ fontSize: 15, fontWeight: 500, marginBottom: 8 }}>Something went wrong</div>
         <div style={{ fontSize: 12, color: 'var(--tx3)', marginBottom: 16 }}>{error?.message}</div>
-        <button onClick={reset} style={{ padding: '6px 16px', background: 'var(--accent)', color: '#fff', border: 'none', borderRadius: 'var(--r1)', cursor: 'pointer', fontSize: 12 }}>
+        <button onClick={reset} style={{ padding: '6px 16px', background: 'var(--accent)', color: 'var(--on-accent)', border: 'none', borderRadius: 'var(--r1)', cursor: 'pointer', fontSize: 12 }}>
           Reload view
         </button>
       </div>
@@ -153,9 +153,7 @@ export default function MainContent({
         {nav === 'home' && <HomeDashboard tasks={tasks} projects={projs} secs={secs} currentUser={user} onOpen={setSelId} onNav={ui.goNav} lang={lang} orgId={ui.activeOrgId} />}
         {nav === 'projects' && projectContent}
         {nav === 'portfolios' && (
-          proj && projs.find(p => p.id === pid)
-            ? projectContent
-            : <PortfoliosView portfolios={ports} projects={projs} tasks={tasks} onSelProj={selProj}
+          <PortfoliosView portfolios={ports} projects={projs} tasks={tasks} onSelProj={selProj}
                 onAddPortfolio={addPortfolio} onDeletePortfolio={delPortfolio} onArchivePortfolio={archivePortfolio} currentUser={user} />
         )}
         {nav === 'mytasks' && (

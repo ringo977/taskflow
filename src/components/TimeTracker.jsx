@@ -117,7 +117,7 @@ export default function TimeTracker({ task, currentUser, onUpd, sectionTitle }) 
         ) : (
           <>
             <button onClick={startTimer}
-              style={{ fontSize: 12, padding: '4px 12px', background: 'var(--c-success)', color: '#fff', border: 'none', borderRadius: 'var(--r1)', cursor: 'pointer', fontWeight: 500 }}>
+              style={{ fontSize: 13, padding: '5px 10px', background: 'var(--bg-success)', color: 'var(--tx-success)', border: 'none', borderRadius: 'var(--r1)', cursor: 'pointer', fontWeight: 500 }}>
               ▶ {t.startTimer ?? 'Start'}
             </button>
             <button onClick={() => setShowManual(!showManual)}
@@ -140,7 +140,7 @@ export default function TimeTracker({ task, currentUser, onUpd, sectionTitle }) 
           <input value={manualNote} onChange={e => setManualNote(e.target.value)}
             placeholder={t.timeNote ?? 'Note (optional)'} style={{ flex: 1, fontSize: 12, padding: '4px 6px', minWidth: 80 }} />
           <button onClick={addManual}
-            style={{ fontSize: 12, padding: '4px 10px', background: 'var(--accent)', color: '#fff', border: 'none', borderRadius: 'var(--r1)', cursor: 'pointer' }}>
+            style={{ fontSize: 13, padding: '5px 10px', background: 'var(--bg-info)', color: 'var(--tx-info)', border: 'none', borderRadius: 'var(--r1)', cursor: 'pointer' }}>
             {t.add ?? 'Add'}
           </button>
         </div>

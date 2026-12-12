@@ -41,7 +41,7 @@ export default function RulesPanel({ project, sections = [], onUpdProj, sectionT
         <div style={sectionTitleStyle}>{t.rules ?? 'Rules'}</div>
         {!adding && (
           <button onClick={() => { setAdding(true); setEditId(null) }}
-            style={{ fontSize: 12, color: '#fff', background: 'var(--accent)', border: 'none', borderRadius: 'var(--r1)', padding: '4px 10px', cursor: 'pointer', fontWeight: 500 }}>
+            style={{ fontSize: 13, color: 'var(--tx-info)', background: 'var(--bg-info)', border: 'none', borderRadius: 'var(--r1)', padding: '5px 10px', cursor: 'pointer', fontWeight: 500 }}>
             + {t.add ?? 'Add'}
           </button>
         )}

@@ -72,7 +72,7 @@ export default function TrashView({ orgId, onReload }) {
 
       {data.portfolios.length > 0 && (
         <div style={{ background: 'var(--bg1)', borderRadius: 'var(--r2)', border: '1px solid var(--bd3)', marginBottom: 16, overflow: 'hidden' }}>
-          <div style={{ padding: '10px 14px', fontSize: 12, fontWeight: 600, color: 'var(--tx3)', textTransform: 'uppercase', letterSpacing: '0.06em', borderBottom: '1px solid var(--bd3)' }}>
+          <div style={{ padding: '10px 14px', fontSize: 13, fontWeight: 600, color: 'var(--tx2)', borderBottom: '1px solid var(--bd3)' }}>
             {t.portfolios}
           </div>
           {data.portfolios.map(p => (
@@ -85,7 +85,7 @@ export default function TrashView({ orgId, onReload }) {
 
       {data.projects.length > 0 && (
         <div style={{ background: 'var(--bg1)', borderRadius: 'var(--r2)', border: '1px solid var(--bd3)', marginBottom: 16, overflow: 'hidden' }}>
-          <div style={{ padding: '10px 14px', fontSize: 12, fontWeight: 600, color: 'var(--tx3)', textTransform: 'uppercase', letterSpacing: '0.06em', borderBottom: '1px solid var(--bd3)' }}>
+          <div style={{ padding: '10px 14px', fontSize: 13, fontWeight: 600, color: 'var(--tx2)', borderBottom: '1px solid var(--bd3)' }}>
             {t.projects}
           </div>
           {data.projects.map(p => (
@@ -98,7 +98,7 @@ export default function TrashView({ orgId, onReload }) {
 
       {data.tasks.length > 0 && (
         <div style={{ background: 'var(--bg1)', borderRadius: 'var(--r2)', border: '1px solid var(--bd3)', marginBottom: 16, overflow: 'hidden' }}>
-          <div style={{ padding: '10px 14px', fontSize: 12, fontWeight: 600, color: 'var(--tx3)', textTransform: 'uppercase', letterSpacing: '0.06em', borderBottom: '1px solid var(--bd3)' }}>
+          <div style={{ padding: '10px 14px', fontSize: 13, fontWeight: 600, color: 'var(--tx2)', borderBottom: '1px solid var(--bd3)' }}>
             Tasks
           </div>
           {data.tasks.map(tk => (

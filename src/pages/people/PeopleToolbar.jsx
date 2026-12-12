@@ -92,8 +92,6 @@ export function SortHeader({ label, field, sortField, sortDir, onSort, style }) 
         fontSize: 12,
         fontWeight: 600,
         color: active ? 'var(--accent)' : 'var(--tx3)',
-        textTransform: 'uppercase',
-        letterSpacing: '0.05em',
         whiteSpace: 'nowrap',
         ...style,
       }}>

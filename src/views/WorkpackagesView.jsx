@@ -35,8 +35,7 @@ const CARD = {
 }
 
 const SECTION_TITLE = {
-  fontSize: 12, fontWeight: 600, color: 'var(--tx3)',
-  textTransform: 'uppercase', letterSpacing: '0.06em',
+  fontSize: 14, fontWeight: 600, color: 'var(--tx1)',
 }
 
 const WP_VIEWS = [
@@ -231,16 +230,16 @@ export default function WorkpackagesView({
       <div style={{ display: 'flex', gap: 12, marginBottom: 18, flexWrap: 'wrap' }}>
         <div style={{ ...CARD, padding: '12px 18px', display: 'flex', alignItems: 'center', gap: 8 }}>
           <span style={{ fontSize: 20, fontWeight: 600, color: 'var(--tx1)' }}>{wpList.length}</span>
-          <span style={{ fontSize: 12, color: 'var(--tx3)', textTransform: 'uppercase' }}>{t.workpackages ?? 'Workpackages'}</span>
+          <span style={{ fontSize: 13, color: 'var(--tx3)' }}>{t.workpackages ?? 'Workpackages'}</span>
         </div>
         <div style={{ ...CARD, padding: '12px 18px', display: 'flex', alignItems: 'center', gap: 8 }}>
           <span style={{ fontSize: 20, fontWeight: 600, color: 'var(--tx1)' }}>{pTasks.length}</span>
-          <span style={{ fontSize: 12, color: 'var(--tx3)', textTransform: 'uppercase' }}>{t.totalTasks ?? 'Tasks'}</span>
+          <span style={{ fontSize: 13, color: 'var(--tx3)' }}>{t.totalTasks ?? 'Tasks'}</span>
         </div>
         {unassigned.length > 0 && (
           <div style={{ ...CARD, padding: '12px 18px', display: 'flex', alignItems: 'center', gap: 8 }}>
             <span style={{ fontSize: 20, fontWeight: 600, color: 'var(--c-warning)' }}>{unassigned.length}</span>
-            <span style={{ fontSize: 12, color: 'var(--tx3)', textTransform: 'uppercase' }}>{t.wpUnassigned ?? 'Unassigned'}</span>
+            <span style={{ fontSize: 13, color: 'var(--tx3)' }}>{t.wpUnassigned ?? 'Unassigned'}</span>
           </div>
         )}
       </div>

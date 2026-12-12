@@ -106,7 +106,7 @@ export default function ProjectOverview({
     setResTitle(''); setResUrl(''); setAddRes(false)
   }
 
-  const sectionTitleStyle = { fontSize: 12, fontWeight: 600, color: 'var(--tx3)', textTransform: 'uppercase', letterSpacing: '0.06em' }
+  const sectionTitleStyle = { fontSize: 13, fontWeight: 600, color: 'var(--tx2)' }
   const CARD = { background: 'var(--bg1)', borderRadius: 'var(--r2)', border: '1px solid var(--bd3)', padding: '18px 20px', boxShadow: 'var(--shadow-sm)' }
   const CARD_COMPACT = { ...CARD, padding: '16px 18px' }
 

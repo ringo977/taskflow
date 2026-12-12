@@ -124,7 +124,7 @@ export default function WorkpackagesPanel({
         <div style={{ ...sectionTitleStyle }}>{t.workpackages ?? 'Workpackages'}</div>
         {canManage && !showForm && (
           <button onClick={() => setShowForm(true)}
-            style={{ fontSize: 12, padding: '3px 10px', background: 'var(--c-brand)', color: '#fff', border: 'none', borderRadius: 'var(--r1)', cursor: 'pointer', fontWeight: 600 }}>
+            style={{ fontSize: 13, padding: '5px 10px', background: 'var(--bg-info)', color: 'var(--tx-info)', border: 'none', borderRadius: 'var(--r1)', cursor: 'pointer', fontWeight: 600 }}>
             + {t.addWorkpackage ?? 'Add WP'}
           </button>
         )}
@@ -281,7 +281,7 @@ export default function WorkpackagesPanel({
               {t.cancel}
             </button>
             <button onClick={handleSave}
-              style={{ fontSize: 12, padding: '4px 10px', background: 'var(--c-brand)', color: '#fff', border: 'none', borderRadius: 'var(--r1)', cursor: 'pointer', fontWeight: 600 }}>
+              style={{ fontSize: 13, padding: '5px 10px', background: 'var(--bg-info)', color: 'var(--tx-info)', border: 'none', borderRadius: 'var(--r1)', cursor: 'pointer', fontWeight: 600 }}>
               {editId ? (t.save ?? 'Save') : (t.addWorkpackage ?? 'Add WP')}
             </button>
           </div>

@@ -49,7 +49,7 @@ export default function FilterBar({ filters, setFilters, tasks = [], orgId, proj
           <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M1 3h14M3 8h10M5 13h6" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round"/></svg>
           {t.filters ?? 'Filters'}
           {activeCount > 0 && (
-            <span style={{ background: 'var(--accent)', color: '#fff', borderRadius: 8, padding: '1px 6px', fontSize: 12, fontWeight: 600, minWidth: 16, textAlign: 'center' }}>{activeCount}</span>
+            <span style={{ background: 'var(--accent)', color: 'var(--on-accent)', borderRadius: 8, padding: '1px 6px', fontSize: 12, fontWeight: 600, minWidth: 16, textAlign: 'center' }}>{activeCount}</span>
           )}
         </button>
         {/* Always show search even when collapsed */}

@@ -58,7 +58,7 @@ export default function FormsPanel({ project, sections = [], onUpdProj, sectionT
         <div style={sectionTitleStyle}>{t.forms ?? 'Forms'}</div>
         {!adding && (
           <button onClick={() => { setAdding(true); setEditId(null) }}
-            style={{ fontSize: 12, color: '#fff', background: 'var(--accent)', border: 'none', borderRadius: 'var(--r1)', padding: '4px 10px', cursor: 'pointer', fontWeight: 500 }}>
+            style={{ fontSize: 13, color: 'var(--tx-info)', background: 'var(--bg-info)', border: 'none', borderRadius: 'var(--r1)', padding: '5px 10px', cursor: 'pointer', fontWeight: 500 }}>
             + {t.add ?? 'Add'}
           </button>
         )}
@@ -139,7 +139,7 @@ function FormEditor({ form, sections, t, onSave, onCancel, onDelete }) {
 
   const inputStyle = { fontSize: 12, padding: '6px 9px', borderRadius: 'var(--r1)', border: '1px solid var(--bd3)', background: 'var(--bg1)', color: 'var(--tx1)', width: '100%' }
   const selectStyle = { ...inputStyle, cursor: 'pointer' }
-  const labelStyle = { fontSize: 12, color: 'var(--tx3)', marginBottom: 3, display: 'block', fontWeight: 500, textTransform: 'uppercase', letterSpacing: '0.5px' }
+  const labelStyle = { fontSize: 13, color: 'var(--tx3)', marginBottom: 3, display: 'block', fontWeight: 500 }
   const sectionStyle = { padding: '10px 12px', background: 'var(--bg1)', borderRadius: 'var(--r1)', border: '1px solid var(--bd3)' }
 
   const addField = () => {
@@ -250,7 +250,7 @@ function FormEditor({ form, sections, t, onSave, onCancel, onDelete }) {
       {/* Buttons */}
       <div style={{ display: 'flex', gap: 6, marginTop: 2 }}>
         <button onClick={handleSave}
-          style={{ fontSize: 12, padding: '5px 14px', background: 'var(--accent)', color: '#fff', border: 'none', borderRadius: 'var(--r1)', cursor: 'pointer', fontWeight: 500 }}>
+          style={{ fontSize: 12, padding: '5px 14px', background: 'var(--accent)', color: 'var(--on-accent)', border: 'none', borderRadius: 'var(--r1)', cursor: 'pointer', fontWeight: 500 }}>
           {form ? (t.save ?? 'Save') : (t.add ?? 'Add')}
         </button>
         <button onClick={onCancel}
@@ -420,7 +420,7 @@ function FormPreview({ name, description, fields, t }) {
         ))}
       </div>
 
-      <button disabled style={{ marginTop: 12, fontSize: 12, padding: '6px 16px', background: 'var(--accent)', color: '#fff', border: 'none', borderRadius: 'var(--r1)', opacity: 0.6 }}>
+      <button disabled style={{ marginTop: 12, fontSize: 12, padding: '6px 16px', background: 'var(--accent)', color: 'var(--on-accent)', border: 'none', borderRadius: 'var(--r1)', opacity: 0.6 }}>
         {t.formSubmit ?? 'Submit'}
       </button>
     </div>

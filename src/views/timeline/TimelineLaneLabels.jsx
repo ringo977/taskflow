@@ -6,7 +6,7 @@ import { ROW_H, SEC_H } from './timelineUtils'
 export default function TimelineLaneLabels({ grp, tasks, getProj, onOpen }) {
   return (
     <div>
-      <div style={{ height: SEC_H, display: 'flex', alignItems: 'center', padding: '0 12px', background: 'var(--bg2)', borderBottom: grp.color ? `2px solid ${grp.color}` : '1px solid var(--bd3)', fontSize: 12, fontWeight: 600, color: grp.color ?? 'var(--tx2)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{grp.label}</div>
+      <div style={{ height: SEC_H, display: 'flex', alignItems: 'center', padding: '0 12px', background: 'var(--bg2)', borderBottom: grp.color ? `2px solid ${grp.color}` : '1px solid var(--bd3)', fontSize: 13, fontWeight: 600, color: grp.color ?? 'var(--tx2)' }}>{grp.label}</div>
       {grp.tasks.map(task => {
         const p = getProj(task.pid)
         const ov = isOverdue(task.due) && !task.done
