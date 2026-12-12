@@ -1,5 +1,6 @@
 import { Component } from 'react'
 import { logger } from '@/utils/logger'
+import { isChunkLoadError, reloadForNewVersion } from '@/utils/chunkReload'
 
 const log = logger('ErrorBoundary')
 
@@ -29,6 +30,9 @@ export default class ErrorBoundary extends Component {
   }
 
   componentDidCatch(error, errorInfo) {
+    // Stale lazy chunk after a deploy: a full reload fetches the new version.
+    // Resetting the boundary would only retry the same missing file.
+    if (isChunkLoadError(error) && reloadForNewVersion()) return
     log.error('Uncaught render error:', error, errorInfo)
     this.props.onError?.(error, errorInfo)
   }

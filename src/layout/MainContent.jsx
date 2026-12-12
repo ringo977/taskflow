@@ -1,4 +1,5 @@
 import { lazy, Suspense, useState } from 'react'
+import { isChunkLoadError } from '@/utils/chunkReload'
 import ErrorBoundary from '@/components/ErrorBoundary'
 import FilterBar from '@/components/FilterBar'
 
@@ -139,15 +140,25 @@ export default function MainContent({
   )
 
   return (
-    <ErrorBoundary fallback={(error, reset) => (
-      <div style={{ padding: 32, textAlign: 'center', color: 'var(--tx2)' }}>
-        <div style={{ fontSize: 15, fontWeight: 500, marginBottom: 8 }}>Something went wrong</div>
-        <div style={{ fontSize: 12, color: 'var(--tx3)', marginBottom: 16 }}>{error?.message}</div>
-        <button onClick={reset} style={{ padding: '6px 16px', background: 'var(--accent)', color: 'var(--on-accent)', border: 'none', borderRadius: 'var(--r1)', cursor: 'pointer', fontSize: 12 }}>
-          Reload view
-        </button>
-      </div>
-    )}>
+    <ErrorBoundary fallback={(error, reset) => {
+      // A lazy chunk that no longer exists means a new version was deployed:
+      // only a full page reload can recover (see utils/chunkReload).
+      const stale = isChunkLoadError(error)
+      const it = lang === 'it'
+      return (
+        <div style={{ padding: 32, textAlign: 'center', color: 'var(--tx2)' }}>
+          <div style={{ fontSize: 16, fontWeight: 600, marginBottom: 8 }}>
+            {stale ? (it ? 'È disponibile una nuova versione' : 'A new version is available') : (it ? 'Qualcosa è andato storto' : 'Something went wrong')}
+          </div>
+          <div style={{ fontSize: 13, color: 'var(--tx3)', marginBottom: 16 }}>
+            {stale ? (it ? 'Aggiorna la pagina per continuare.' : 'Refresh the page to continue.') : error?.message}
+          </div>
+          <button className="btn-primary" onClick={stale ? () => window.location.reload() : reset} style={{ padding: '8px 18px' }}>
+            {stale ? (it ? 'Aggiorna' : 'Refresh') : (it ? 'Riprova' : 'Reload view')}
+          </button>
+        </div>
+      )
+    }}>
     <Suspense fallback={<ChunkFallback />}>
       <div className="mobile-main" style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', minWidth: 0, position: 'relative' }}>
         {nav === 'home' && <HomeDashboard tasks={tasks} projects={projs} secs={secs} currentUser={user} onOpen={setSelId} onNav={ui.goNav} lang={lang} orgId={ui.activeOrgId} />}
