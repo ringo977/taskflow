@@ -116,9 +116,6 @@ describe('useUIState', () => {
 
       expect(result.current.showAdd).toBe(false)
       expect(result.current.addDue).toBe('')
-      expect(result.current.aiLoad).toBe(false)
-      expect(result.current.summary).toBe(null)
-      expect(result.current.showSum).toBe(false)
       expect(result.current.filters).toEqual(EMPTY_FILTERS)
       expect(result.current.showCmdK).toBe(false)
       expect(result.current.mobileSidebar).toBe(false)
@@ -645,25 +642,6 @@ describe('useUIState', () => {
       })
 
       expect(result.current.filters).toEqual(newFilters)
-    })
-
-    it('should update AI state', () => {
-      const { result } = renderUIStateHook()
-
-      act(() => {
-        result.current.setAiLoad(true)
-      })
-      expect(result.current.aiLoad).toBe(true)
-
-      act(() => {
-        result.current.setSummary('Generated summary')
-      })
-      expect(result.current.summary).toBe('Generated summary')
-
-      act(() => {
-        result.current.setShowSum(true)
-      })
-      expect(result.current.showSum).toBe(true)
     })
 
     it('should update mobile sidebar state', () => {

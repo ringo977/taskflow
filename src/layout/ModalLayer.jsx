@@ -19,10 +19,10 @@ export default function ModalLayer({
   selTask, tasks, projs, ports, pSecs, proj, user, activeOrgId, myProjectRoles, lang,
   actions, ui,
 }) {
-  const { updTask, delTask, genSubs, addTask, addProject } = actions
+  const { updTask, delTask, addTask, addProject } = actions
   const {
     setSelId, showAdd, setShowAdd, addDue, setAddDue,
-    aiLoad, showCmdK, setShowCmdK, showNewProj, setShowNewProj,
+    showCmdK, setShowCmdK, showNewProj, setShowNewProj,
     activeForm, setActiveForm, selProj, goNav,
   } = ui
 
@@ -51,14 +51,14 @@ export default function ModalLayer({
             <TaskPanel task={selTask} projects={projs} allTasks={tasks}
               currentUser={user} orgId={activeOrgId} myProjectRoles={myProjectRoles}
               onClose={() => setSelId(null)} onUpd={updTask} onDelete={delTask}
-              onGenSubs={genSubs} aiLoad={aiLoad} lang={lang} />
+              lang={lang} />
           </div>
         </div>
       )}
       {showAdd && (
         <AddModal secs={pSecs} templates={proj?.taskTemplates ?? []}
           onAdd={addTask} onClose={() => { setShowAdd(false); setAddDue('') }}
-          aiLoad={aiLoad} onAICreate={ui.aiCreate} currentUser={user} defaultDue={addDue}
+          currentUser={user} defaultDue={addDue}
           project={proj} orgId={activeOrgId} />
       )}
       {showCmdK && (

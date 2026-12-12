@@ -1,7 +1,7 @@
 /**
  * ActivityTab — "what's happening?" section of TaskPanel.
  *
- * Owns the activity log, subtasks (incl. AI generate), and comments
+ * Owns the activity log, subtasks, and comments
  * with @mentions. Comment input state (including the mention query)
  * is local to this component.
  *
@@ -15,7 +15,7 @@ import ActivityLog from './ActivityLog'
 import MentionPopup, { renderMentions } from './MentionPopup'
 
 export default function ActivityTab({
-  task, currentUser, orgUsers, onUpd, onGenSubs, aiLoad,
+  task, currentUser, orgUsers, onUpd,
   readOnly, sectionTitle, t, lang,
 }) {
   const [ns, setNs] = useState('')
@@ -64,10 +64,6 @@ export default function ActivityTab({
           <div style={sectionTitle}>
             {t.subtasks}{subs.length > 0 ? ` (${subs.filter(s => s.done).length}/${subs.length})` : ''}
           </div>
-          <button onClick={() => onGenSubs(task)} disabled={aiLoad}
-            style={{ fontSize: 12, padding: '5px 10px', cursor: aiLoad ? 'wait' : 'pointer', opacity: aiLoad ? 0.5 : 1, color: 'var(--c-success)', borderColor: 'var(--c-success)' }}>
-            {aiLoad ? t.generating : '✦ AI'}
-          </button>
         </div>
         {subs.map(s => (
           <div key={s.id} style={{ display: 'flex', alignItems: 'center', gap: 9, padding: '6px 0', borderBottom: '1px solid var(--bd3)' }}>

@@ -151,10 +151,6 @@
     "maxBytes": 1289,
     "comment": "1.14 kB actual → 1.26 kB budget"
   },
-  "SummaryPanel.js": {
-    "maxBytes": 1127,
-    "comment": "1.00 kB actual → 1.10 kB budget"
-  },
   "AvatarGroup.js": {
     "maxBytes": 958,
     "comment": "0.85 kB actual → 0.94 kB budget"

@@ -28,9 +28,6 @@ export function useUIState({ activeOrgId }) {
   const [selId, setSelId] = useState(initRoute.taskId)
   const [showAdd, setShowAdd] = useState(false)
   const [addDue, setAddDue] = useState('')
-  const [aiLoad, setAiLoad] = useState(false)
-  const [summary, setSummary] = useState(null)
-  const [showSum, setShowSum] = useState(false)
   const [filters, setFilters] = useState(EMPTY_FILTERS)
   const [showCmdK, setShowCmdK] = useState(false)
   const [mobileSidebar, setMobileSidebar] = useState(false)
@@ -165,12 +162,6 @@ export function useUIState({ activeOrgId }) {
     addDue,
     setAddDue,
     // AI state
-    aiLoad,
-    setAiLoad,
-    summary,
-    setSummary,
-    showSum,
-    setShowSum,
     // Filters
     filters,
     setFilters,

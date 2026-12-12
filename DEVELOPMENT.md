@@ -14,7 +14,6 @@
 | Styling | Tailwind CSS (base only), CSS variables for design tokens, inline styles |
 | Routing | react-router-dom v6 (URL ↔ state sync) |
 | Backend | Supabase (Postgres, Auth, Storage, Realtime) |
-| AI | Anthropic Claude (subtask generation, task creation, project summaries) |
 | Charts | Recharts |
 | i18n | Custom context-based system (Italian + English) |
 
@@ -76,7 +75,6 @@ src/
 │   └── TaskCard.jsx     # Card used in Board and MyTasks views
 │
 ├── utils/               # Pure functions
-│   ├── ai.js            # Claude API wrappers
 │   ├── exportCsv.js     # CSV export
 │   ├── filters.js       # applyFilters(), isOverdue()
 │   ├── format.js        # fmtDate()
@@ -166,11 +164,6 @@ All tables use `org_id` for multi-tenancy with Row Level Security.
 - **Realtime Sync**: Subscribes to Postgres changes, auto-reloads on external mutations
 - **localStorage Cache**: Instant load from cache, then sync from Supabase
 - **CSV Export**: Download project tasks as CSV (includes custom fields)
-
-### AI Features
-- **Subtask Generation**: Claude generates subtask suggestions from task title/description
-- **Smart Task Creation**: Natural language → structured task
-- **Project Summary**: AI-generated status overview
 
 ### Auth & Security
 - **Supabase Auth**: Email/password login

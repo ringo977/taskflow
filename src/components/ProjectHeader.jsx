@@ -7,7 +7,7 @@ import AvatarGroup from '@/components/AvatarGroup'
 // control instead of cluttering the primary bar.
 const WORK_VIEWS = ['lista', 'board', 'timeline', 'calendario']
 
-export default function ProjectHeader({ proj, view, setView, tasks, onAddTask, onSummary, onExport, portfolios, onSubmitForm, forms = [] }) {
+export default function ProjectHeader({ proj, view, setView, tasks, onAddTask, onExport, portfolios, onSubmitForm, forms = [] }) {
   const t  = useLang()
   const po = portfolios.find(x => x.id === proj?.portfolio)
   const done = tasks.filter(t => t.done).length
@@ -106,7 +106,6 @@ export default function ProjectHeader({ proj, view, setView, tasks, onAddTask, o
               </select>
         )}
         <button onClick={onExport} title={t.exportCsv ?? 'Export CSV'} style={{ fontSize: 12, padding: '5px 10px', color: 'var(--tx3)', borderColor: 'var(--bd3)' }}>↓ CSV</button>
-        <button onClick={onSummary} style={{ fontSize: 12, padding: '5px 12px', color: 'var(--c-success)', borderColor: 'var(--c-success)' }}>{t.aiSummary}</button>
         <button data-testid="btn-add-task" onClick={onAddTask} style={{ fontSize: 13, padding: '6px 14px', background: 'var(--tx1)', color: 'var(--bg1)', border: 'none', borderRadius: 'var(--r1)', cursor: 'pointer', fontWeight: 600 }}>{t.addTask}</button>
       </div>
       {/* Secondary segmented control — List / Board / Timeline / Calendar.
