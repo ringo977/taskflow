@@ -32,8 +32,7 @@ const isoDate = z.union([
   z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Expected YYYY-MM-DD'),
   z.literal(''),
   z.null(),
-  z.undefined(),
-]).transform(v => v || null)
+]).optional().transform(v => v || null)
 
 const priority = z.enum(['high', 'medium', 'low']).catch('medium')
 

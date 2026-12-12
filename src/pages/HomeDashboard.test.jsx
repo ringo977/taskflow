@@ -211,7 +211,7 @@ describe('HomeDashboard widget computations', () => {
       const tasks = [
         { id: 't1', pid: 'p1', title: 'A', done: false, due: '2020-01-01' }, // overdue
         { id: 't2', pid: 'p1', title: 'B', done: false, due: '2020-01-02' }, // overdue
-        { id: 't3', pid: 'p1', title: 'C', done: false, due: '2026-12-01' }, // not overdue
+        { id: 't3', pid: 'p1', title: 'C', done: false, due: '2099-12-01' }, // not overdue
       ]
       const result = computeProjectHealth(tasks, [{ id: 'p1', name: 'P' }])
       expect(result[0].health).toBe('critical') // 67% overdue
@@ -221,7 +221,7 @@ describe('HomeDashboard widget computations', () => {
       const tasks = [
         { id: 't1', pid: 'p1', done: false, due: '2020-01-01', title: 'A' }, // overdue
         ...Array.from({ length: 7 }, (_, i) => ({
-          id: `t${i + 2}`, pid: 'p1', done: false, due: '2026-12-01', title: `T${i}`,
+          id: `t${i + 2}`, pid: 'p1', done: false, due: '2099-12-01', title: `T${i}`,
         })),
       ]
       // 1 overdue out of 8 = 12.5%

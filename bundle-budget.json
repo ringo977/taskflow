@@ -56,8 +56,8 @@
     "comment": "23.06 kB actual → 25.37 kB budget"
   },
   "purify.es.js": {
-    "maxBytes": 25046,
-    "comment": "22.24 kB actual → 24.46 kB budget"
+    "maxBytes": 35223,
+    "comment": "31.27 kB actual → 34.40 kB budget (dompurify 3.5 security update)"
   },
   "ProjectDashboard.js": {
     "maxBytes": 19022,

@@ -26,7 +26,8 @@
  *   { text: string }
  */
 
-const MODEL = 'claude-sonnet-4-20250514'
+// Override senza redeploy del codice: supabase secrets set ANTHROPIC_MODEL=...
+const MODEL = Deno.env.get('ANTHROPIC_MODEL') ?? 'claude-sonnet-5-5'
 const MAX_TOKENS_LIMIT = 4096
 const MAX_INPUT_LENGTH = 10_000
 
