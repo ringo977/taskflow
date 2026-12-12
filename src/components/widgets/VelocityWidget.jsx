@@ -11,8 +11,8 @@ export const VelocityWidget = ({ data, t }) => (
       <ResponsiveContainer width="100%" height={160}>
         <BarChart data={data} barSize={20}>
           <CartesianGrid strokeDasharray="3 3" stroke="var(--bd3)" vertical={false} />
-          <XAxis dataKey="week" tick={{ fontSize: 10, fill: 'var(--tx3)' }} axisLine={false} tickLine={false} />
-          <YAxis tick={{ fontSize: 11, fill: 'var(--tx3)' }} axisLine={false} tickLine={false} allowDecimals={false} width={20} />
+          <XAxis dataKey="week" tick={{ fontSize: 12, fill: 'var(--tx3)' }} axisLine={false} tickLine={false} />
+          <YAxis tick={{ fontSize: 12, fill: 'var(--tx3)' }} axisLine={false} tickLine={false} allowDecimals={false} width={20} />
           <Tooltip content={<ChartTooltip />} />
           <Bar dataKey={t.chartCompleted} fill="var(--c-success)" radius={[4, 4, 0, 0]} />
         </BarChart>

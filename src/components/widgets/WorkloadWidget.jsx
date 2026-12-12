@@ -19,7 +19,7 @@ export const WorkloadWidget = ({ data, threshold, t }) => (
                 <div key={d.name}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 3 }}>
                     <span style={{ fontSize: 12, color: 'var(--tx1)', fontWeight: 500 }}>{d.name}</span>
-                    <span style={{ fontSize: 11, color: levelColor, fontWeight: 500 }}>{d.open} task — {levelLabel}</span>
+                    <span style={{ fontSize: 12, color: levelColor, fontWeight: 500 }}>{d.open} task — {levelLabel}</span>
                   </div>
                   <div style={{ height: 6, background: 'var(--bg2)', borderRadius: 'var(--r1)', overflow: 'hidden' }}>
                     <div style={{ height: '100%', width: `${pct}%`, background: levelColor, borderRadius: 'var(--r1)', transition: 'width 0.4s' }} />
@@ -27,7 +27,7 @@ export const WorkloadWidget = ({ data, threshold, t }) => (
                 </div>
               )
             })}
-            <div style={{ fontSize: 10, color: 'var(--tx3)', marginTop: 2 }}>
+            <div style={{ fontSize: 12, color: 'var(--tx3)', marginTop: 2 }}>
               {t.workloadCapacity ?? 'Capacity'}: {threshold} task / {t.team?.toLowerCase?.() ?? 'person'}
             </div>
           </div>

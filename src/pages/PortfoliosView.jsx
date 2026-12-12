@@ -38,7 +38,7 @@ export default function PortfoliosView({ portfolios, projects, tasks, onSelProj,
             </button>
           )}
           {canCreate && (
-            <button onClick={() => setAdding(true)} style={{ padding: '7px 14px', background: 'var(--tx1)', color: 'var(--bg1)', border: 'none', borderRadius: 'var(--r1)', fontWeight: 500, fontSize: 13, cursor: 'pointer' }}>
+            <button onClick={() => setAdding(true)} style={{ padding: '7px 14px', background: 'var(--accent)', color: 'var(--on-accent)', border: 'none', borderRadius: 'var(--r1)', fontWeight: 500, fontSize: 13, cursor: 'pointer' }}>
               {t.newPortfolio}
             </button>
           )}
@@ -108,7 +108,7 @@ export default function PortfoliosView({ portfolios, projects, tasks, onSelProj,
                       <div style={{ width: 6, height: 6, borderRadius: '50%', background: p.color, flexShrink: 0 }} />
                       <span style={{ fontSize: 12, color: 'var(--tx1)', flex: 1 }}>{p.name}</span>
                       <AvatarGroup names={p.members ?? []} size={32} />
-                      <span style={{ fontSize: 11, color: 'var(--tx3)' }}>{ppct}%</span>
+                      <span style={{ fontSize: 12, color: 'var(--tx3)' }}>{ppct}%</span>
                     </div>
                   )
                 })}
@@ -135,15 +135,15 @@ export default function PortfoliosView({ portfolios, projects, tasks, onSelProj,
               <button onClick={() => setAdding(false)} style={{ background: 'transparent', border: 'none', fontSize: 16, cursor: 'pointer', color: 'var(--tx3)', lineHeight: 1 }}>✕</button>
             </div>
             <div style={{ marginBottom: 10 }}>
-              <label style={{ fontSize: 11, color: 'var(--tx3)', display: 'block', marginBottom: 4, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t.portfolioName ?? 'Portfolio name'}</label>
+              <label style={{ fontSize: 13, color: 'var(--tx3)', display: 'block', marginBottom: 4 }}>{t.portfolioName ?? 'Portfolio name'}</label>
               <input value={nm} onChange={e => setNm(e.target.value)} placeholder={(t.portfolioName ?? 'Portfolio name') + '…'} style={{ width: '100%' }} autoFocus />
             </div>
             <div style={{ marginBottom: 12 }}>
-              <label style={{ fontSize: 11, color: 'var(--tx3)', display: 'block', marginBottom: 4, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t.description}</label>
+              <label style={{ fontSize: 13, color: 'var(--tx3)', display: 'block', marginBottom: 4 }}>{t.description}</label>
               <input value={desc} onChange={e => setDesc(e.target.value)} placeholder={t.briefDesc} style={{ width: '100%' }} />
             </div>
             <div style={{ marginBottom: 16 }}>
-              <label style={{ fontSize: 11, color: 'var(--tx3)', display: 'block', marginBottom: 6, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t.color ?? t.projectColor}</label>
+              <label style={{ fontSize: 13, color: 'var(--tx3)', display: 'block', marginBottom: 6 }}>{t.color ?? t.projectColor}</label>
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                 {PROJECT_COLORS.map((c, i) => <div key={c} onClick={() => setCi(i)} style={{ width: 18, height: 18, borderRadius: '50%', background: c, cursor: 'pointer', outline: ci === i ? `2.5px solid ${c}` : 'none', outlineOffset: 2 }} />)}
               </div>
@@ -151,7 +151,7 @@ export default function PortfoliosView({ portfolios, projects, tasks, onSelProj,
             <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
               <button onClick={() => setAdding(false)} style={{ fontSize: 12, padding: '5px 14px' }}>{t.cancel}</button>
               <button onClick={() => { if (nm.trim()) { onAddPortfolio(nm.trim(), PROJECT_COLORS[ci], desc.trim()); setNm(''); setDesc(''); setAdding(false) } }}
-                style={{ fontSize: 12, padding: '5px 14px', background: 'var(--tx1)', color: 'var(--bg1)', border: 'none', borderRadius: 'var(--r1)', cursor: 'pointer', fontWeight: 500 }}>
+                style={{ fontSize: 12, padding: '5px 14px', background: 'var(--accent)', color: 'var(--on-accent)', border: 'none', borderRadius: 'var(--r1)', cursor: 'pointer', fontWeight: 500 }}>
                 {t.create}
               </button>
             </div>

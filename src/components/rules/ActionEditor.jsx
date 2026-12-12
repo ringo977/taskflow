@@ -88,7 +88,7 @@ export default function ActionEditor({ action, idx: _idx, sections, t, actLabels
               onChange={e => onUpdate({ config: { ...action.config, url: e.target.value } })}
               placeholder="https://hooks.example.com/..." style={inputStyle} />
             {action.config?.url && /^https?:\/\/(localhost|127\.|10\.|172\.(1[6-9]|2\d|3[01])\.|192\.168\.)/.test(action.config.url) && (
-              <div style={{ fontSize: 10, color: 'var(--c-warning)', marginTop: 2 }}>
+              <div style={{ fontSize: 12, color: 'var(--c-warning)', marginTop: 2 }}>
                 ⚠ {t.ruleWebhookLocalWarning ?? 'Warning: URL points to a local/private address'}
               </div>
             )}

@@ -60,7 +60,7 @@ function SaveTemplateButton({ tasks, proj, onUpdProject, t }) {
         </div>
       ))}
       <button onClick={() => { setOpen(false); setSearch('') }}
-        style={{ fontSize: 11, color: 'var(--tx3)', background: 'transparent', border: 'none', cursor: 'pointer', marginTop: 4 }}>
+        style={{ fontSize: 12, color: 'var(--tx3)', background: 'transparent', border: 'none', cursor: 'pointer', marginTop: 4 }}>
         {t.cancel}
       </button>
     </div>
@@ -106,7 +106,7 @@ export default function ProjectOverview({
     setResTitle(''); setResUrl(''); setAddRes(false)
   }
 
-  const sectionTitleStyle = { fontSize: 12, fontWeight: 600, color: 'var(--tx3)', textTransform: 'uppercase', letterSpacing: '0.06em' }
+  const sectionTitleStyle = { fontSize: 13, fontWeight: 600, color: 'var(--tx2)' }
   const CARD = { background: 'var(--bg1)', borderRadius: 'var(--r2)', border: '1px solid var(--bd3)', padding: '18px 20px', boxShadow: 'var(--shadow-sm)' }
   const CARD_COMPACT = { ...CARD, padding: '16px 18px' }
 
@@ -193,7 +193,7 @@ export default function ProjectOverview({
             <div key={tpl.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 10px', background: 'var(--bg2)', borderRadius: 'var(--r1)', marginBottom: 6, border: '1px solid var(--bd3)' }}>
               <span style={{ flex: 1, fontSize: 13, color: 'var(--tx1)' }}>{tpl.name}</span>
               {tpl.pri && <Badge pri={tpl.pri} />}
-              {tpl.subs?.length > 0 && <span style={{ fontSize: 11, color: 'var(--tx3)' }}>✓ {tpl.subs.length}</span>}
+              {tpl.subs?.length > 0 && <span style={{ fontSize: 12, color: 'var(--tx3)' }}>✓ {tpl.subs.length}</span>}
               <button onClick={() => {
                 const updated = (proj.taskTemplates ?? []).filter(t => t.id !== tpl.id)
                 onUpdProj(proj.id, { taskTemplates: updated })
@@ -245,7 +245,7 @@ export default function ProjectOverview({
                       minWidth: 14, height: 14, padding: '0 3px',
                       border: '1px solid var(--bg1)', borderRadius: 7,
                       background: 'var(--c-brand)', color: 'white',
-                      fontSize: 9, fontWeight: 600, lineHeight: 1,
+                      fontSize: 12, fontWeight: 600, lineHeight: 1,
                       display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
                     }}>+{extra}</span>
                   )}

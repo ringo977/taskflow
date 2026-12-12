@@ -13,7 +13,8 @@ const log = logger('App')
 
 // Eagerly loaded layout
 import AuthGate from '@/layout/AuthGate'
-import IconSidebar from '@/layout/IconSidebar'
+import Sidebar from '@/layout/Sidebar'
+import MobileNav from '@/layout/MobileNav'
 import MainContent from '@/layout/MainContent'
 import ModalLayer from '@/layout/ModalLayer'
 
@@ -79,7 +80,6 @@ function App() {
   const pSecs = secs[pid] ?? ['To Do', 'In Progress', 'Done']
   const pTasks = tasks.filter(t => t.pid === pid)
   const selTask = tasks.find(t => t.id === ui.selId)
-  const showCtx = ['projects', 'portfolios'].includes(nav)
 
   // Shared UI bag for child components
   const uiBag = {
@@ -98,39 +98,36 @@ function App() {
     <InboxProvider orgId={activeOrgId}>
     <OrgUsersProvider orgId={activeOrgId}>
     <LangCtx.Provider value={lang}>
-      <div className="app-shell" style={{ display: 'flex', height: '92vh', minHeight: 620, background: 'var(--bg3)', borderRadius: 'var(--r3)', overflow: 'hidden', border: '1px solid var(--bd3)', position: 'relative', boxShadow: 'var(--shadow-lg)' }}>
+      <div className="app-shell">
 
-        {/* ── Mobile menu toggle ─────────────────────────── */}
-        <button className="mobile-toggle" onClick={() => setMobileSidebar(v => !v)} aria-label="Menu"
-          style={{ position: 'absolute', top: 10, left: 10, zIndex: 55, width: 34, height: 34, borderRadius: 'var(--r1)', background: 'var(--bg1)', border: '1px solid var(--bd3)', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', fontSize: 16, padding: 0 }}>
-          ☰
-        </button>
-
-        {/* ── Icon sidebar ───────────────────────────────── */}
-        <div className={`icon-sidebar${mobileSidebar ? ' open' : ''}`} style={{ flexShrink: 0 }}>
-          <IconSidebar dbStatus={dbStatus}
-            active={nav} onNav={(n) => { goNav(n); setMobileSidebar(false) }}
+        {/* ── Sidebar: navigation + project list (drawer on phones) ── */}
+        <div className={`app-sidebar${mobileSidebar ? ' open' : ''}`}>
+          <Sidebar dbStatus={dbStatus}
+            active={nav} onNav={(n) => {
+              // "Projects" with nothing selected would render an empty project: open the first one
+              if (n === 'projects' && !proj && projs[0]) selProj(projs[0].id)
+              else goNav(n)
+              setMobileSidebar(false)
+            }}
             currentUser={user} onLogout={async () => { await signOut(); setUser(null); setOrgs(INITIAL_ORGS) }}
             lang={lang} setLang={setLang} theme={theme} setTheme={setTheme}
             orgs={orgs} activeOrgId={activeOrgId}
             onSwitchOrg={(id) => { switchOrg(id); setMobileSidebar(false) }} onAddOrg={addOrg}
-          />
-        </div>
-        {mobileSidebar && <div onClick={() => setMobileSidebar(false)} style={{ position: 'absolute', inset: 0, zIndex: 49, background: 'var(--overlay)' }} />}
-
-        {/* ── Context sidebar (projects / portfolios list) ── */}
-        <Suspense fallback={<ChunkFallback />}>
-          {showCtx && (
-            <div className={`context-sidebar${mobileSidebar ? ' mobile-open' : ''}`}>
-              <ContextSidebar navId={nav} projects={projs} portfolios={ports} selPid={pid}
+          >
+            <Suspense fallback={null}>
+              <ContextSidebar navId={nav === 'portfolios' ? 'portfolios' : 'projects'}
+                projects={projs} portfolios={ports} selPid={nav === 'projects' ? pid : null}
                 onSelProj={(id) => { selProj(id); setMobileSidebar(false) }}
                 onAddProject={() => { ui.setShowNewProj(true); setMobileSidebar(false) }}
                 currentUser={user} myProjectRoles={myProjectRoles}
                 onDeleteProject={actions.delProject} onArchiveProject={actions.archiveProject}
                 onDeletePortfolio={actions.delPortfolio} onArchivePortfolio={actions.archivePortfolio} />
-            </div>
-          )}
+            </Suspense>
+          </Sidebar>
+        </div>
+        {mobileSidebar && <div className="sidebar-scrim" onClick={() => setMobileSidebar(false)} />}
 
+        <Suspense fallback={<ChunkFallback />}>
           {/* ── Main content area ────────────────────────── */}
           <MainContent
             nav={nav} proj={proj} pid={pid} view={view} setView={setView}
@@ -147,6 +144,16 @@ function App() {
             actions={actions} ui={uiBag}
           />
         </Suspense>
+
+        {/* ── Bottom navigation (phones only) ───────────── */}
+        <MobileNav active={nav} menuOpen={mobileSidebar}
+          onNav={(n) => { goNav(n); setMobileSidebar(false) }}
+          onMenu={() => setMobileSidebar(v => !v)}
+          onAdd={() => {
+            setMobileSidebar(false)
+            if (!proj && projs[0]) ui.setPid(projs[0].id)
+            ui.setAddDue(''); ui.setShowAdd(true)
+          }} />
       </div>
     </LangCtx.Provider>
     </OrgUsersProvider>

@@ -43,13 +43,13 @@ export default function FilterBar({ filters, setFilters, tasks = [], orgId, proj
   // ── Collapsed mode: compact bar with filter icon + count ──
   if (collapsed) {
     return (
-      <div style={{ padding: '6px 18px', borderBottom: '1px solid var(--bd3)', background: 'var(--bg1)', display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
+      <div className="filter-bar" style={{ padding: '8px 24px', borderBottom: '1px solid var(--bd3)', background: 'var(--bg1)', display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
         <button onClick={() => setCollapsed(false)} aria-label={t.showFilters ?? 'Show filters'}
           style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'transparent', border: 'none', cursor: 'pointer', padding: '4px 8px', borderRadius: 'var(--r1)', color: active ? 'var(--accent)' : 'var(--tx3)', fontSize: 12, fontWeight: active ? 600 : 400 }}>
           <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M1 3h14M3 8h10M5 13h6" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round"/></svg>
           {t.filters ?? 'Filters'}
           {activeCount > 0 && (
-            <span style={{ background: 'var(--accent)', color: '#fff', borderRadius: 8, padding: '1px 6px', fontSize: 10, fontWeight: 600, minWidth: 16, textAlign: 'center' }}>{activeCount}</span>
+            <span style={{ background: 'var(--accent)', color: 'var(--on-accent)', borderRadius: 8, padding: '1px 6px', fontSize: 12, fontWeight: 600, minWidth: 16, textAlign: 'center' }}>{activeCount}</span>
           )}
         </button>
         {/* Always show search even when collapsed */}
@@ -76,7 +76,7 @@ export default function FilterBar({ filters, setFilters, tasks = [], orgId, proj
 
   // ── Expanded mode (full filter bar) ───────────────────────
   return (
-    <div style={{ padding: '10px 18px', borderBottom: '1px solid var(--bd3)', background: 'var(--bg1)', display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', flexShrink: 0 }}>
+    <div className="filter-bar" style={{ padding: '10px 24px', borderBottom: '1px solid var(--bd3)', background: 'var(--bg1)', display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', flexShrink: 0 }}>
       {/* Collapse button */}
       <button onClick={() => setCollapsed(true)} aria-label={t.hideFilters ?? 'Hide filters'}
         style={{ display: 'flex', alignItems: 'center', background: 'transparent', border: 'none', cursor: 'pointer', padding: '4px', color: 'var(--tx3)', fontSize: 12 }}>

@@ -37,34 +37,36 @@ export default function OrgSwitcher({ orgs, activeOrgId, onSwitch, onAddOrg }) {
   }
 
   return (
-    <div style={{ position: 'relative', width: '100%', padding: '6px', marginBottom: 6 }}>
-      <div
+    <div style={{ position: 'relative', width: '100%', marginBottom: 10 }}>
+      <button
         onClick={() => setOpen(o => !o)}
         title={activeOrg?.name}
-        className="hoverable"
+        aria-haspopup="menu" aria-expanded={open}
+        data-testid="org-switcher"
         style={{
-          width: '100%', height: 40, borderRadius: 'var(--r1)', cursor: 'pointer',
-          background: (activeOrg?.color ?? '#888') + '22',
-          border: `1px solid ${(activeOrg?.color ?? '#888') + '44'}`,
-          display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5,
+          width: '100%', minHeight: 44, padding: '6px 10px', borderRadius: 'var(--r2)',
+          background: 'var(--bg1)', border: '1px solid var(--bd3)',
+          display: 'flex', alignItems: 'center', gap: 10, textAlign: 'left',
         }}
       >
-        <span style={{ fontSize: 11, fontWeight: 600, color: activeOrg?.color ?? '#888', letterSpacing: '0.01em', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 42 }}>
+        <span style={{ width: 28, height: 28, borderRadius: 7, background: activeOrg?.color ?? '#888', color: '#fff', fontSize: 12, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+          {(activeOrg?.shortName ?? '??').slice(0, 2)}
+        </span>
+        <span style={{ flex: 1, minWidth: 0, fontWeight: 600, color: 'var(--tx1)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
           {activeOrg?.shortName ?? '??'}
         </span>
-        <svg width="9" height="9" viewBox="0 0 8 8" fill="none" style={{ flexShrink: 0 }}>
-          <path d="M1 2.5L4 5.5L7 2.5" stroke={activeOrg?.color ?? '#888'} strokeWidth="1.2" strokeLinecap="round"/>
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" style={{ flexShrink: 0 }}>
+          <path d="M4 6l4 4 4-4" stroke="var(--tx3)" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/>
         </svg>
-      </div>
-
+      </button>
       {open && (
         <div style={{
-          position: 'absolute', left: '100%', top: 0, marginLeft: 6,
-          width: 260, background: 'var(--bg1)', borderRadius: 'var(--r2)',
+          position: 'absolute', left: 0, top: 'calc(100% + 4px)',
+          width: 'max(100%, 280px)', maxWidth: '86vw', background: 'var(--bg1)', borderRadius: 'var(--r2)',
           border: '1px solid var(--bd2)', boxShadow: 'var(--shadow-lg)',
           zIndex: 500, padding: 10,
         }}>
-          <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--tx3)', textTransform: 'uppercase', letterSpacing: '0.06em', padding: '4px 8px', marginBottom: 6 }}>
+          <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--tx2)', padding: '4px 8px', marginBottom: 6 }}>
             {t.orgLabel ?? 'Organizations'}
           </div>
 
@@ -85,7 +87,7 @@ export default function OrgSwitcher({ orgs, activeOrgId, onSwitch, onAddOrg }) {
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                 flexShrink: 0,
               }}>
-                <span style={{ fontSize: 11, fontWeight: 600, color: org.color }}>{org.shortName.slice(0, 3)}</span>
+                <span style={{ fontSize: 12, fontWeight: 600, color: org.color }}>{org.shortName.slice(0, 3)}</span>
               </div>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontSize: 13, fontWeight: org.id === activeOrgId ? 600 : 400, color: 'var(--tx1)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{org.name}</div>
@@ -101,23 +103,23 @@ export default function OrgSwitcher({ orgs, activeOrgId, onSwitch, onAddOrg }) {
 
           {otherOrgs.length > 0 && (
             <div style={{ borderTop: '1px solid var(--bd3)', marginTop: 8, paddingTop: 8 }}>
-              <div style={{ fontSize: 10, fontWeight: 600, color: 'var(--tx3)', textTransform: 'uppercase', letterSpacing: '0.06em', padding: '2px 10px', marginBottom: 4 }}>
+              <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--tx2)', padding: '2px 10px', marginBottom: 4 }}>
                 {t.otherOrgs ?? 'Other organizations'}
               </div>
               {otherOrgs.map(org => (
                 <div key={org.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '7px 10px', borderRadius: 'var(--r1)' }}>
                   <div style={{ width: 28, height: 28, borderRadius: 'var(--r1)', background: org.color + '22', border: `1px solid ${org.color}44`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                    <span style={{ fontSize: 10, fontWeight: 600, color: org.color }}>{org.shortName.slice(0, 3)}</span>
+                    <span style={{ fontSize: 12, fontWeight: 600, color: org.color }}>{org.shortName.slice(0, 3)}</span>
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontSize: 12, color: 'var(--tx2)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{org.name}</div>
                   </div>
                   {reqSent[org.id] === 'sent' ? (
-                    <span style={{ fontSize: 11, color: 'var(--c-success)', fontWeight: 500 }}>{t.requestSent ?? '✓ Sent'}</span>
+                    <span style={{ fontSize: 12, color: 'var(--c-success)', fontWeight: 500 }}>{t.requestSent ?? '✓ Sent'}</span>
                   ) : (
                     <button
                       onClick={() => handleRequestJoin(org.id)}
-                      style={{ fontSize: 11, padding: '3px 8px', border: '1px solid var(--accent)', borderRadius: 'var(--r1)', background: 'transparent', color: 'var(--accent)', cursor: 'pointer', fontWeight: 500, whiteSpace: 'nowrap' }}
+                      style={{ fontSize: 12, padding: '3px 8px', border: '1px solid var(--accent)', borderRadius: 'var(--r1)', background: 'transparent', color: 'var(--accent)', cursor: 'pointer', fontWeight: 500, whiteSpace: 'nowrap' }}
                     >
                       {t.requestJoin ?? 'Request'}
                     </button>

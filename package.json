@@ -24,6 +24,7 @@
     "bundle-size:update": "node scripts/bundle-size.js --update"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "^5.3.1",
     "@supabase/supabase-js": "^2.99.2",
     "clsx": "^2.1.1",
     "date-fns": "^4.1.0",

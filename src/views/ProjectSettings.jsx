@@ -19,8 +19,7 @@ const CARD = {
 }
 
 const SECTION_TITLE = {
-  fontSize: 12, fontWeight: 600, color: 'var(--tx3)',
-  textTransform: 'uppercase', letterSpacing: '0.06em',
+  fontSize: 14, fontWeight: 600, color: 'var(--tx1)',
 }
 
 const STATUS_CFG = {
@@ -68,7 +67,7 @@ function CustomFieldsConfig({ proj, onUpdProj, t }) {
             {FIELD_TYPES.find(ft => ft.id === f.type)?.icon ?? '?'}
           </span>
           <span style={{ fontSize: 13, color: 'var(--tx1)', flex: 1 }}>{f.name}</span>
-          {f.type === 'select' && <span style={{ fontSize: 11, color: 'var(--tx3)' }}>{(f.options ?? []).join(', ')}</span>}
+          {f.type === 'select' && <span style={{ fontSize: 12, color: 'var(--tx3)' }}>{(f.options ?? []).join(', ')}</span>}
           <button onClick={() => removeField(f.id)} style={{ background: 'transparent', border: 'none', cursor: 'pointer', color: 'var(--tx3)', fontSize: 14, padding: '0 2px', lineHeight: 1 }}>✕</button>
         </div>
       ))}
@@ -78,7 +77,7 @@ function CustomFieldsConfig({ proj, onUpdProj, t }) {
           <div style={{ display: 'flex', gap: 4 }}>
             {FIELD_TYPES.map(ft => (
               <button key={ft.id} onClick={() => setType(ft.id)}
-                style={{ fontSize: 11, padding: '3px 8px', background: type === ft.id ? 'var(--bg2)' : 'transparent', fontWeight: type === ft.id ? 500 : 400 }}>
+                style={{ fontSize: 12, padding: '3px 8px', background: type === ft.id ? 'var(--bg2)' : 'transparent', fontWeight: type === ft.id ? 500 : 400 }}>
                 {ft.icon} {ft.label}
               </button>
             ))}
@@ -168,13 +167,13 @@ export default function ProjectSettings({
             <div style={{ ...SECTION_TITLE, marginBottom: 8 }}>{t.supProjectDates ?? 'Project dates'}</div>
             <div style={{ display: 'flex', gap: 12 }}>
               <div style={{ flex: 1 }}>
-                <label style={{ fontSize: 10, color: 'var(--tx3)', display: 'block', marginBottom: 3 }}>{t.supStartDate ?? 'Start date'}</label>
+                <label style={{ fontSize: 12, color: 'var(--tx3)', display: 'block', marginBottom: 3 }}>{t.supStartDate ?? 'Start date'}</label>
                 <input type="date" value={proj.startDate ?? ''}
                   onChange={e => onUpdProj(proj.id, { startDate: e.target.value || null })}
                   style={{ fontSize: 12, padding: '6px 8px', width: '100%', boxSizing: 'border-box', borderRadius: 'var(--r1)', border: '1px solid var(--bd3)', background: 'var(--bg2)', color: 'var(--tx2)' }} />
               </div>
               <div style={{ flex: 1 }}>
-                <label style={{ fontSize: 10, color: 'var(--tx3)', display: 'block', marginBottom: 3 }}>{t.supEndDate ?? 'End date'}</label>
+                <label style={{ fontSize: 12, color: 'var(--tx3)', display: 'block', marginBottom: 3 }}>{t.supEndDate ?? 'End date'}</label>
                 <input type="date" value={proj.endDate ?? ''}
                   onChange={e => onUpdProj(proj.id, { endDate: e.target.value || null })}
                   style={{ fontSize: 12, padding: '6px 8px', width: '100%', boxSizing: 'border-box', borderRadius: 'var(--r1)', border: '1px solid var(--bd3)', background: 'var(--bg2)', color: 'var(--tx2)' }} />
@@ -212,7 +211,7 @@ export default function ProjectSettings({
                         if (e.target.value === 'all') delete sa[sec.name]
                         onUpdProj(proj.id, { sectionAccess: sa })
                       }}
-                      style={{ fontSize: 11, padding: '2px 4px', borderRadius: 'var(--r1)', border: '1px solid var(--bd3)', background: 'var(--bg2)', color: 'var(--tx2)' }}>
+                      style={{ fontSize: 12, padding: '2px 4px', borderRadius: 'var(--r1)', border: '1px solid var(--bd3)', background: 'var(--bg2)', color: 'var(--tx2)' }}>
                       <option value="all">{t.accessAll ?? 'Everyone'}</option>
                       <option value="editors">{t.accessEditors ?? 'Editors & owners'}</option>
                     </select>

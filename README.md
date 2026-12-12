@@ -110,8 +110,9 @@ taskflow/
     │   ├── AuthGate.jsx           # Auth screen dispatcher (loading/login/MFA)
     │   ├── MainContent.jsx        # Nav routing + project view dispatcher
     │   ├── ModalLayer.jsx         # All floating panels & modals
-    │   ├── IconSidebar.jsx        # Left icon nav (68px)
-    │   ├── ContextSidebar.jsx     # Right contextual sidebar (240px)
+    │   ├── Sidebar.jsx            # Single nav column (drawer on phones)
+    │   ├── MobileNav.jsx          # Bottom navigation bar (< 768px)
+    │   ├── ContextSidebar.jsx     # Project/portfolio list rendered inside Sidebar
     │   └── OrgSwitcher.jsx        # Organization switcher
     │
     ├── pages/                     # Full-page screens

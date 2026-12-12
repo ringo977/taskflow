@@ -60,7 +60,7 @@ export default function DeliverablesRegister({ deliverables, loading, onSave, on
         <button
           data-testid="btn-add-deliverable"
           onClick={() => setEditing('new')}
-          style={{ padding: '6px 14px', fontSize: 13, fontWeight: 500, border: '1px solid var(--c-brand)', borderRadius: 'var(--r1)', background: 'var(--c-brand)', color: '#fff', cursor: 'pointer' }}
+          style={{ padding: '6px 14px', fontSize: 13, fontWeight: 500, border: '1px solid var(--c-brand)', borderRadius: 'var(--r1)', background: 'var(--c-brand)', color: 'var(--on-accent)', cursor: 'pointer' }}
         >
           + {t.supAdd}
         </button>
@@ -119,7 +119,7 @@ export default function DeliverablesRegister({ deliverables, loading, onSave, on
                   <td style={tdStyle}>
                     <span style={{
                       display: 'inline-block', padding: '2px 8px', borderRadius: 'var(--r1)',
-                      fontSize: 11, fontWeight: 500,
+                      fontSize: 12, fontWeight: 500,
                       background: `color-mix(in srgb, ${STATUS_COLORS[d.status] ?? 'var(--tx3)'} 15%, transparent)`,
                       color: STATUS_COLORS[d.status] ?? 'var(--tx3)',
                     }}>
@@ -154,6 +154,6 @@ export default function DeliverablesRegister({ deliverables, loading, onSave, on
   )
 }
 
-const thStyle = { padding: '8px 10px', fontSize: 11, fontWeight: 600, color: 'var(--tx3)', textTransform: 'uppercase', letterSpacing: '0.04em' }
+const thStyle = { padding: '8px 10px', fontSize: 13, fontWeight: 600, color: 'var(--tx2)' }
 const tdStyle = { padding: '10px 10px', color: 'var(--tx1)' }
 const actionBtnStyle = { fontSize: 12, color: 'var(--tx-info)', border: 'none', background: 'transparent', cursor: 'pointer', padding: 0 }

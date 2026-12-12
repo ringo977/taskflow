@@ -54,21 +54,21 @@ export default function MyTasksView({ tasks, projects, currentUser, filters, onO
             const isBlocked = (task.deps ?? []).some(depId => tasks.find(t => t.id === depId && !t.done))
             return (
               <div key={task.id} onClick={() => onOpen(task.id)}
-                className="row-interactive"
-                style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 10px', borderRadius: 'var(--r1)', cursor: 'pointer', borderBottom: '1px solid var(--bd3)' }}>
+                className="row-interactive task-row"
+                style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 48, padding: '8px 10px', borderRadius: 'var(--r1)', cursor: 'pointer', borderBottom: '1px solid var(--bd3)' }}>
                 <Checkbox done={task.done} onToggle={() => onToggle(task.id)} size={18} />
-                <span style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 6, fontSize: 14, color: task.done ? 'var(--tx3)' : 'var(--tx1)', textDecoration: task.done ? 'line-through' : 'none' }}>
+                <span className="task-row-title" style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 6, fontSize: 14, fontWeight: 500, color: task.done ? 'var(--tx3)' : 'var(--tx1)', textDecoration: task.done ? 'line-through' : 'none' }}>
                   {highlight(task.title, q)}
                   {isBlocked && <span style={{ color: 'var(--c-warning)', fontSize: 12 }}>⊘</span>}
                 </span>
                 {p && (
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: 'var(--tx3)' }}>
-                    <div style={{ width: 7, height: 7, borderRadius: '50%', background: p.color }} />
+                    <div style={{ width: 10, height: 10, borderRadius: 3, background: p.color }} />
                     {p.name}
                   </div>
                 )}
                 <Badge pri={task.pri} />
-                {task.due && <span style={{ fontSize: 12, color: ov ? 'var(--c-danger)' : 'var(--tx3)', flexShrink: 0 }}>{fmtDate(task.due, lang)}</span>}
+                {task.due && <span style={{ fontSize: 13, color: ov ? 'var(--tx-danger)' : 'var(--tx3)', fontWeight: ov ? 600 : 400, flexShrink: 0 }}>{fmtDate(task.due, lang)}</span>}
               </div>
             )
           })}
@@ -120,7 +120,7 @@ function CalendarFeedCard({ t, orgId, orgName }) {
             <button onClick={copy} style={{ fontSize: 12, padding: '6px 10px' }}>{copied ? t.calFeedCopied : t.calFeedCopy}</button>
             <button onClick={() => load(true)} disabled={busy} style={{ fontSize: 12, padding: '6px 10px' }}>{t.calFeedRotate}</button>
           </div>
-          <div style={{ marginTop: 8, fontSize: 11, color: 'var(--tx3)', lineHeight: 1.5 }}>{t.calFeedHint}</div>
+          <div style={{ marginTop: 8, fontSize: 12, color: 'var(--tx3)', lineHeight: 1.5 }}>{t.calFeedHint}</div>
         </>
       )}
     </div>

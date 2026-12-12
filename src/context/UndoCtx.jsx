@@ -50,7 +50,7 @@ function UndoBar({ label, onUndo, onDismiss }) {
         position: 'fixed', bottom: 20, left: '50%', transform: 'translateX(-50%)', zIndex: 9999,
         display: 'flex', alignItems: 'center', gap: 12,
         padding: '10px 18px', borderRadius: 'var(--r2)',
-        background: 'var(--tx1)', color: 'var(--bg1)',
+        background: 'var(--accent)', color: 'var(--on-accent)',
         boxShadow: 'var(--shadow-lg)',
         animation: 'undo-slide 0.2s var(--ease) both',
         fontSize: 13, fontWeight: 500,

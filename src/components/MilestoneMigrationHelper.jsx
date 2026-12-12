@@ -64,12 +64,12 @@ export default function MilestoneMigrationHelper({
           {t.migrationHelperTitle ?? 'Milestone migration'} — {legacyTasks.length} {t.migrationHelperCount ?? 'tasks to convert'}
         </div>
         <button onClick={handleDismiss}
-          style={{ fontSize: 11, padding: '2px 8px', background: 'transparent', border: '1px solid var(--bd3)', borderRadius: 'var(--r1)', color: 'var(--tx3)', cursor: 'pointer' }}>
+          style={{ fontSize: 12, padding: '2px 8px', background: 'transparent', border: '1px solid var(--bd3)', borderRadius: 'var(--r1)', color: 'var(--tx3)', cursor: 'pointer' }}>
           {t.dismiss ?? 'Dismiss'}
         </button>
       </div>
 
-      <div style={{ fontSize: 11, color: 'var(--tx2)', marginBottom: 10, lineHeight: 1.5 }}>
+      <div style={{ fontSize: 12, color: 'var(--tx2)', marginBottom: 10, lineHeight: 1.5 }}>
         {t.migrationHelperDesc ?? 'These tasks had the old milestone flag. Create structured milestones and re-associate them.'}
       </div>
 
@@ -80,7 +80,7 @@ export default function MilestoneMigrationHelper({
         <input value={quickName} onChange={e => setQuickName(e.target.value)}
           placeholder={t.msName ?? 'Name'} style={{ ...inputStyle, flex: 1 }} />
         <button onClick={handleQuickCreate}
-          style={{ fontSize: 11, padding: '4px 10px', background: 'var(--c-success, #4CAF50)', color: '#fff', border: 'none', borderRadius: 'var(--r1)', cursor: 'pointer', fontWeight: 600, whiteSpace: 'nowrap' }}>
+          style={{ fontSize: 13, padding: '5px 10px', background: 'var(--bg-success)', color: 'var(--tx-success)', border: 'none', borderRadius: 'var(--r1)', cursor: 'pointer', fontWeight: 600, whiteSpace: 'nowrap' }}>
           + {t.addMilestone ?? 'Add MS'}
         </button>
       </div>
@@ -91,7 +91,7 @@ export default function MilestoneMigrationHelper({
           display: 'flex', alignItems: 'center', gap: 8, padding: '6px 8px',
           borderBottom: '1px solid var(--bd3)', fontSize: 12,
         }}>
-          <span style={{ fontSize: 11, color: 'var(--c-warning)' }}>◆</span>
+          <span style={{ fontSize: 12, color: 'var(--c-warning)' }}>◆</span>
           <span style={{ flex: 1, color: 'var(--tx1)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
             {tk.title}
           </span>

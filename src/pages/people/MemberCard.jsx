@@ -86,10 +86,8 @@ export default function MemberCard({ u, userTasks, projects, t }) {
               {value}
             </div>
             <div style={{
-              fontSize: 10,
+              fontSize: 12,
               color: 'var(--tx3)',
-              textTransform: 'uppercase',
-              letterSpacing: '0.04em',
             }}>
               {label}
             </div>
@@ -98,19 +96,17 @@ export default function MemberCard({ u, userTasks, projects, t }) {
       </div>
       <div style={{ padding: '12px 18px 16px' }}>
         <div style={{
-          fontSize: 10,
+          fontSize: 12,
           fontWeight: 600,
           color: 'var(--tx3)',
           marginBottom: 6,
-          textTransform: 'uppercase',
-          letterSpacing: '0.06em',
         }}>
           {t.projects}
         </div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
           {userProjs.map(p => (
             <span key={p.id} style={{
-              fontSize: 11,
+              fontSize: 12,
               color: p.color,
               background: p.color + '18',
               padding: '3px 8px',

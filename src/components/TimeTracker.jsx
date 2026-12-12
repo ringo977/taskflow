@@ -117,11 +117,11 @@ export default function TimeTracker({ task, currentUser, onUpd, sectionTitle }) 
         ) : (
           <>
             <button onClick={startTimer}
-              style={{ fontSize: 12, padding: '4px 12px', background: 'var(--c-success)', color: '#fff', border: 'none', borderRadius: 'var(--r1)', cursor: 'pointer', fontWeight: 500 }}>
+              style={{ fontSize: 13, padding: '5px 10px', background: 'var(--bg-success)', color: 'var(--tx-success)', border: 'none', borderRadius: 'var(--r1)', cursor: 'pointer', fontWeight: 500 }}>
               ▶ {t.startTimer ?? 'Start'}
             </button>
             <button onClick={() => setShowManual(!showManual)}
-              style={{ fontSize: 11, color: 'var(--accent)', background: 'none', border: '1px solid var(--accent)40', borderRadius: 'var(--r1)', padding: '3px 8px', cursor: 'pointer' }}>
+              style={{ fontSize: 12, color: 'var(--accent)', background: 'none', border: '1px solid var(--accent)40', borderRadius: 'var(--r1)', padding: '3px 8px', cursor: 'pointer' }}>
               + {t.addManual ?? 'Manual'}
             </button>
           </>
@@ -133,14 +133,14 @@ export default function TimeTracker({ task, currentUser, onUpd, sectionTitle }) 
         <div style={{ display: 'flex', gap: 6, alignItems: 'center', marginBottom: 8, flexWrap: 'wrap' }}>
           <input type="number" min="0" max="999" value={manualH} onChange={e => setManualH(e.target.value)}
             placeholder="0" style={{ width: 44, fontSize: 12, padding: '4px 6px', textAlign: 'center' }} />
-          <span style={{ fontSize: 11, color: 'var(--tx3)' }}>h</span>
+          <span style={{ fontSize: 12, color: 'var(--tx3)' }}>h</span>
           <input type="number" min="0" max="59" value={manualM} onChange={e => setManualM(e.target.value)}
             placeholder="0" style={{ width: 44, fontSize: 12, padding: '4px 6px', textAlign: 'center' }} />
-          <span style={{ fontSize: 11, color: 'var(--tx3)' }}>m</span>
+          <span style={{ fontSize: 12, color: 'var(--tx3)' }}>m</span>
           <input value={manualNote} onChange={e => setManualNote(e.target.value)}
             placeholder={t.timeNote ?? 'Note (optional)'} style={{ flex: 1, fontSize: 12, padding: '4px 6px', minWidth: 80 }} />
           <button onClick={addManual}
-            style={{ fontSize: 12, padding: '4px 10px', background: 'var(--accent)', color: '#fff', border: 'none', borderRadius: 'var(--r1)', cursor: 'pointer' }}>
+            style={{ fontSize: 13, padding: '5px 10px', background: 'var(--bg-info)', color: 'var(--tx-info)', border: 'none', borderRadius: 'var(--r1)', cursor: 'pointer' }}>
             {t.add ?? 'Add'}
           </button>
         </div>
@@ -155,7 +155,7 @@ export default function TimeTracker({ task, currentUser, onUpd, sectionTitle }) 
               <span style={{ fontWeight: 500, color: 'var(--tx2)', minWidth: 42 }}>{fmtDuration(entry.duration)}</span>
               {entry.note && <span style={{ color: 'var(--tx3)', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{entry.note}</span>}
               {!entry.note && <span style={{ flex: 1 }} />}
-              <span style={{ color: 'var(--tx3)', fontSize: 11, flexShrink: 0 }}>
+              <span style={{ color: 'var(--tx3)', fontSize: 12, flexShrink: 0 }}>
                 {new Date(entry.start).toLocaleDateString()}
               </span>
               <button onClick={() => removeEntry(entry.id)}

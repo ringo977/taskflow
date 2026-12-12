@@ -65,7 +65,7 @@ export default function TaskPanel({ task, projects, allTasks = [], currentUser, 
     }
   }, [menuOpen])
 
-  const sectionTitle = { fontSize: 11, fontWeight: 600, color: 'var(--tx3)', textTransform: 'uppercase', letterSpacing: '0.06em' }
+  const sectionTitle = { fontSize: 13, fontWeight: 600, color: 'var(--tx2)' }
 
   const TABS = [
     ['details',   t.tabDetails   ?? 'Details'],
@@ -73,33 +73,25 @@ export default function TaskPanel({ task, projects, allTasks = [], currentUser, 
     ['filestime', t.tabFilesTime ?? 'Files & Time'],
   ]
 
-  const tabBtnStyle = (selected, isLast) => ({
-    padding: '6px 14px', fontSize: 12, border: 'none',
-    borderRight: isLast ? 'none' : '1px solid var(--bd3)',
-    background: selected ? 'var(--bg2)' : 'transparent',
-    color: selected ? 'var(--tx1)' : 'var(--tx2)',
-    fontWeight: selected ? 500 : 400, cursor: 'pointer',
-  })
-
   const hasOverflow = canDelete && !!onDelete
 
   return (
     <div className="task-panel" style={{ width: '100%', background: 'var(--bg1)', display: 'flex', flexDirection: 'column', overflow: 'hidden', flex: 1 }}>
       {/* Header */}
-      <div style={{ padding: '14px 18px', borderBottom: '1px solid var(--bd3)', display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+      <div style={{ padding: '12px 16px 12px 24px', borderBottom: '1px solid var(--bd3)', display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
         {proj && (
           <div style={{ display: 'flex', alignItems: 'center', gap: 7, flex: 1, minWidth: 0 }}>
-            <div style={{ width: 8, height: 8, borderRadius: '50%', background: proj.color, flexShrink: 0 }} />
-            <span style={{ fontSize: 13, color: 'var(--tx3)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{proj.name}</span>
+            <div style={{ width: 12, height: 12, borderRadius: 4, background: proj.color, flexShrink: 0 }} />
+            <span style={{ fontSize: 14, fontWeight: 500, color: 'var(--tx2)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{proj.name}</span>
           </div>
         )}
         {isBlocked && (
-          <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--c-danger)', background: 'color-mix(in srgb, var(--c-danger) 12%, transparent)', padding: '2px 8px', borderRadius: 'var(--r1)' }}>
+          <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--c-danger)', background: 'color-mix(in srgb, var(--c-danger) 12%, transparent)', padding: '2px 8px', borderRadius: 'var(--r1)' }}>
             {t.blocked}
           </span>
         )}
         {readOnly && (
-          <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--tx3)', background: 'color-mix(in srgb, var(--tx3) 12%, transparent)', padding: '2px 8px', borderRadius: 'var(--r1)' }}>
+          <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--tx3)', background: 'color-mix(in srgb, var(--tx3) 12%, transparent)', padding: '2px 8px', borderRadius: 'var(--r1)' }}>
             {t.viewOnly}
           </span>
         )}
@@ -133,11 +125,11 @@ export default function TaskPanel({ task, projects, allTasks = [], currentUser, 
           </div>
         )}
 
-        <button onClick={onClose} aria-label="Close" style={{ background: 'transparent', border: 'none', fontSize: 18, cursor: 'pointer', color: 'var(--tx3)', padding: '4px 6px', lineHeight: 1, borderRadius: 'var(--r1)' }}>✕</button>
+        <button onClick={onClose} aria-label="Close" style={{ background: 'transparent', border: 'none', fontSize: 18, cursor: 'pointer', color: 'var(--tx3)', width: 40, height: 40, padding: 0, lineHeight: 1, borderRadius: 'var(--r1)' }}>✕</button>
       </div>
 
       {/* Pinned title + tab switcher (below header, above scroll) */}
-      <div style={{ padding: '16px 20px 0 20px', borderBottom: '1px solid var(--bd3)', background: 'var(--bg1)', flexShrink: 0 }}>
+      <div style={{ padding: '18px 24px 0 24px', borderBottom: '1px solid var(--bd3)', background: 'var(--bg1)', flexShrink: 0 }}>
         {wpLocked && taskWp && (
           <div style={{ fontSize: 12, color: 'var(--c-warning)', background: 'var(--c-warning)11', border: '1px solid var(--c-warning)33', borderRadius: 'var(--r1)', padding: '6px 10px', marginBottom: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
             🔒 {t.wpAccessEditors ?? 'Restricted'} — {taskWp.code} {taskWp.name}
@@ -145,19 +137,17 @@ export default function TaskPanel({ task, projects, allTasks = [], currentUser, 
         )}
 
         <div contentEditable={!readOnly} suppressContentEditableWarning
-          style={{ fontSize: 16, fontWeight: 600, color: 'var(--tx1)', marginBottom: 12, outline: 'none', lineHeight: 1.5, letterSpacing: '-0.01em', opacity: readOnly ? 0.7 : 1 }}
+          style={{ fontSize: 20, fontWeight: 700, color: 'var(--tx1)', marginBottom: 8, outline: 'none', lineHeight: 1.3, letterSpacing: '-0.015em' }}
           onBlur={e => onUpd(task.id, { title: e.target.innerText.trim() })}>
           {task.title}
         </div>
 
-        <div role="tablist" aria-label={t.taskTabs ?? 'Task sections'}
-          style={{ display: 'inline-flex', border: '1px solid var(--bd3)', borderRadius: 'var(--r1)', overflow: 'hidden', marginBottom: -1 }}>
-          {TABS.map(([v, lb], i, arr) => (
-            <button key={v} role="tab"
+        <div role="tablist" aria-label={t.taskTabs ?? 'Task sections'} className="tabs" style={{ marginBottom: -1, marginLeft: -12 }}>
+          {TABS.map(([v, lb]) => (
+            <button key={v} role="tab" className="tab"
               data-testid={`tab-task-${v}`}
               aria-selected={tab === v}
-              onClick={() => setTab(v)}
-              style={tabBtnStyle(tab === v, i === arr.length - 1)}>
+              onClick={() => setTab(v)}>
               {lb}
             </button>
           ))}
@@ -165,7 +155,7 @@ export default function TaskPanel({ task, projects, allTasks = [], currentUser, 
       </div>
 
       {/* Scrollable content area — renders only the active tab */}
-      <div style={{ flex: 1, overflow: 'auto', padding: '18px 20px' }}>
+      <div style={{ flex: 1, overflow: 'auto', padding: '20px 24px' }}>
         {tab === 'details' && (
           <DetailTab
             task={task} proj={proj} projects={projects} allTasks={allTasks}

@@ -25,7 +25,7 @@ function CockpitCard({ title, count, color, children, testId }) {
       borderRadius: 'var(--r2)', padding: 14, minWidth: 0,
     }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-        <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--tx2)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+        <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--tx2)' }}>
           {title}
         </span>
         <span style={{
@@ -54,7 +54,7 @@ function ItemRow({ label, sub, color, onClick }) {
       <span style={{ color: 'var(--tx1)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1, marginRight: 8 }}>
         {label}
       </span>
-      {sub && <span style={{ color: color ?? 'var(--tx3)', fontSize: 11, flexShrink: 0 }}>{sub}</span>}
+      {sub && <span style={{ color: color ?? 'var(--tx3)', fontSize: 12, flexShrink: 0 }}>{sub}</span>}
     </div>
   )
 }

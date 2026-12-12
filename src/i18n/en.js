@@ -34,6 +34,7 @@ const en = {
   openTasks: 'Open', overdueLabel: 'Overdue', completed: 'Completed',
   list: 'List', board: 'Board', calendar: 'Calendar',
   timeline: 'Timeline', overview: 'Overview', work: 'Work',
+  menu: 'Menu', mainNav: 'Main navigation',
   addTask: '+ Task',
   search: 'Search…', priority: 'Priority', assigned: 'Assigned', deadline: 'Deadline',
   high: 'High', medium: 'Medium', low: 'Low',

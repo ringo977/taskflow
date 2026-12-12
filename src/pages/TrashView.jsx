@@ -45,7 +45,7 @@ export default function TrashView({ orgId, onReload }) {
       <span style={{ fontSize: 14, flexShrink: 0 }}>{icon}</span>
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ fontSize: 13, color: 'var(--tx1)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name}</div>
-        <div style={{ fontSize: 11, color: 'var(--tx3)' }}>{fmtDate(deletedAt)}</div>
+        <div style={{ fontSize: 12, color: 'var(--tx3)' }}>{fmtDate(deletedAt)}</div>
       </div>
       <button onClick={onRestore} disabled={busy}
         style={{ fontSize: 12, padding: '4px 10px', border: '1px solid var(--bd-success)', background: 'var(--bg-success)', color: 'var(--tx-success)', borderRadius: 'var(--r1)', cursor: 'pointer', fontWeight: 500 }}>
@@ -72,7 +72,7 @@ export default function TrashView({ orgId, onReload }) {
 
       {data.portfolios.length > 0 && (
         <div style={{ background: 'var(--bg1)', borderRadius: 'var(--r2)', border: '1px solid var(--bd3)', marginBottom: 16, overflow: 'hidden' }}>
-          <div style={{ padding: '10px 14px', fontSize: 11, fontWeight: 600, color: 'var(--tx3)', textTransform: 'uppercase', letterSpacing: '0.06em', borderBottom: '1px solid var(--bd3)' }}>
+          <div style={{ padding: '10px 14px', fontSize: 13, fontWeight: 600, color: 'var(--tx2)', borderBottom: '1px solid var(--bd3)' }}>
             {t.portfolios}
           </div>
           {data.portfolios.map(p => (
@@ -85,7 +85,7 @@ export default function TrashView({ orgId, onReload }) {
 
       {data.projects.length > 0 && (
         <div style={{ background: 'var(--bg1)', borderRadius: 'var(--r2)', border: '1px solid var(--bd3)', marginBottom: 16, overflow: 'hidden' }}>
-          <div style={{ padding: '10px 14px', fontSize: 11, fontWeight: 600, color: 'var(--tx3)', textTransform: 'uppercase', letterSpacing: '0.06em', borderBottom: '1px solid var(--bd3)' }}>
+          <div style={{ padding: '10px 14px', fontSize: 13, fontWeight: 600, color: 'var(--tx2)', borderBottom: '1px solid var(--bd3)' }}>
             {t.projects}
           </div>
           {data.projects.map(p => (
@@ -98,7 +98,7 @@ export default function TrashView({ orgId, onReload }) {
 
       {data.tasks.length > 0 && (
         <div style={{ background: 'var(--bg1)', borderRadius: 'var(--r2)', border: '1px solid var(--bd3)', marginBottom: 16, overflow: 'hidden' }}>
-          <div style={{ padding: '10px 14px', fontSize: 11, fontWeight: 600, color: 'var(--tx3)', textTransform: 'uppercase', letterSpacing: '0.06em', borderBottom: '1px solid var(--bd3)' }}>
+          <div style={{ padding: '10px 14px', fontSize: 13, fontWeight: 600, color: 'var(--tx2)', borderBottom: '1px solid var(--bd3)' }}>
             Tasks
           </div>
           {data.tasks.map(tk => (

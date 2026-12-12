@@ -67,34 +67,34 @@ export default function HomeDashboard({ tasks, projects, currentUser, onOpen, on
 
   const StatCard = ({ label, value, color, onClick }) => (
     <div onClick={onClick} className="row-interactive"
-      style={{ background: `color-mix(in srgb, ${color} 12%, transparent)`, borderRadius: 'var(--r2)', border: `1px solid color-mix(in srgb, ${color} 30%, transparent)`, padding: '18px 18px', cursor: 'pointer' }}>
-      <div style={{ fontSize: 12, color, marginBottom: 7, fontWeight: 500 }}>{label}</div>
-      <div style={{ fontSize: 30, fontWeight: 500, color, lineHeight: 1 }}>{value}</div>
+      style={{ background: 'var(--bg1)', borderRadius: 'var(--r3)', border: '1px solid var(--bd3)', boxShadow: 'var(--shadow-sm)', padding: '16px 18px', cursor: 'pointer' }}>
+      <div style={{ fontSize: 13, color: 'var(--tx3)', marginBottom: 6 }}>{label}</div>
+      <div style={{ fontSize: 30, fontWeight: 700, letterSpacing: '-0.02em', color: `color-mix(in srgb, ${color} 80%, var(--tx1))`, lineHeight: 1.1 }}>{value}</div>
     </div>
   )
 
   return (
-    <div style={{ flex: 1, overflow: 'auto', padding: '20px 24px' }}>
+    <div style={{ flex: 1, overflow: 'auto', padding: '24px 28px' }}>
       {/* Greeting & Controls */}
       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 22 }}>
         <div>
-          <div style={{ fontSize: 20, fontWeight: 500, color: 'var(--tx1)', marginBottom: 3 }}>{(() => {
+          <div style={{ fontSize: 26, fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--tx1)', marginBottom: 2 }}>{(() => {
             const h = now.getHours()
             if (h < 12) return t.goodMorning
             if (h < 18) return t.goodAfternoon ?? t.goodMorning
             return t.goodEvening ?? t.goodMorning
-          })()}, {currentUser.name} 👋</div>
+          })()}, {currentUser.name}</div>
           <div style={{ fontSize: 13, color: 'var(--tx3)' }}>{greeting}</div>
         </div>
         <div style={{ display: 'flex', gap: 8 }}>
           {editing && (
             <button onClick={resetLayout}
-              style={{ fontSize: 11, color: 'var(--tx3)', background: 'transparent', border: 'none', cursor: 'pointer', padding: '4px 8px' }}>
+              style={{ fontSize: 12, color: 'var(--tx3)', background: 'transparent', border: 'none', cursor: 'pointer', padding: '4px 8px' }}>
               {t.resetLayout ?? 'Reset layout'}
             </button>
           )}
           <button data-testid="btn-customize" onClick={() => setEditing(e => !e)}
-            style={{ fontSize: 12, padding: '4px 12px', border: '1px solid var(--bd3)', borderRadius: 'var(--r1)',
+            style={{ fontSize: 13, padding: '6px 12px', whiteSpace: 'nowrap', border: '1px solid var(--bd3)', borderRadius: 'var(--r1)',
               background: editing ? 'var(--c-brand)' : 'transparent',
               color: editing ? '#fff' : 'var(--tx3)', cursor: 'pointer' }}>
             {editing ? (t.doneEditing ?? '✓ Done') : (t.editDashboard ?? '⚙ Customize')}

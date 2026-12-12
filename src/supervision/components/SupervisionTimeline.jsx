@@ -93,10 +93,10 @@ function TimelineItem({ item, minDate, dayWidth, onClick, lang }) {
         borderRadius: 'var(--r1)', whiteSpace: 'nowrap',
       }}>
         <div style={{ width: 6, height: 6, borderRadius: '50%', background: item.overdue ? 'var(--c-danger)' : cfg.color, flexShrink: 0 }} />
-        <span style={{ fontSize: 11, color: item.overdue ? 'var(--c-danger)' : 'var(--tx1)', fontWeight: 500, maxWidth: 180, overflow: 'hidden', textOverflow: 'ellipsis' }}>
+        <span style={{ fontSize: 12, color: item.overdue ? 'var(--c-danger)' : 'var(--tx1)', fontWeight: 500, maxWidth: 180, overflow: 'hidden', textOverflow: 'ellipsis' }}>
           {item.label}
         </span>
-        <span style={{ fontSize: 10, color: 'var(--tx3)' }}>{fmtDate(item.date, lang)}</span>
+        <span style={{ fontSize: 12, color: 'var(--tx3)' }}>{fmtDate(item.date, lang)}</span>
       </div>
     </div>
   )
@@ -177,7 +177,7 @@ export default function SupervisionTimeline({ tasks, deliverables, controls, onO
         {Object.entries(TYPE_CFG).map(([key, cfg]) => (
           <div key={key} style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
             <div style={{ width: 8, height: 8, borderRadius: '50%', background: cfg.color }} />
-            <span style={{ fontSize: 11, color: 'var(--tx3)' }}>{cfg.label}</span>
+            <span style={{ fontSize: 12, color: 'var(--tx3)' }}>{cfg.label}</span>
           </div>
         ))}
       </div>
@@ -195,7 +195,7 @@ export default function SupervisionTimeline({ tasks, deliverables, controls, onO
                   position: 'absolute', left: todayOffset * dayWidth, top: 0, bottom: 0,
                   width: 1, background: 'var(--c-danger)', opacity: 0.5, zIndex: 1,
                 }}>
-                  <span style={{ position: 'absolute', top: -16, left: -12, fontSize: 9, color: 'var(--c-danger)', fontWeight: 600 }}>TODAY</span>
+                  <span style={{ position: 'absolute', top: -16, left: -12, fontSize: 12, color: 'var(--c-danger)', fontWeight: 600 }}>TODAY</span>
                 </div>
               )
             })()}

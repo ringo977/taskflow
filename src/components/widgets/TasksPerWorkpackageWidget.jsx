@@ -13,8 +13,8 @@ export const TasksPerWorkpackageWidget = ({ data, t }) => (
       ) : (
         <ResponsiveContainer width="100%" height={180}>
           <BarChart data={data} barSize={14} barGap={3}>
-            <XAxis dataKey="code" tick={{ fontSize: 11, fill: 'var(--tx3)' }} axisLine={false} tickLine={false} />
-            <YAxis tick={{ fontSize: 11, fill: 'var(--tx3)' }} axisLine={false} tickLine={false} allowDecimals={false} width={20} />
+            <XAxis dataKey="code" tick={{ fontSize: 12, fill: 'var(--tx3)' }} axisLine={false} tickLine={false} />
+            <YAxis tick={{ fontSize: 12, fill: 'var(--tx3)' }} axisLine={false} tickLine={false} allowDecimals={false} width={20} />
             <Tooltip content={<ChartTooltip />} cursor={{ fill: 'var(--bg2)' }} />
             <Bar dataKey="open" name={t.chartOpenLabel} fill="var(--c-purple, #9C27B0)" fillOpacity={0.8} radius={[3,3,0,0]} />
             <Bar dataKey="done" name={t.chartDoneLabel} fill="var(--c-purple, #9C27B0)" fillOpacity={0.3} radius={[3,3,0,0]} />

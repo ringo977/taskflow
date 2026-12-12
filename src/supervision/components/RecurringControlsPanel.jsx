@@ -43,7 +43,7 @@ function RecurringControlForm({ control, onSave, onCancel, lang: _lang }) {
         style={fieldStyle} />
       <div style={{ display: 'flex', gap: 8 }}>
         <div style={{ flex: 1 }}>
-          <label style={{ fontSize: 10, color: 'var(--tx3)', display: 'block', marginBottom: 3 }}>{t.supFrequency}</label>
+          <label style={{ fontSize: 12, color: 'var(--tx3)', display: 'block', marginBottom: 3 }}>{t.supFrequency}</label>
           <select value={frequency} onChange={e => setFrequency(e.target.value)} style={fieldStyle}>
             <option value="weekly">{t.supFreqWeekly}</option>
             <option value="monthly">{t.supFreqMonthly}</option>
@@ -52,18 +52,18 @@ function RecurringControlForm({ control, onSave, onCancel, lang: _lang }) {
         </div>
         {frequency === 'custom' && (
           <div style={{ width: 80 }}>
-            <label style={{ fontSize: 10, color: 'var(--tx3)', display: 'block', marginBottom: 3 }}>{t.supCustomDays}</label>
+            <label style={{ fontSize: 12, color: 'var(--tx3)', display: 'block', marginBottom: 3 }}>{t.supCustomDays}</label>
             <input type="number" min="1" value={customInterval} onChange={e => setCustomInterval(Number(e.target.value))}
               style={fieldStyle} />
           </div>
         )}
         <div style={{ flex: 1 }}>
-          <label style={{ fontSize: 10, color: 'var(--tx3)', display: 'block', marginBottom: 3 }}>{t.supNextDue}</label>
+          <label style={{ fontSize: 12, color: 'var(--tx3)', display: 'block', marginBottom: 3 }}>{t.supNextDue}</label>
           <input type="date" value={nextDueDate} onChange={e => setNextDueDate(e.target.value)} style={fieldStyle} />
         </div>
       </div>
       <div>
-        <label style={{ fontSize: 10, color: 'var(--tx3)', display: 'block', marginBottom: 3 }}>{t.supActionType}</label>
+        <label style={{ fontSize: 12, color: 'var(--tx3)', display: 'block', marginBottom: 3 }}>{t.supActionType}</label>
         <select value={actionType} onChange={e => setActionType(e.target.value)} style={fieldStyle}>
           <option value="reminder_only">{t.supActionReminder}</option>
           <option value="create_task">{t.supActionCreateTask}</option>
@@ -100,9 +100,9 @@ function ControlRow({ control, isDue, onEdit, onToggle, onExecute, lang }) {
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ fontSize: 13, fontWeight: 500, color: 'var(--tx1)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
           {control.title}
-          {isDue && <span style={{ fontSize: 11, color: 'var(--c-warning)', marginLeft: 6, fontWeight: 600 }}>● {t.supDueNow}</span>}
+          {isDue && <span style={{ fontSize: 12, color: 'var(--c-warning)', marginLeft: 6, fontWeight: 600 }}>● {t.supDueNow}</span>}
         </div>
-        <div style={{ fontSize: 11, color: 'var(--tx3)', marginTop: 2 }}>
+        <div style={{ fontSize: 12, color: 'var(--tx3)', marginTop: 2 }}>
           {freqLabels[control.frequency]} · {actionLabels[control.actionType]}
           {control.nextDueDate && <> · {fmtDate(control.nextDueDate, lang)}</>}
         </div>
@@ -112,14 +112,14 @@ function ControlRow({ control, isDue, onEdit, onToggle, onExecute, lang }) {
       <div style={{ display: 'flex', gap: 4, flexShrink: 0 }}>
         {isDue && control.active && (
           <button onClick={() => onExecute(control)} title={t.supExecute}
-            style={{ fontSize: 11, padding: '3px 8px', background: 'var(--c-warning)', color: '#fff', border: 'none', borderRadius: 'var(--r1)', cursor: 'pointer', fontWeight: 500 }}>
+            style={{ fontSize: 12, padding: '3px 8px', background: 'var(--c-warning)', color: '#fff', border: 'none', borderRadius: 'var(--r1)', cursor: 'pointer', fontWeight: 500 }}>
             ▶
           </button>
         )}
-        <button onClick={() => onEdit(control)} style={{ fontSize: 11, padding: '3px 8px', color: 'var(--tx3)', border: '1px solid var(--bd3)', borderRadius: 'var(--r1)', background: 'transparent', cursor: 'pointer' }}>
+        <button onClick={() => onEdit(control)} style={{ fontSize: 12, padding: '3px 8px', color: 'var(--tx3)', border: '1px solid var(--bd3)', borderRadius: 'var(--r1)', background: 'transparent', cursor: 'pointer' }}>
           {t.supEdit}
         </button>
-        <button onClick={() => onToggle(control)} style={{ fontSize: 11, padding: '3px 8px', color: control.active ? 'var(--c-danger)' : 'var(--c-success)', border: '1px solid var(--bd3)', borderRadius: 'var(--r1)', background: 'transparent', cursor: 'pointer' }}>
+        <button onClick={() => onToggle(control)} style={{ fontSize: 12, padding: '3px 8px', color: control.active ? 'var(--c-danger)' : 'var(--c-success)', border: '1px solid var(--bd3)', borderRadius: 'var(--r1)', background: 'transparent', cursor: 'pointer' }}>
           {control.active ? '⏸' : '▶'}
         </button>
       </div>
@@ -146,7 +146,7 @@ export default function RecurringControlsPanel({ controls, dueControls, onSave, 
         </span>
         {!editing && (
           <button data-testid="btn-add-control" onClick={() => setEditing('new')}
-            style={{ fontSize: 12, padding: '4px 12px', background: 'var(--tx1)', color: 'var(--bg1)', border: 'none', borderRadius: 'var(--r1)', cursor: 'pointer', fontWeight: 500 }}>
+            style={{ fontSize: 12, padding: '4px 12px', background: 'var(--accent)', color: 'var(--on-accent)', border: 'none', borderRadius: 'var(--r1)', cursor: 'pointer', fontWeight: 500 }}>
             + {t.supAddControl}
           </button>
         )}

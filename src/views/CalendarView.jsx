@@ -204,7 +204,7 @@ export default function CalendarView({ tasks, projects, project, currentUser, my
             )
           })}
           {dayTasks.length > maxChips && (
-            <div style={{ fontSize: 11, color: 'var(--tx3)', paddingLeft: 4 }}>+{dayTasks.length - maxChips}</div>
+            <div style={{ fontSize: 12, color: 'var(--tx3)', paddingLeft: 4 }}>+{dayTasks.length - maxChips}</div>
           )}
         </div>
 
@@ -282,22 +282,22 @@ export default function CalendarView({ tasks, projects, project, currentUser, my
         }
         @keyframes calPreviewIn { from { opacity: 0; transform: translateY(4px) scale(0.97); } to { opacity: 1; transform: none; } }
       `}</style>
-      <div style={{ flex: 1, overflow: 'auto', padding: '14px 18px', display: 'flex', gap: 0 }}>
+      <div className="cal-layout" style={{ flex: 1, overflow: 'auto', padding: '18px 24px', display: 'flex', gap: 0 }}>
 
         {/* Calendar main area */}
         <div style={{ flex: 1, minWidth: 0 }}>
           {/* Overdue banner */}
           {overdue.length > 0 && (
-            <div style={{ background: 'color-mix(in srgb, var(--c-danger) 10%, transparent)', border: '1px solid color-mix(in srgb, var(--c-danger) 27%, transparent)', borderRadius: 'var(--r1)', padding: '9px 14px', marginBottom: 10, display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-              <span style={{ fontSize: 12, color: 'var(--c-danger)', fontWeight: 500, flexShrink: 0 }}>{t.overdueHeader(overdue.length)}</span>
+            <div className="cal-overdue" style={{ background: 'var(--bg-danger)', borderRadius: 'var(--r2)', padding: '8px 14px', marginBottom: 14, display: 'flex', gap: 4, flexWrap: 'wrap', alignItems: 'center' }}>
+              <span style={{ fontSize: 13, color: 'var(--tx-danger)', fontWeight: 600, flexShrink: 0, marginRight: 6 }}>{t.overdueHeader(overdue.length)}</span>
               {overdue.slice(0, 5).map(task => (
-                <span key={task.id} onClick={() => onOpen(task.id)} className="row-interactive" style={{ fontSize: 12, color: 'var(--c-danger)', cursor: 'pointer', textDecoration: 'underline', padding: '4px 8px', borderRadius: 'var(--r1)' }}>{task.title}</span>
+                <span key={task.id} onClick={() => onOpen(task.id)} className="row-interactive" style={{ fontSize: 13, color: 'var(--tx-danger)', cursor: 'pointer', padding: '4px 8px', borderRadius: 'var(--r1)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: 220 }}>{task.title}</span>
               ))}
             </div>
           )}
 
           {/* Navigation bar */}
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
             <button aria-label="Previous" onClick={prevNav} style={{ fontSize: 16, padding: '8px 14px' }}>‹</button>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
               <span style={{ fontSize: 15, fontWeight: 600, letterSpacing: '-0.01em' }}>{navLabel}</span>
@@ -335,7 +335,7 @@ export default function CalendarView({ tasks, projects, project, currentUser, my
               const dayIdx = wd.date.getDay() === 0 ? 6 : wd.date.getDay() - 1
               return (
                 <div key={wd.ds} style={{ textAlign: 'center', padding: '6px 0' }}>
-                  <div style={{ fontSize: 12, color: 'var(--tx3)', fontWeight: 500, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                  <div style={{ fontSize: 13, color: 'var(--tx3)', fontWeight: 500 }}>
                     {t.wdays[dayIdx]}
                   </div>
                   <div style={{
@@ -350,7 +350,7 @@ export default function CalendarView({ tasks, projects, project, currentUser, my
                 </div>
               )
             }) : t.wdays.map(d => (
-              <div key={d} style={{ fontSize: 12, color: 'var(--tx3)', textAlign: 'center', padding: '5px 0', fontWeight: 500, textTransform: 'uppercase', letterSpacing: '0.04em' }}>{d}</div>
+              <div key={d} style={{ fontSize: 13, color: 'var(--tx3)', textAlign: 'center', padding: '5px 0', fontWeight: 500 }}>{d}</div>
             )))}
           </div>
 
@@ -371,10 +371,10 @@ export default function CalendarView({ tasks, projects, project, currentUser, my
         </div>
 
         {/* Upcoming sidebar */}
-        <div style={{ width: 220, flexShrink: 0, paddingLeft: 16, borderLeft: '1px solid var(--bd3)', marginLeft: 16 }}>
+        <div className="cal-upcoming" style={{ width: 240, flexShrink: 0, paddingLeft: 20, borderLeft: '1px solid var(--bd3)', marginLeft: 20 }}>
           {showSidebar ? (
             <>
-              <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--tx3)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 10 }}>{t.next7}</div>
+              <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--tx2)', marginBottom: 10 }}>{t.next7}</div>
               {upcoming.length === 0 && <div style={{ fontSize: 13, color: 'var(--tx3)' }}>{t.noDeadlines}</div>}
               {upcomingByDay.map(group => {
                 const dayDate = new Date(group.date + 'T12:00:00')
@@ -384,7 +384,7 @@ export default function CalendarView({ tasks, projects, project, currentUser, my
                   : `${(t.wdaysFull ?? t.wdays)[dayDate.getDay() === 0 ? 6 : dayDate.getDay() - 1]} ${dayDate.getDate()} ${t.monthsShort[dayDate.getMonth()]}`
                 return (
                   <div key={group.date} style={{ marginBottom: 12 }}>
-                    <div style={{ fontSize: 11, fontWeight: 600, color: isToday ? 'var(--c-brand)' : 'var(--tx3)', marginBottom: 4, padding: '0 2px' }}>
+                    <div style={{ fontSize: 12, fontWeight: 600, color: isToday ? 'var(--c-brand)' : 'var(--tx3)', marginBottom: 4, padding: '0 2px' }}>
                       {dayLabel}
                     </div>
                     {group.tasks.map(task => {
@@ -411,7 +411,7 @@ export default function CalendarView({ tasks, projects, project, currentUser, my
               })}
             </>
           ) : (
-            <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--tx3)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 10 }}>{t.next7}</div>
+            <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--tx2)', marginBottom: 10 }}>{t.next7}</div>
           )}
         </div>
       </div>
@@ -421,10 +421,10 @@ export default function CalendarView({ tasks, projects, project, currentUser, my
         <div className="cal-preview" style={{ left: Math.min(hover.x + 12, window.innerWidth - 240), top: Math.min(hover.y - 10, window.innerHeight - 140) }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
             {hoverProj && <div style={{ width: 7, height: 7, borderRadius: '50%', background: hoverProj.color, flexShrink: 0 }} />}
-            <span style={{ fontSize: 11, color: 'var(--tx3)' }}>{hoverProj?.name}</span>
+            <span style={{ fontSize: 12, color: 'var(--tx3)' }}>{hoverProj?.name}</span>
           </div>
           <div style={{ fontSize: 13, fontWeight: 500, color: 'var(--tx1)', marginBottom: 6, lineHeight: 1.4 }}>{hoverTask.title}</div>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', fontSize: 11, color: 'var(--tx3)' }}>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', fontSize: 12, color: 'var(--tx3)' }}>
             {hoverTask.pri && <span>{PRI_LABELS[hoverTask.pri] ?? ''} {hoverTask.pri}</span>}
             {hoverTask.who && <span>👤 {Array.isArray(hoverTask.who) ? hoverTask.who.join(', ') : hoverTask.who}</span>}
             {hoverTask.subs?.length > 0 && <span>✓ {hoverTask.subs.filter(s => s.done).length}/{hoverTask.subs.length}</span>}
@@ -432,7 +432,7 @@ export default function CalendarView({ tasks, projects, project, currentUser, my
             {hoverTask.timeEntries?.length > 0 && <span>⏱ {hoverTask.timeEntries.reduce((s, e) => s + (e.duration ?? 0), 0)}m</span>}
           </div>
           {hoverTask.desc && (
-            <div style={{ fontSize: 11, color: 'var(--tx3)', marginTop: 6, lineHeight: 1.4, maxHeight: 32, overflow: 'hidden', textOverflow: 'ellipsis' }}>
+            <div style={{ fontSize: 12, color: 'var(--tx3)', marginTop: 6, lineHeight: 1.4, maxHeight: 32, overflow: 'hidden', textOverflow: 'ellipsis' }}>
               {hoverTask.desc.slice(0, 100)}{hoverTask.desc.length > 100 ? '…' : ''}
             </div>
           )}

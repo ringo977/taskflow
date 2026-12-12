@@ -25,12 +25,12 @@ export const HealthWidget = ({ data, t, onNav }) => {
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
                   <span style={{ fontSize: 22, fontWeight: 500, color: 'var(--tx1)' }}>{p.pct}%</span>
-                  <span style={{ fontSize: 11, fontWeight: 500, color: healthColor, padding: '2px 8px', borderRadius: 'var(--r1)', background: `color-mix(in srgb, ${healthColor} 12%, transparent)` }}>{healthLabel}</span>
+                  <span style={{ fontSize: 12, fontWeight: 500, color: healthColor, padding: '2px 8px', borderRadius: 'var(--r1)', background: `color-mix(in srgb, ${healthColor} 12%, transparent)` }}>{healthLabel}</span>
                 </div>
                 <div style={{ height: 4, background: 'var(--bg2)', borderRadius: 'var(--r1)', overflow: 'hidden', marginBottom: 6 }}>
                   <div style={{ height: '100%', width: `${p.pct}%`, background: p.color, borderRadius: 'var(--r1)' }} />
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, color: 'var(--tx3)' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: 'var(--tx3)' }}>
                   <span>{p.done}/{p.total} {t.tasksLabel ?? 'tasks'}</span>
                   {p.overdue > 0 && <span style={{ color: 'var(--c-danger)' }}>{p.overdue} {t.overdue?.toLowerCase?.() ?? 'overdue'}</span>}
                 </div>

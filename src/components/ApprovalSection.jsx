@@ -73,7 +73,7 @@ export default function ApprovalSection({ task, currentUser, onUpd, sectionTitle
   const isResolved = approval && ['approved', 'rejected', 'changes_requested'].includes(approval.status)
   const statusCfg = approval ? STATUS_STYLES[approval.status] ?? STATUS_STYLES.pending : null
 
-  const btnBase = { fontSize: 11, padding: '4px 10px', border: 'none', borderRadius: 'var(--r1)', cursor: 'pointer', fontWeight: 500 }
+  const btnBase = { fontSize: 12, padding: '4px 10px', border: 'none', borderRadius: 'var(--r1)', cursor: 'pointer', fontWeight: 500 }
 
   return (
     <div style={{ marginBottom: 20 }}>
@@ -119,7 +119,7 @@ export default function ApprovalSection({ task, currentUser, onUpd, sectionTitle
           </div>
 
           {/* Metadata */}
-          <div style={{ fontSize: 11, color: 'var(--tx3)', display: 'flex', flexDirection: 'column', gap: 3, marginBottom: 6 }}>
+          <div style={{ fontSize: 12, color: 'var(--tx3)', display: 'flex', flexDirection: 'column', gap: 3, marginBottom: 6 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
               <span>{t.requestedBy ?? 'Requested by'}:</span>
               <Avatar name={approval.requestedBy} size={14} showName />

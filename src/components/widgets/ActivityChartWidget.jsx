@@ -17,9 +17,9 @@ export const ActivityChartWidget = ({ data, t }) => (
             </linearGradient>
           </defs>
           <CartesianGrid strokeDasharray="3 3" stroke="var(--bd3)" vertical={false} />
-          <XAxis dataKey="date" tick={{ fontSize: 11, fill: 'var(--tx3)' }} axisLine={false} tickLine={false}
+          <XAxis dataKey="date" tick={{ fontSize: 12, fill: 'var(--tx3)' }} axisLine={false} tickLine={false}
             interval={2} />
-          <YAxis tick={{ fontSize: 11, fill: 'var(--tx3)' }} axisLine={false} tickLine={false} allowDecimals={false} width={20} />
+          <YAxis tick={{ fontSize: 12, fill: 'var(--tx3)' }} axisLine={false} tickLine={false} allowDecimals={false} width={20} />
           <Tooltip content={<ChartTooltip />} />
           <Area type="monotone" dataKey={t.chartCompleted} name={t.chartCompleted}
             stroke="var(--c-success)" strokeWidth={2} fill="url(#gc)" />

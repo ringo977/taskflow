@@ -138,7 +138,7 @@ export default function MilestonesPanel({
         <div style={{ ...sectionTitleStyle }}>{t.milestones ?? 'Milestones'}</div>
         {canManage && !showForm && (
           <button onClick={() => setShowForm(true)}
-            style={{ fontSize: 12, padding: '3px 10px', background: 'var(--c-success, #4CAF50)', color: '#fff', border: 'none', borderRadius: 'var(--r1)', cursor: 'pointer', fontWeight: 600 }}>
+            style={{ fontSize: 13, padding: '5px 10px', background: 'var(--bg-success)', color: 'var(--tx-success)', border: 'none', borderRadius: 'var(--r1)', cursor: 'pointer', fontWeight: 600 }}>
             + {t.addMilestone ?? 'Add MS'}
           </button>
         )}
@@ -163,32 +163,32 @@ export default function MilestonesPanel({
             {/* Header row */}
             <div onClick={() => setExpandedId(isExpanded ? null : ms.id)}
               style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 12px', cursor: 'pointer', background: isExpanded ? 'var(--bg2)' : 'transparent' }}>
-              <span style={{ fontSize: 11, fontWeight: 700, color, background: color + '18', padding: '2px 6px', borderRadius: 3, flexShrink: 0 }}>
+              <span style={{ fontSize: 12, fontWeight: 700, color, background: color + '18', padding: '2px 6px', borderRadius: 3, flexShrink: 0 }}>
                 {ms.code}
               </span>
               <span style={{ fontSize: 13, fontWeight: 500, color: 'var(--tx1)', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 {ms.name}
               </span>
               {wpLabel && (
-                <span style={{ fontSize: 10, padding: '1px 5px', borderRadius: 'var(--r1)', background: 'color-mix(in srgb, var(--c-purple, #9C27B0) 12%, transparent)', color: 'var(--c-purple, #9C27B0)', fontWeight: 600, flexShrink: 0 }}>{wpLabel}</span>
+                <span style={{ fontSize: 12, padding: '1px 5px', borderRadius: 'var(--r1)', background: 'color-mix(in srgb, var(--c-purple, #9C27B0) 12%, transparent)', color: 'var(--c-purple, #9C27B0)', fontWeight: 600, flexShrink: 0 }}>{wpLabel}</span>
               )}
               {ownerLabel && (
-                <span style={{ fontSize: 11, color: 'var(--tx3)', flexShrink: 0 }}>{ownerLabel}</span>
+                <span style={{ fontSize: 12, color: 'var(--tx3)', flexShrink: 0 }}>{ownerLabel}</span>
               )}
               {stats.total > 0 && (
-                <span style={{ fontSize: 11, color: 'var(--tx3)', flexShrink: 0 }}>{stats.done}/{stats.total}</span>
+                <span style={{ fontSize: 12, color: 'var(--tx3)', flexShrink: 0 }}>{stats.done}/{stats.total}</span>
               )}
-              <span style={{ fontSize: 11, color, fontWeight: 500, flexShrink: 0 }}>{statusLabel(ms.status)}</span>
+              <span style={{ fontSize: 12, color, fontWeight: 500, flexShrink: 0 }}>{statusLabel(ms.status)}</span>
               {ms.status === 'pending' && canApprove && (
                 <>
                   <button onClick={e => { e.stopPropagation(); onSave({ id: ms.id, status: 'achieved' }) }}
                     title={t.approveMilestone ?? 'Approve'}
-                    style={{ fontSize: 10, padding: '1px 6px', background: 'var(--c-success)', color: '#fff', border: 'none', borderRadius: 3, cursor: 'pointer', fontWeight: 600 }}>
+                    style={{ fontSize: 13, padding: '5px 10px', background: 'var(--bg-success)', color: 'var(--tx-success)', border: 'none', borderRadius: 'var(--r1)', cursor: 'pointer', fontWeight: 600 }}>
                     ✓
                   </button>
                   <button onClick={e => { e.stopPropagation(); onSave({ id: ms.id, status: 'missed' }) }}
                     title={t.rejectMilestone ?? 'Reject'}
-                    style={{ fontSize: 10, padding: '1px 6px', background: 'var(--c-danger)', color: '#fff', border: 'none', borderRadius: 3, cursor: 'pointer', fontWeight: 600 }}>
+                    style={{ fontSize: 12, padding: '1px 6px', background: 'var(--c-danger)', color: '#fff', border: 'none', borderRadius: 3, cursor: 'pointer', fontWeight: 600 }}>
                     ✕
                   </button>
                 </>
@@ -211,31 +211,31 @@ export default function MilestonesPanel({
               <div style={{ padding: '10px 12px', background: 'var(--bg2)', borderTop: '1px solid var(--bd3)' }}>
                 {ms.description && (
                   <div style={{ fontSize: 12, color: 'var(--tx2)', marginBottom: 8, lineHeight: 1.5 }}>
-                    <span style={{ fontWeight: 600, color: 'var(--tx3)', fontSize: 10, textTransform: 'uppercase' }}>{t.msMeansOfVerification ?? 'Means of verification'}</span><br />
+                    <span style={{ fontWeight: 600, color: 'var(--tx2)', fontSize: 13 }}>{t.msMeansOfVerification ?? 'Means of verification'}</span><br />
                     {ms.description}
                   </div>
                 )}
-                <div style={{ display: 'flex', gap: 16, fontSize: 11, color: 'var(--tx3)', marginBottom: 8, flexWrap: 'wrap' }}>
+                <div style={{ display: 'flex', gap: 16, fontSize: 12, color: 'var(--tx3)', marginBottom: 8, flexWrap: 'wrap' }}>
                   {ms.targetDate && <span>{t.msTargetDate ?? 'Target'}: {ms.targetDate}</span>}
                   {ownerLabel && <span>{t.msOwner ?? 'Owner'}: {ownerLabel}</span>}
                   {wpLabel && <span>{t.msWorkpackage ?? 'WP'}: {wpLabel}</span>}
                 </div>
                 {stats.tasks.length > 0 && (
                   <div>
-                    <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--tx3)', marginBottom: 4 }}>{t.msTasks ?? 'Linked tasks'} ({stats.total})</div>
+                    <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--tx3)', marginBottom: 4 }}>{t.msTasks ?? 'Linked tasks'} ({stats.total})</div>
                     {stats.tasks.slice(0, 8).map(tk => (
                       <div key={tk.id} style={{ fontSize: 12, color: tk.done ? 'var(--c-success)' : 'var(--tx2)', padding: '2px 0' }}>
                         {tk.done ? '✓' : '○'} {tk.title}
                       </div>
                     ))}
                     {stats.tasks.length > 8 && (
-                      <div style={{ fontSize: 11, color: 'var(--tx3)', padding: '2px 0' }}>… +{stats.tasks.length - 8}</div>
+                      <div style={{ fontSize: 12, color: 'var(--tx3)', padding: '2px 0' }}>… +{stats.tasks.length - 8}</div>
                     )}
                   </div>
                 )}
                 {canManage && (
                   <button onClick={() => onRemove(ms.id, `${ms.code} ${ms.name}`)}
-                    style={{ fontSize: 11, color: 'var(--c-danger)', background: 'transparent', border: 'none', cursor: 'pointer', padding: '6px 0 0', marginTop: 4 }}>
+                    style={{ fontSize: 12, color: 'var(--c-danger)', background: 'transparent', border: 'none', cursor: 'pointer', padding: '6px 0 0', marginTop: 4 }}>
                     {t.deleteMs ?? 'Delete MS'}
                   </button>
                 )}
@@ -305,7 +305,7 @@ export default function MilestonesPanel({
               {t.cancel}
             </button>
             <button onClick={handleSave}
-              style={{ fontSize: 12, padding: '4px 10px', background: 'var(--c-success, #4CAF50)', color: '#fff', border: 'none', borderRadius: 'var(--r1)', cursor: 'pointer', fontWeight: 600 }}>
+              style={{ fontSize: 13, padding: '5px 10px', background: 'var(--bg-success)', color: 'var(--tx-success)', border: 'none', borderRadius: 'var(--r1)', cursor: 'pointer', fontWeight: 600 }}>
               {editId ? (t.save ?? 'Save') : (t.addMilestone ?? 'Add MS')}
             </button>
           </div>
