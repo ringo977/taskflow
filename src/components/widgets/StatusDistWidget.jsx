@@ -17,7 +17,7 @@ export const StatusDistWidget = ({ data, t }) => (
                 {data.map((d, i) => <Cell key={i} fill={d.color} />)}
               </Pie>
               <Tooltip content={<ChartTooltip />} />
-              <Legend iconType="circle" iconSize={8} formatter={(v) => <span style={{ fontSize: 11, color: 'var(--tx2)' }}>{v}</span>} />
+              <Legend iconType="circle" iconSize={8} formatter={(v) => <span style={{ fontSize: 12, color: 'var(--tx2)' }}>{v}</span>} />
             </PieChart>
           </ResponsiveContainer>
         )

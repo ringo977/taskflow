@@ -19,7 +19,7 @@ export default function TimelineToolbar({ zoomIdx, setZoomIdx, taskCount, minMs,
         {taskCount} task · {msToDs(minMs + 7 * 86400000)} → {msToDs(maxMs - 14 * 86400000)}
       </span>
       {depCount > 0 && (
-        <span style={{ fontSize: 11, color: 'var(--c-warning)', background: 'color-mix(in srgb, var(--c-warning) 12%, transparent)', padding: '2px 8px', borderRadius: 'var(--r1)' }}>
+        <span style={{ fontSize: 12, color: 'var(--c-warning)', background: 'color-mix(in srgb, var(--c-warning) 12%, transparent)', padding: '2px 8px', borderRadius: 'var(--r1)' }}>
           {depCount} dep
         </span>
       )}

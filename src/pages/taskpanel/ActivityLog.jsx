@@ -14,10 +14,10 @@ export default function ActivityLog({ activity, sectionTitle, t }) {
     <div style={{ marginBottom: 20 }}>
       <div style={{ ...sectionTitle, marginBottom: 8, display: 'flex', alignItems: 'center', gap: 8 }}>
         {t.activityLog ?? 'Activity'}
-        <span style={{ fontSize: 11, color: 'var(--tx3)', fontWeight: 400 }}>({activity.length})</span>
+        <span style={{ fontSize: 12, color: 'var(--tx3)', fontWeight: 400 }}>({activity.length})</span>
       </div>
       {activity.length > 3 && (
-        <button onClick={() => setExpanded(!expanded)} style={{ fontSize: 11, color: 'var(--c-brand)', background: 'none', border: 'none', cursor: 'pointer', marginBottom: 6, padding: 0 }}>
+        <button onClick={() => setExpanded(!expanded)} style={{ fontSize: 12, color: 'var(--c-brand)', background: 'none', border: 'none', cursor: 'pointer', marginBottom: 6, padding: 0 }}>
           {expanded ? (t.showLess ?? 'Show less') : (typeof t.showAll === 'function' ? t.showAll(activity.length) : `Show all (${activity.length})`)}
         </button>
       )}
@@ -32,7 +32,7 @@ export default function ActivityLog({ activity, sectionTitle, t }) {
               <span style={{ color: 'var(--tx2)', fontWeight: 500 }}>{entry.who}</span>
               {' '}{t.changed ?? 'changed'} <strong>{label}</strong>
               {' '}{fmtVal(entry.from)} → {fmtVal(entry.to)}
-              <span style={{ float: 'right', fontSize: 11 }}>{time}</span>
+              <span style={{ float: 'right', fontSize: 12 }}>{time}</span>
             </div>
           )
         })}

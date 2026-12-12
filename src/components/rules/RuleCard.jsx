@@ -37,7 +37,7 @@ function describeAction(action, t) {
 
 const pillStyle = (color) => ({
   display: 'inline-flex', alignItems: 'center', gap: 4,
-  fontSize: 11, fontWeight: 500, color,
+  fontSize: 12, fontWeight: 500, color,
   padding: '2px 8px', borderRadius: 10,
   background: `color-mix(in srgb, ${color} 12%, transparent)`,
 })
@@ -70,7 +70,7 @@ export default function RuleCard({ rule, t, onToggle, onEdit }) {
             border: `1.5px solid ${rule.enabled ? 'var(--accent)' : 'var(--bd2)'}`,
             background: rule.enabled ? 'var(--accent)' : 'transparent',
             cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
-            fontSize: 11, color: '#fff', padding: 0, lineHeight: 1,
+            fontSize: 12, color: '#fff', padding: 0, lineHeight: 1,
           }}
         >
           {rule.enabled && '✓'}
@@ -97,9 +97,9 @@ export default function RuleCard({ rule, t, onToggle, onEdit }) {
       {/* Conditions */}
       {conditions.length > 0 && (
         <div style={{ marginTop: 6, display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap' }}>
-          <span style={{ fontSize: 10, color: 'var(--tx3)', fontWeight: 500 }}>IF</span>
+          <span style={{ fontSize: 12, color: 'var(--tx3)', fontWeight: 500 }}>IF</span>
           {conditions.map((cond, i) => (
-            <span key={i} style={{ fontSize: 10, color: 'var(--tx2)', background: 'var(--bg1)', padding: '1px 6px', borderRadius: 8, border: '1px solid var(--bd3)' }}>
+            <span key={i} style={{ fontSize: 12, color: 'var(--tx2)', background: 'var(--bg1)', padding: '1px 6px', borderRadius: 8, border: '1px solid var(--bd3)' }}>
               {conditionFieldLabel(t)[cond.field] ?? cond.field} = {cond.value}
             </span>
           ))}

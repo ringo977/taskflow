@@ -186,7 +186,7 @@ export default function TimelineView({ tasks, secs, projects, project, currentUs
 
           {/* Today line */}
           <div style={{ position: 'absolute', left: todayPx, top: 0, bottom: 0, width: 1.5, background: 'var(--c-danger)', opacity: 0.5, zIndex: 4, pointerEvents: 'none' }} />
-          <div style={{ position: 'absolute', left: todayPx - 16, top: HEADER_H + 2, fontSize: 10, color: 'var(--c-danger)', fontWeight: 500, padding: '1px 4px', background: 'color-mix(in srgb, var(--c-danger) 12%, transparent)', borderRadius: 'var(--r1)', zIndex: 4, pointerEvents: 'none' }}>
+          <div style={{ position: 'absolute', left: todayPx - 16, top: HEADER_H + 2, fontSize: 12, color: 'var(--c-danger)', fontWeight: 500, padding: '1px 4px', background: 'color-mix(in srgb, var(--c-danger) 12%, transparent)', borderRadius: 'var(--r1)', zIndex: 4, pointerEvents: 'none' }}>
             {t.today ?? 'Today'}
           </div>
 

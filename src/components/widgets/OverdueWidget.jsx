@@ -13,8 +13,8 @@ export const OverdueWidget = ({ data, t }) => (
         : (
           <ResponsiveContainer width="100%" height={160}>
             <BarChart data={data} layout="vertical" barSize={14}>
-              <XAxis type="number" tick={{ fontSize: 11, fill: 'var(--tx3)' }} axisLine={false} tickLine={false} allowDecimals={false} />
-              <YAxis type="category" dataKey="name" tick={{ fontSize: 11, fill: 'var(--tx2)' }} axisLine={false} tickLine={false} width={90} />
+              <XAxis type="number" tick={{ fontSize: 12, fill: 'var(--tx3)' }} axisLine={false} tickLine={false} allowDecimals={false} />
+              <YAxis type="category" dataKey="name" tick={{ fontSize: 12, fill: 'var(--tx2)' }} axisLine={false} tickLine={false} width={90} />
               <Tooltip content={<ChartTooltip />} />
               <Bar dataKey="overdue" name={t.overdue} radius={[0, 4, 4, 0]}>
                 {data.map((d, i) => <Cell key={i} fill={d.color} />)}

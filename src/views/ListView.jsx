@@ -119,7 +119,7 @@ export default function ListView({ tasks, secs, project, currentUser, myProjectR
             <span style={{ fontSize: 12, fontWeight: 500, color: 'var(--tx1)' }}>{selected.size} {t.nSelected}</span>
             <button onClick={bulkDone} style={{ fontSize: 12, padding: '3px 8px', color: 'var(--c-success)', borderColor: 'var(--c-success)' }}>✓ {t.toggle}</button>
             {secs.map(s => (
-              <button key={s} onClick={() => bulkMove(s)} style={{ fontSize: 11, padding: '3px 8px' }}>→ {s}</button>
+              <button key={s} onClick={() => bulkMove(s)} style={{ fontSize: 12, padding: '3px 8px' }}>→ {s}</button>
             ))}
             <button aria-label="Clear selection" onClick={clearSel} style={{ fontSize: 12, padding: '3px 8px', color: 'var(--tx3)' }}>✕</button>
           </div>
@@ -160,16 +160,16 @@ export default function ListView({ tasks, secs, project, currentUser, myProjectR
                     {isBlocked && <span style={{ color: 'var(--c-warning)', fontSize: 12 }}>⊘</span>}
                   </span>
                   <Badge pri={task.pri} />
-                  {task.due && <span style={{ fontSize: 13, color: ov ? 'var(--c-danger)' : 'var(--tx3)', flexShrink: 0 }}>{fmtDate(task.due, lang)}</span>}
+                  {task.due && <span style={{ fontSize: 13, color: ov ? 'var(--tx-danger)' : 'var(--tx3)', fontWeight: ov ? 600 : 400, flexShrink: 0 }}>{fmtDate(task.due, lang)}</span>}
                   {Array.isArray(task.who) && task.who.length > 1 ? <AvatarGroup names={task.who} size={20} /> : <Avatar name={Array.isArray(task.who) ? task.who[0] : task.who} size={20} />}
                   {task.workpackageId && wpById[task.workpackageId] && (
-                    <span style={{ fontSize: 11, padding: '1px 6px', borderRadius: 'var(--r1)', background: 'color-mix(in srgb, var(--c-purple, #9C27B0) 12%, transparent)', color: 'var(--c-purple, #9C27B0)', fontWeight: 600, flexShrink: 0 }} title={wpById[task.workpackageId].name}>{wpById[task.workpackageId].code}</span>
+                    <span style={{ fontSize: 12, padding: '1px 6px', borderRadius: 'var(--r1)', background: 'color-mix(in srgb, var(--c-purple, #9C27B0) 12%, transparent)', color: 'var(--c-purple, #9C27B0)', fontWeight: 600, flexShrink: 0 }} title={wpById[task.workpackageId].name}>{wpById[task.workpackageId].code}</span>
                   )}
                   {task.milestoneId && msById[task.milestoneId] && (
-                    <span style={{ fontSize: 11, padding: '1px 6px', borderRadius: 'var(--r1)', background: 'color-mix(in srgb, var(--c-success, #4CAF50) 12%, transparent)', color: 'var(--c-success, #4CAF50)', fontWeight: 600, flexShrink: 0 }} title={msById[task.milestoneId].name}>◆ {msById[task.milestoneId].code}</span>
+                    <span style={{ fontSize: 12, padding: '1px 6px', borderRadius: 'var(--r1)', background: 'color-mix(in srgb, var(--c-success, #4CAF50) 12%, transparent)', color: 'var(--c-success, #4CAF50)', fontWeight: 600, flexShrink: 0 }} title={msById[task.milestoneId].name}>◆ {msById[task.milestoneId].code}</span>
                   )}
                   {task.partnerId && partnerById[task.partnerId] && (
-                    <span style={{ fontSize: 11, padding: '1px 6px', borderRadius: 'var(--r1)', background: 'color-mix(in srgb, var(--c-brand) 12%, transparent)', color: 'var(--c-brand)', fontWeight: 500, flexShrink: 0, maxWidth: 100, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={partnerById[task.partnerId].name}>{partnerById[task.partnerId].name}</span>
+                    <span style={{ fontSize: 12, padding: '1px 6px', borderRadius: 'var(--r1)', background: 'color-mix(in srgb, var(--c-brand) 12%, transparent)', color: 'var(--c-brand)', fontWeight: 500, flexShrink: 0, maxWidth: 100, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={partnerById[task.partnerId].name}>{partnerById[task.partnerId].name}</span>
                   )}
                 </div>
               )
@@ -207,9 +207,9 @@ export default function ListView({ tasks, secs, project, currentUser, myProjectR
                   const isSel = selected.has(task.id)
                   return (
                     <div key={task.id} onClick={() => onOpen(task.id)}
-                      className="row-interactive"
+                      className="row-interactive task-row task-row-2"
                       style={{
-                        display: 'flex', alignItems: 'center', gap: 9, padding: '8px 10px',
+                        display: 'flex', alignItems: 'center', gap: 9, minHeight: 46, padding: '8px 10px',
                         borderRadius: 'var(--r1)', borderBottom: '1px solid var(--bd3)',
                         background: isSel ? 'color-mix(in srgb, var(--c-brand) 8%, transparent)' : undefined,
                       }}>
@@ -217,36 +217,36 @@ export default function ListView({ tasks, secs, project, currentUser, myProjectR
                         onClick={e => e.stopPropagation()}
                         style={{ width: 14, height: 14, accentColor: 'var(--c-brand)', cursor: readOnly ? 'default' : 'pointer', flexShrink: 0, opacity: readOnly ? 0.5 : 1 }} />
                       <Checkbox done={task.done} onToggle={(e) => { e?.stopPropagation?.(); onToggle(task.id) }} size={15} disabled={readOnly} />
-                      <span style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 6, fontSize: 14, color: task.done ? 'var(--tx3)' : 'var(--tx1)', textDecoration: task.done ? 'line-through' : 'none' }}>
+                      <span className="task-row-title" style={{ flex: 1, fontWeight: 500, display: 'flex', alignItems: 'center', gap: 6, fontSize: 14, color: task.done ? 'var(--tx3)' : 'var(--tx1)', textDecoration: task.done ? 'line-through' : 'none' }}>
                         {highlight(task.title, q)}
                         {isBlocked && <span style={{ color: 'var(--c-warning)', fontSize: 12 }}>⊘</span>}
                       </span>
                       {(task.tags ?? []).map(tg => (
-                        <span key={tg.name} style={{ fontSize: 10, padding: '1px 6px', borderRadius: 'var(--r1)', background: (tg.color ?? 'var(--tx3)') + '20', color: tg.color ?? 'var(--tx3)', fontWeight: 500, flexShrink: 0 }}>{tg.name}</span>
+                        <span key={tg.name} style={{ fontSize: 12, padding: '1px 6px', borderRadius: 'var(--r1)', background: (tg.color ?? 'var(--tx3)') + '20', color: tg.color ?? 'var(--tx3)', fontWeight: 500, flexShrink: 0 }}>{tg.name}</span>
                       ))}
                       <Badge pri={task.pri} />
-                      {task.due && <span style={{ fontSize: 13, color: ov ? 'var(--c-danger)' : 'var(--tx3)', flexShrink: 0 }}>{fmtDate(task.due, lang)}</span>}
+                      {task.due && <span style={{ fontSize: 13, color: ov ? 'var(--tx-danger)' : 'var(--tx3)', fontWeight: ov ? 600 : 400, flexShrink: 0 }}>{fmtDate(task.due, lang)}</span>}
                       {Array.isArray(task.who) && task.who.length > 1
                         ? <AvatarGroup names={task.who} size={20} />
                         : <Avatar name={Array.isArray(task.who) ? task.who[0] : task.who} size={20} />}
                       {task.workpackageId && wpById[task.workpackageId] && (
-                        <span style={{ fontSize: 11, padding: '1px 6px', borderRadius: 'var(--r1)', background: 'color-mix(in srgb, var(--c-purple, #9C27B0) 12%, transparent)', color: 'var(--c-purple, #9C27B0)', fontWeight: 600, flexShrink: 0 }} title={wpById[task.workpackageId].name}>
+                        <span style={{ fontSize: 12, padding: '1px 6px', borderRadius: 'var(--r1)', background: 'color-mix(in srgb, var(--c-purple, #9C27B0) 12%, transparent)', color: 'var(--c-purple, #9C27B0)', fontWeight: 600, flexShrink: 0 }} title={wpById[task.workpackageId].name}>
                           {wpById[task.workpackageId].code}
                         </span>
                       )}
                       {task.milestoneId && msById[task.milestoneId] && (
-                        <span style={{ fontSize: 11, padding: '1px 6px', borderRadius: 'var(--r1)', background: 'color-mix(in srgb, var(--c-success, #4CAF50) 12%, transparent)', color: 'var(--c-success, #4CAF50)', fontWeight: 600, flexShrink: 0 }} title={msById[task.milestoneId].name}>
+                        <span style={{ fontSize: 12, padding: '1px 6px', borderRadius: 'var(--r1)', background: 'color-mix(in srgb, var(--c-success, #4CAF50) 12%, transparent)', color: 'var(--c-success, #4CAF50)', fontWeight: 600, flexShrink: 0 }} title={msById[task.milestoneId].name}>
                           ◆ {msById[task.milestoneId].code}
                         </span>
                       )}
                       {task.partnerId && partnerById[task.partnerId] && (
-                        <span style={{ fontSize: 11, padding: '1px 6px', borderRadius: 'var(--r1)', background: 'color-mix(in srgb, var(--c-brand) 12%, transparent)', color: 'var(--c-brand)', fontWeight: 500, flexShrink: 0, maxWidth: 100, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={partnerById[task.partnerId].name}>
+                        <span style={{ fontSize: 12, padding: '1px 6px', borderRadius: 'var(--r1)', background: 'color-mix(in srgb, var(--c-brand) 12%, transparent)', color: 'var(--c-brand)', fontWeight: 500, flexShrink: 0, maxWidth: 100, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={partnerById[task.partnerId].name}>
                           {partnerById[task.partnerId].name}
                         </span>
                       )}
                       {(project?.customFields ?? []).map(f => {
                         const v = (task.customValues ?? {})[f.id]
-                        return v ? <span key={f.id} style={{ fontSize: 11, color: 'var(--tx3)', flexShrink: 0, maxWidth: 80, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={`${f.name}: ${v}`}>{v}</span> : null
+                        return v ? <span key={f.id} style={{ fontSize: 12, color: 'var(--tx3)', flexShrink: 0, maxWidth: 80, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={`${f.name}: ${v}`}>{v}</span> : null
                       })}
                     </div>
                   )

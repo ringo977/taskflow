@@ -54,7 +54,7 @@ export default function RuleEditor({ rule, sections, t, onSave, onCancel, onDele
 
   const inputStyle = { fontSize: 12, padding: '6px 9px', borderRadius: 'var(--r1)', border: '1px solid var(--bd3)', background: 'var(--bg1)', color: 'var(--tx1)', width: '100%' }
   const selectStyle = { ...inputStyle, cursor: 'pointer' }
-  const labelStyle = { fontSize: 11, color: 'var(--tx3)', marginBottom: 3, display: 'block', fontWeight: 500, textTransform: 'uppercase', letterSpacing: '0.5px' }
+  const labelStyle = { fontSize: 12, color: 'var(--tx3)', marginBottom: 3, display: 'block', fontWeight: 500, textTransform: 'uppercase', letterSpacing: '0.5px' }
   const sectionStyle = { padding: '10px 12px', background: 'var(--bg1)', borderRadius: 'var(--r1)', border: '1px solid var(--bd3)' }
 
   const trigLabels = triggerLabelMap(t)
@@ -120,7 +120,7 @@ export default function RuleEditor({ rule, sections, t, onSave, onCancel, onDele
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
           <label style={{ ...labelStyle, marginBottom: 0 }}>{t.ruleThen ?? 'Then...'}</label>
           <button onClick={addAction}
-            style={{ fontSize: 10, color: 'var(--accent)', background: 'none', border: '1px solid var(--accent)40', borderRadius: 'var(--r1)', padding: '1px 6px', cursor: 'pointer' }}>
+            style={{ fontSize: 12, color: 'var(--accent)', background: 'none', border: '1px solid var(--accent)40', borderRadius: 'var(--r1)', padding: '1px 6px', cursor: 'pointer' }}>
             + {t.ruleAddAction ?? 'Action'}
           </button>
         </div>

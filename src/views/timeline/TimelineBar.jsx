@@ -59,7 +59,7 @@ export default function TimelineBar({ task, proj, tasks, startStr, dw, dragState
             transition: isDragging ? 'none' : 'opacity 0.15s',
             userSelect: 'none',
           }}>
-          {isBlocked && <span style={{ fontSize: 11, marginRight: 4 }}>⊘</span>}
+          {isBlocked && <span style={{ fontSize: 12, marginRight: 4 }}>⊘</span>}
           <span style={{ fontSize: 12, color: isBlocked ? 'var(--c-warning)' : 'var(--bg1)', fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', textDecoration: task.done ? 'line-through' : 'none' }}>
             {task.title}
           </span>

@@ -58,7 +58,7 @@ export default function FormsPanel({ project, sections = [], onUpdProj, sectionT
         <div style={sectionTitleStyle}>{t.forms ?? 'Forms'}</div>
         {!adding && (
           <button onClick={() => { setAdding(true); setEditId(null) }}
-            style={{ fontSize: 11, color: '#fff', background: 'var(--accent)', border: 'none', borderRadius: 'var(--r1)', padding: '4px 10px', cursor: 'pointer', fontWeight: 500 }}>
+            style={{ fontSize: 12, color: '#fff', background: 'var(--accent)', border: 'none', borderRadius: 'var(--r1)', padding: '4px 10px', cursor: 'pointer', fontWeight: 500 }}>
             + {t.add ?? 'Add'}
           </button>
         )}
@@ -106,11 +106,11 @@ function FormCard({ form, t, sections, onEdit }) {
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--tx1)' }}>{form.name}</div>
           {form.description && (
-            <div style={{ fontSize: 11, color: 'var(--tx3)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{form.description}</div>
+            <div style={{ fontSize: 12, color: 'var(--tx3)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{form.description}</div>
           )}
         </div>
       </div>
-      <div style={{ display: 'flex', gap: 8, fontSize: 11 }}>
+      <div style={{ display: 'flex', gap: 8, fontSize: 12 }}>
         <span style={{ color: 'var(--tx3)', background: 'var(--bg1)', padding: '1px 6px', borderRadius: 8 }}>
           {fieldCount} {t.formFields ?? 'fields'}
         </span>
@@ -139,7 +139,7 @@ function FormEditor({ form, sections, t, onSave, onCancel, onDelete }) {
 
   const inputStyle = { fontSize: 12, padding: '6px 9px', borderRadius: 'var(--r1)', border: '1px solid var(--bd3)', background: 'var(--bg1)', color: 'var(--tx1)', width: '100%' }
   const selectStyle = { ...inputStyle, cursor: 'pointer' }
-  const labelStyle = { fontSize: 11, color: 'var(--tx3)', marginBottom: 3, display: 'block', fontWeight: 500, textTransform: 'uppercase', letterSpacing: '0.5px' }
+  const labelStyle = { fontSize: 12, color: 'var(--tx3)', marginBottom: 3, display: 'block', fontWeight: 500, textTransform: 'uppercase', letterSpacing: '0.5px' }
   const sectionStyle = { padding: '10px 12px', background: 'var(--bg1)', borderRadius: 'var(--r1)', border: '1px solid var(--bd3)' }
 
   const addField = () => {
@@ -213,18 +213,18 @@ function FormEditor({ form, sections, t, onSave, onCancel, onDelete }) {
           <label style={{ ...labelStyle, marginBottom: 0 }}>{t.formFields ?? 'Fields'}</label>
           <div style={{ display: 'flex', gap: 4 }}>
             <button onClick={() => setShowPreview(!showPreview)}
-              style={{ fontSize: 10, color: showPreview ? '#fff' : 'var(--accent)', background: showPreview ? 'var(--accent)' : 'none', border: '1px solid var(--accent)40', borderRadius: 'var(--r1)', padding: '1px 6px', cursor: 'pointer' }}>
+              style={{ fontSize: 12, color: showPreview ? '#fff' : 'var(--accent)', background: showPreview ? 'var(--accent)' : 'none', border: '1px solid var(--accent)40', borderRadius: 'var(--r1)', padding: '1px 6px', cursor: 'pointer' }}>
               {t.formPreview ?? 'Preview'}
             </button>
             <button onClick={addField}
-              style={{ fontSize: 10, color: 'var(--accent)', background: 'none', border: '1px solid var(--accent)40', borderRadius: 'var(--r1)', padding: '1px 6px', cursor: 'pointer' }}>
+              style={{ fontSize: 12, color: 'var(--accent)', background: 'none', border: '1px solid var(--accent)40', borderRadius: 'var(--r1)', padding: '1px 6px', cursor: 'pointer' }}>
               + {t.formAddField ?? 'Add field'}
             </button>
           </div>
         </div>
 
         {fields.length === 0 && (
-          <div style={{ fontSize: 11, color: 'var(--tx3)', fontStyle: 'italic', padding: '4px 0' }}>
+          <div style={{ fontSize: 12, color: 'var(--tx3)', fontStyle: 'italic', padding: '4px 0' }}>
             {t.formNoFields ?? 'No fields yet. Add one to get started.'}
           </div>
         )}
@@ -284,9 +284,9 @@ function FieldEditor({ field, idx, total, t, USERS: _USERS, inputStyle, selectSt
         {/* Move arrows */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 0, flexShrink: 0 }}>
           <button onClick={() => onMove(-1)} disabled={idx === 0} aria-label="Move field up"
-            style={{ fontSize: 9, color: idx === 0 ? 'var(--bd3)' : 'var(--tx3)', background: 'none', border: 'none', cursor: idx === 0 ? 'default' : 'pointer', padding: 0, lineHeight: 1 }}>▲</button>
+            style={{ fontSize: 12, color: idx === 0 ? 'var(--bd3)' : 'var(--tx3)', background: 'none', border: 'none', cursor: idx === 0 ? 'default' : 'pointer', padding: 0, lineHeight: 1 }}>▲</button>
           <button onClick={() => onMove(1)} disabled={idx === total - 1} aria-label="Move field down"
-            style={{ fontSize: 9, color: idx === total - 1 ? 'var(--bd3)' : 'var(--tx3)', background: 'none', border: 'none', cursor: idx === total - 1 ? 'default' : 'pointer', padding: 0, lineHeight: 1 }}>▼</button>
+            style={{ fontSize: 12, color: idx === total - 1 ? 'var(--bd3)' : 'var(--tx3)', background: 'none', border: 'none', cursor: idx === total - 1 ? 'default' : 'pointer', padding: 0, lineHeight: 1 }}>▼</button>
         </div>
 
         {/* Type icon */}
@@ -298,7 +298,7 @@ function FieldEditor({ field, idx, total, t, USERS: _USERS, inputStyle, selectSt
           style={{ ...inputStyle, flex: 1, fontWeight: 500, border: 'none', background: 'transparent', padding: '2px 4px' }} />
 
         {/* Required toggle */}
-        <label style={{ fontSize: 10, color: field.required ? 'var(--c-danger)' : 'var(--tx3)', display: 'flex', alignItems: 'center', gap: 2, cursor: 'pointer', flexShrink: 0 }}>
+        <label style={{ fontSize: 12, color: field.required ? 'var(--c-danger)' : 'var(--tx3)', display: 'flex', alignItems: 'center', gap: 2, cursor: 'pointer', flexShrink: 0 }}>
           <input type="checkbox" checked={field.required} onChange={e => onUpdate({ required: e.target.checked })}
             style={{ width: 12, height: 12 }} />
           {t.formRequired ?? 'Req'}
@@ -306,7 +306,7 @@ function FieldEditor({ field, idx, total, t, USERS: _USERS, inputStyle, selectSt
 
         {/* Expand toggle */}
         <button onClick={() => setExpanded(!expanded)} aria-label={expanded ? 'Collapse field' : 'Expand field'}
-          style={{ fontSize: 10, color: 'var(--tx3)', background: 'none', border: 'none', cursor: 'pointer', padding: '0 2px' }}>
+          style={{ fontSize: 12, color: 'var(--tx3)', background: 'none', border: 'none', cursor: 'pointer', padding: '0 2px' }}>
           {expanded ? '▾' : '▸'}
         </button>
 

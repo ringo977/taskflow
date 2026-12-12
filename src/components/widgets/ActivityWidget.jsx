@@ -34,7 +34,7 @@ export const ActivityWidget = ({ activities, projects, t, onOpen, formatTimeAgo 
                 <div key={`${act.task.id}-${act.type}-${i}`} onClick={() => onOpen(act.task.id)}
                   className="row-interactive"
                   style={{ display: 'flex', alignItems: 'center', gap: 7, padding: '5px 0', borderBottom: '1px solid var(--bd3)', cursor: 'pointer' }}>
-                  <span style={{ fontSize: 11, width: 18, height: 18, display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '50%', background: `color-mix(in srgb, ${typeColor} 15%, transparent)`, color: typeColor, flexShrink: 0 }}>{typeIcon}</span>
+                  <span style={{ fontSize: 12, width: 18, height: 18, display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '50%', background: `color-mix(in srgb, ${typeColor} 15%, transparent)`, color: typeColor, flexShrink: 0 }}>{typeIcon}</span>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontSize: 12, color: 'var(--tx1)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       <span style={{ fontWeight: 500 }}>{(Array.isArray(who) ? who[0] : who)?.split(' ')[0] ?? ''}</span>{' '}
@@ -43,7 +43,7 @@ export const ActivityWidget = ({ activities, projects, t, onOpen, formatTimeAgo 
                     </div>
                   </div>
                   <div style={{ width: 5, height: 5, borderRadius: '50%', background: p?.color ?? '#888', flexShrink: 0 }} />
-                  <span style={{ fontSize: 10, color: 'var(--tx3)', flexShrink: 0 }}>{ago}</span>
+                  <span style={{ fontSize: 12, color: 'var(--tx3)', flexShrink: 0 }}>{ago}</span>
                 </div>
               )
             })}

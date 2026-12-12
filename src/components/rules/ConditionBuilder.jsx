@@ -8,13 +8,13 @@ export default function ConditionBuilder({ conditions, sections, t, USERS, input
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
         <label style={{ ...labelStyle, marginBottom: 0 }}>{t.ruleConditions ?? 'Only if...'}</label>
         <button onClick={onAdd}
-          style={{ fontSize: 10, color: 'var(--accent)', background: 'none', border: '1px solid var(--accent)40', borderRadius: 'var(--r1)', padding: '1px 6px', cursor: 'pointer' }}>
+          style={{ fontSize: 12, color: 'var(--accent)', background: 'none', border: '1px solid var(--accent)40', borderRadius: 'var(--r1)', padding: '1px 6px', cursor: 'pointer' }}>
           + {t.ruleAddCondition ?? 'Filter'}
         </button>
       </div>
 
       {conditions.length === 0 && (
-        <div style={{ fontSize: 11, color: 'var(--tx3)', fontStyle: 'italic' }}>
+        <div style={{ fontSize: 12, color: 'var(--tx3)', fontStyle: 'italic' }}>
           {t.ruleNoConditions ?? 'No conditions — rule applies to all tasks.'}
         </div>
       )}
@@ -28,7 +28,7 @@ export default function ConditionBuilder({ conditions, sections, t, USERS, input
               <option key={cf.id} value={cf.id}>{cf.icon} {conditionFieldLabel(t)[cf.id]}</option>
             ))}
           </select>
-          <span style={{ fontSize: 11, color: 'var(--tx3)' }}>=</span>
+          <span style={{ fontSize: 12, color: 'var(--tx3)' }}>=</span>
           {cond.field === 'priority' ? (
             <select value={cond.value} onChange={e => onUpdate(idx, { value: e.target.value })} style={selectStyle}>
               <option value="">—</option>

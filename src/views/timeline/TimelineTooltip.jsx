@@ -13,7 +13,7 @@ export default function TimelineTooltip({ hoverTask, hoverPos, lang, onUpd }) {
       boxShadow: 'var(--shadow-md)', maxWidth: 250, animation: 'fadeIn 0.15s ease both',
     }}>
       <div style={{ fontWeight: 600, color: 'var(--tx1)', marginBottom: 4, lineHeight: 1.4 }}>{hoverTask.title}</div>
-      <div style={{ fontSize: 11, color: 'var(--tx3)', marginBottom: 4 }}>
+      <div style={{ fontSize: 12, color: 'var(--tx3)', marginBottom: 4 }}>
         {fmtDate(hoverTask.startDate ?? hoverTask.due, lang)} → {fmtDate(hoverTask.due, lang)}
         {hoverTask.startDate && hoverTask.due && (
           <span style={{ marginLeft: 6, color: 'var(--tx2)' }}>({daysBetween(hoverTask.startDate, hoverTask.due) + 1}d)</span>
@@ -24,17 +24,17 @@ export default function TimelineTooltip({ hoverTask, hoverPos, lang, onUpd }) {
           {(Array.isArray(hoverTask.who) ? hoverTask.who : [hoverTask.who]).map(name => (
             <span key={name} style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}>
               <Avatar name={name} size={14} />
-              <span style={{ fontSize: 11, color: 'var(--tx2)' }}>{name}</span>
+              <span style={{ fontSize: 12, color: 'var(--tx2)' }}>{name}</span>
             </span>
           ))}
         </div>
       )}
-      <div style={{ display: 'flex', gap: 8, fontSize: 11, color: 'var(--tx3)' }}>
+      <div style={{ display: 'flex', gap: 8, fontSize: 12, color: 'var(--tx3)' }}>
         {hoverTask.pri && <span style={{ textTransform: 'capitalize' }}>{hoverTask.pri}</span>}
         {hoverTask.subs?.length > 0 && <span>{hoverTask.subs.filter(s => s.done).length}/{hoverTask.subs.length} sub</span>}
         {hoverTask.deps?.length > 0 && <span>{hoverTask.deps.length} dep</span>}
       </div>
-      {onUpd && <div style={{ fontSize: 10, color: 'var(--tx3)', marginTop: 6, fontStyle: 'italic' }}>{t.dragToMove ?? 'Drag to move · edges to resize'}</div>}
+      {onUpd && <div style={{ fontSize: 12, color: 'var(--tx3)', marginTop: 6, fontStyle: 'italic' }}>{t.dragToMove ?? 'Drag to move · edges to resize'}</div>}
     </div>
   )
 }

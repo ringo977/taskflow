@@ -162,7 +162,7 @@ export default function FormSubmitModal({ form, sections, onSubmit, onClose }) {
               )}
 
               {errors[field.id] && (
-                <div style={{ fontSize: 11, color: 'var(--c-danger)', marginTop: 2 }}>{t.formFieldRequired ?? 'This field is required'}</div>
+                <div style={{ fontSize: 12, color: 'var(--c-danger)', marginTop: 2 }}>{t.formFieldRequired ?? 'This field is required'}</div>
               )}
             </div>
           ))}

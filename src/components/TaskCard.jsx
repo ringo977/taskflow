@@ -19,42 +19,43 @@ export default function TaskCard({ task, onOpen, onToggle, q, lang, blocked, wpC
         border: '1px solid var(--bd3)',
         ...(blocked ? { borderLeft: '3px solid var(--c-warning)' } : {}),
         borderRadius: 'var(--r2)',
-        padding: '12px 14px',
+        padding: 14,
         cursor: 'pointer',
-        marginBottom: 8,
+        marginBottom: 10,
+        boxShadow: 'var(--shadow-sm)',
       }}>
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
         <Checkbox done={task.done} onToggle={() => onToggle(task.id)} size={18} />
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontSize: 14, lineHeight: 1.5, color: task.done ? 'var(--tx3)' : 'var(--tx1)', textDecoration: task.done ? 'line-through' : 'none' }}>
+          <div style={{ fontSize: 14, fontWeight: 500, lineHeight: 1.45, color: task.done ? 'var(--tx3)' : 'var(--tx1)', textDecoration: task.done ? 'line-through' : 'none' }}>
             {highlight(task.title, q)}
           </div>
           {(task.tags ?? []).length > 0 && (
             <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginTop: 6 }}>
               {task.tags.map(tg => (
-                <span key={tg.name} style={{ fontSize: 11, padding: '1px 7px', borderRadius: 'var(--r1)', background: (tg.color ?? 'var(--tx3)') + '20', color: tg.color ?? 'var(--tx3)', fontWeight: 500, lineHeight: 1.6 }}>{tg.name}</span>
+                <span key={tg.name} style={{ fontSize: 12, padding: '1px 7px', borderRadius: 'var(--r1)', background: (tg.color ?? 'var(--tx3)') + '20', color: tg.color ?? 'var(--tx3)', fontWeight: 500, lineHeight: 1.6 }}>{tg.name}</span>
               ))}
             </div>
           )}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 7, flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 10, flexWrap: 'wrap' }}>
             <Badge pri={task.pri} />
-            {msCode && <span style={{ fontSize: 10, padding: '1px 5px', borderRadius: 'var(--r1)', background: 'color-mix(in srgb, var(--c-success, #4CAF50) 12%, transparent)', color: 'var(--c-success, #4CAF50)', fontWeight: 600 }}>◆ {msCode}</span>}
-            {wpCode && <span style={{ fontSize: 10, padding: '1px 5px', borderRadius: 'var(--r1)', background: 'color-mix(in srgb, var(--c-purple, #9C27B0) 12%, transparent)', color: 'var(--c-purple, #9C27B0)', fontWeight: 600 }}>{wpCode}</span>}
-            {partnerName && <span style={{ fontSize: 10, padding: '1px 5px', borderRadius: 'var(--r1)', background: 'color-mix(in srgb, var(--c-brand) 12%, transparent)', color: 'var(--c-brand)', fontWeight: 500 }}>{partnerName}</span>}
+            {msCode && <span className="chip" style={{ background: 'var(--bg-success)', color: 'var(--tx-success)', fontWeight: 600 }}>◆ {msCode}</span>}
+            {wpCode && <span className="chip" style={{ background: 'color-mix(in srgb, var(--c-purple) 14%, transparent)', color: 'color-mix(in srgb, var(--c-purple) 70%, var(--tx1))', fontWeight: 600 }}>{wpCode}</span>}
+            {partnerName && <span className="chip" style={{ background: 'var(--bg-info)', color: 'var(--tx-info)', fontWeight: 500 }}>{partnerName}</span>}
             {blocked && <span style={{ fontSize: 12, color: 'var(--c-warning)' }}>⊘</span>}
-            {task.due && <span style={{ fontSize: 12, color: ov ? 'var(--c-danger)' : 'var(--tx3)' }}>{fmtDate(task.due, lang)}{ov ? ' ⚠' : ''}</span>}
+            {task.due && <span style={{ fontSize: 12, color: ov ? 'var(--tx-danger)' : 'var(--tx3)', fontWeight: ov ? 600 : 400 }}>{fmtDate(task.due, lang)}{ov ? ' ⚠' : ''}</span>}
             {subs.length > 0 && <span style={{ fontSize: 12, color: 'var(--tx3)' }}>✓ {doneSubs}/{subs.length}</span>}
             {cmts.length > 0 && <span style={{ fontSize: 12, color: 'var(--tx3)' }}>✉ {cmts.length}</span>}
-            {task.approval?.status === 'pending' && <span style={{ fontSize: 11, color: 'var(--c-warning)', fontWeight: 500 }}>⏳</span>}
-            {task.approval?.status === 'approved' && <span style={{ fontSize: 11, color: 'var(--c-success)', fontWeight: 500 }}>✓</span>}
-            {task.approval?.status === 'rejected' && <span style={{ fontSize: 11, color: 'var(--c-danger)', fontWeight: 500 }}>✕</span>}
-            {task.approval?.status === 'changes_requested' && <span style={{ fontSize: 11, color: 'var(--accent)', fontWeight: 500 }}>↻</span>}
-            {(task.timeEntries?.length > 0) && <span style={{ fontSize: 11, color: 'var(--tx3)' }}>⏱</span>}
+            {task.approval?.status === 'pending' && <span style={{ fontSize: 12, color: 'var(--c-warning)', fontWeight: 500 }}>⏳</span>}
+            {task.approval?.status === 'approved' && <span style={{ fontSize: 12, color: 'var(--c-success)', fontWeight: 500 }}>✓</span>}
+            {task.approval?.status === 'rejected' && <span style={{ fontSize: 12, color: 'var(--c-danger)', fontWeight: 500 }}>✕</span>}
+            {task.approval?.status === 'changes_requested' && <span style={{ fontSize: 12, color: 'var(--accent)', fontWeight: 500 }}>↻</span>}
+            {(task.timeEntries?.length > 0) && <span style={{ fontSize: 12, color: 'var(--tx3)' }}>⏱</span>}
           </div>
         </div>
         {Array.isArray(task.who) && task.who.length > 1
-          ? <AvatarGroup names={task.who} size={26} />
-          : <Avatar name={Array.isArray(task.who) ? task.who[0] : task.who} size={26} />}
+          ? <AvatarGroup names={task.who} size={28} />
+          : <Avatar name={Array.isArray(task.who) ? task.who[0] : task.who} size={28} />}
       </div>
     </div>
   )

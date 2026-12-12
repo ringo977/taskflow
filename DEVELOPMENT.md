@@ -45,8 +45,9 @@ src/
 │   └── en.js            # English translations
 │
 ├── layout/              # Shell components
-│   ├── IconSidebar.jsx  # Main nav (68px icon sidebar)
-│   ├── ContextSidebar.jsx # Project/portfolio list (240px)
+│   ├── Sidebar.jsx      # Single nav column (drawer on phones)
+│   ├── MobileNav.jsx    # Bottom navigation bar (< 768px)
+│   ├── ContextSidebar.jsx # Project/portfolio list rendered inside Sidebar
 │   └── OrgSwitcher.jsx  # Organization selector
 │
 ├── pages/               # Page-level components

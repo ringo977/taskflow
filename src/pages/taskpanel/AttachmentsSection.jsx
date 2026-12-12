@@ -64,7 +64,7 @@ export default function AttachmentsSection({ task, orgId, onUpd, sectionTitle, t
           <span style={{ fontSize: 16, flexShrink: 0 }}>{iconForType(att.type)}</span>
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ fontSize: 13, color: 'var(--tx1)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{att.name}</div>
-            <div style={{ fontSize: 11, color: 'var(--tx3)' }}>{fmtSize(att.size)}</div>
+            <div style={{ fontSize: 12, color: 'var(--tx3)' }}>{fmtSize(att.size)}</div>
           </div>
           {att.url && (
             <a href={att.url} target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()} style={{ fontSize: 12, color: 'var(--c-brand)', textDecoration: 'none', flexShrink: 0 }}>↓</a>

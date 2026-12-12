@@ -40,7 +40,7 @@ export default function ProjectMembersPanel({ projectId, orgUsers, sectionTitleS
         <div style={sectionTitleStyle}>{t.projectMembers}</div>
         {canManage && (
           <button onClick={() => setShowAdd(s => !s)}
-            style={{ fontSize: 11, color: 'var(--accent)', background: 'none', border: '1px solid var(--accent)40', borderRadius: 'var(--r1)', padding: '2px 7px', cursor: 'pointer' }}>
+            style={{ fontSize: 12, color: 'var(--accent)', background: 'none', border: '1px solid var(--accent)40', borderRadius: 'var(--r1)', padding: '2px 7px', cursor: 'pointer' }}>
             {showAdd ? '✕' : '+'}
           </button>
         )}
@@ -62,7 +62,7 @@ export default function ProjectMembersPanel({ projectId, orgUsers, sectionTitleS
                 defaultValue="editor"
                 onClick={e => e.stopPropagation()}
                 onChange={e => handleAdd(u.id, e.target.value)}
-                style={{ fontSize: 10, padding: '1px 3px', border: '1px solid var(--bd3)', borderRadius: 'var(--r1)', background: 'var(--bg1)', color: 'var(--tx3)', cursor: 'pointer', width: 62 }}>
+                style={{ fontSize: 12, padding: '1px 3px', border: '1px solid var(--bd3)', borderRadius: 'var(--r1)', background: 'var(--bg1)', color: 'var(--tx3)', cursor: 'pointer', width: 62 }}>
                 <option value="owner">{t.roleOwner ?? 'Owner'}</option>
                 <option value="editor">{t.roleEditor ?? 'Editor'}</option>
                 <option value="viewer">{t.roleViewer ?? 'Viewer'}</option>
@@ -92,7 +92,7 @@ export default function ProjectMembersPanel({ projectId, orgUsers, sectionTitleS
                 finally { setBusy(false) }
               }}
               disabled={!canManage}
-              style={{ fontSize: 11, padding: '2px 4px', border: '1px solid var(--bd3)', borderRadius: 'var(--r1)', background: 'var(--bg2)', color: 'var(--tx2)', cursor: canManage ? 'pointer' : 'not-allowed', opacity: canManage ? 1 : 0.6 }}
+              style={{ fontSize: 12, padding: '2px 4px', border: '1px solid var(--bd3)', borderRadius: 'var(--r1)', background: 'var(--bg2)', color: 'var(--tx2)', cursor: canManage ? 'pointer' : 'not-allowed', opacity: canManage ? 1 : 0.6 }}
             >
               <option value="owner">{t.roleOwner ?? 'Owner'}</option>
               <option value="editor">{t.roleEditor ?? 'Editor'}</option>
@@ -100,7 +100,7 @@ export default function ProjectMembersPanel({ projectId, orgUsers, sectionTitleS
             </select>
             {canManage && (
               <button onClick={() => handleRemove(m.user_id)}
-                style={{ fontSize: 11, color: 'var(--c-danger)', background: 'none', border: 'none', cursor: 'pointer', padding: '0 2px' }}>✕</button>
+                style={{ fontSize: 12, color: 'var(--c-danger)', background: 'none', border: 'none', cursor: 'pointer', padding: '0 2px' }}>✕</button>
             )}
           </div>
         ))}

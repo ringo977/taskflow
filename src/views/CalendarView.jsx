@@ -204,7 +204,7 @@ export default function CalendarView({ tasks, projects, project, currentUser, my
             )
           })}
           {dayTasks.length > maxChips && (
-            <div style={{ fontSize: 11, color: 'var(--tx3)', paddingLeft: 4 }}>+{dayTasks.length - maxChips}</div>
+            <div style={{ fontSize: 12, color: 'var(--tx3)', paddingLeft: 4 }}>+{dayTasks.length - maxChips}</div>
           )}
         </div>
 
@@ -374,7 +374,7 @@ export default function CalendarView({ tasks, projects, project, currentUser, my
         <div style={{ width: 220, flexShrink: 0, paddingLeft: 16, borderLeft: '1px solid var(--bd3)', marginLeft: 16 }}>
           {showSidebar ? (
             <>
-              <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--tx3)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 10 }}>{t.next7}</div>
+              <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--tx3)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 10 }}>{t.next7}</div>
               {upcoming.length === 0 && <div style={{ fontSize: 13, color: 'var(--tx3)' }}>{t.noDeadlines}</div>}
               {upcomingByDay.map(group => {
                 const dayDate = new Date(group.date + 'T12:00:00')
@@ -384,7 +384,7 @@ export default function CalendarView({ tasks, projects, project, currentUser, my
                   : `${(t.wdaysFull ?? t.wdays)[dayDate.getDay() === 0 ? 6 : dayDate.getDay() - 1]} ${dayDate.getDate()} ${t.monthsShort[dayDate.getMonth()]}`
                 return (
                   <div key={group.date} style={{ marginBottom: 12 }}>
-                    <div style={{ fontSize: 11, fontWeight: 600, color: isToday ? 'var(--c-brand)' : 'var(--tx3)', marginBottom: 4, padding: '0 2px' }}>
+                    <div style={{ fontSize: 12, fontWeight: 600, color: isToday ? 'var(--c-brand)' : 'var(--tx3)', marginBottom: 4, padding: '0 2px' }}>
                       {dayLabel}
                     </div>
                     {group.tasks.map(task => {
@@ -411,7 +411,7 @@ export default function CalendarView({ tasks, projects, project, currentUser, my
               })}
             </>
           ) : (
-            <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--tx3)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 10 }}>{t.next7}</div>
+            <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--tx3)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 10 }}>{t.next7}</div>
           )}
         </div>
       </div>
@@ -421,10 +421,10 @@ export default function CalendarView({ tasks, projects, project, currentUser, my
         <div className="cal-preview" style={{ left: Math.min(hover.x + 12, window.innerWidth - 240), top: Math.min(hover.y - 10, window.innerHeight - 140) }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
             {hoverProj && <div style={{ width: 7, height: 7, borderRadius: '50%', background: hoverProj.color, flexShrink: 0 }} />}
-            <span style={{ fontSize: 11, color: 'var(--tx3)' }}>{hoverProj?.name}</span>
+            <span style={{ fontSize: 12, color: 'var(--tx3)' }}>{hoverProj?.name}</span>
           </div>
           <div style={{ fontSize: 13, fontWeight: 500, color: 'var(--tx1)', marginBottom: 6, lineHeight: 1.4 }}>{hoverTask.title}</div>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', fontSize: 11, color: 'var(--tx3)' }}>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', fontSize: 12, color: 'var(--tx3)' }}>
             {hoverTask.pri && <span>{PRI_LABELS[hoverTask.pri] ?? ''} {hoverTask.pri}</span>}
             {hoverTask.who && <span>👤 {Array.isArray(hoverTask.who) ? hoverTask.who.join(', ') : hoverTask.who}</span>}
             {hoverTask.subs?.length > 0 && <span>✓ {hoverTask.subs.filter(s => s.done).length}/{hoverTask.subs.length}</span>}
@@ -432,7 +432,7 @@ export default function CalendarView({ tasks, projects, project, currentUser, my
             {hoverTask.timeEntries?.length > 0 && <span>⏱ {hoverTask.timeEntries.reduce((s, e) => s + (e.duration ?? 0), 0)}m</span>}
           </div>
           {hoverTask.desc && (
-            <div style={{ fontSize: 11, color: 'var(--tx3)', marginTop: 6, lineHeight: 1.4, maxHeight: 32, overflow: 'hidden', textOverflow: 'ellipsis' }}>
+            <div style={{ fontSize: 12, color: 'var(--tx3)', marginTop: 6, lineHeight: 1.4, maxHeight: 32, overflow: 'hidden', textOverflow: 'ellipsis' }}>
               {hoverTask.desc.slice(0, 100)}{hoverTask.desc.length > 100 ? '…' : ''}
             </div>
           )}

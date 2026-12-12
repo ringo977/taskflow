@@ -27,11 +27,11 @@ export default function MentionPopup({ query, users, onSelect, onClose }) {
         {filtered.map(u => (
           <div key={u.id ?? u.name} onClick={() => onSelect(u.name)} className="row-interactive"
             style={{ padding: '8px 12px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8 }}>
-            <div style={{ width: 22, height: 22, borderRadius: '50%', background: u.color ?? 'var(--c-brand)', color: '#fff', fontSize: 10, fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <div style={{ width: 22, height: 22, borderRadius: '50%', background: u.color ?? 'var(--c-brand)', color: '#fff', fontSize: 12, fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               {u.name.slice(0, 1).toUpperCase()}
             </div>
             <span style={{ fontSize: 13, color: 'var(--tx1)' }}>{u.name}</span>
-            {u.role && <span style={{ fontSize: 11, color: 'var(--tx3)' }}>{u.role}</span>}
+            {u.role && <span style={{ fontSize: 12, color: 'var(--tx3)' }}>{u.role}</span>}
           </div>
         ))}
       </div>

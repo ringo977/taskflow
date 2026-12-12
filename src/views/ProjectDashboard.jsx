@@ -172,14 +172,14 @@ export default function ProjectDashboard({
         <>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
             <span style={SECTION_TITLE}>{t.wpProgressSummary ?? 'Workpackage progress'}</span>
-            {onNavigate && <button onClick={() => onNavigate('workpackages')} style={{ fontSize: 11, color: 'var(--accent)', background: 'transparent', border: 'none', cursor: 'pointer' }}>{t.viewAll ?? 'View all'} →</button>}
+            {onNavigate && <button onClick={() => onNavigate('workpackages')} style={{ fontSize: 12, color: 'var(--accent)', background: 'transparent', border: 'none', cursor: 'pointer' }}>{t.viewAll ?? 'View all'} →</button>}
           </div>
           {wpStats.length === 0 && <div style={{ fontSize: 12, color: 'var(--tx3)', fontStyle: 'italic' }}>{t.noWorkpackages ?? 'No workpackages'}</div>}
           {wpStats.map(wp => (
             <div key={wp.id} style={{ marginBottom: 10 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 3 }}>
                 <span style={{ fontSize: 12, color: 'var(--tx1)', fontWeight: 500 }}>{wp.code} {wp.name}</span>
-                <span style={{ fontSize: 11, color: 'var(--tx3)' }}>{wp.done}/{wp.total}</span>
+                <span style={{ fontSize: 12, color: 'var(--tx3)' }}>{wp.done}/{wp.total}</span>
               </div>
               <div style={{ height: 4, background: 'var(--bg2)', borderRadius: 'var(--r1)', overflow: 'hidden' }}>
                 <div style={{ height: '100%', width: `${wp.pct}%`, background: 'var(--c-purple, #9C27B0)', borderRadius: 'var(--r1)', transition: 'width 0.3s' }} />
@@ -198,10 +198,10 @@ export default function ProjectDashboard({
                 <span style={{ fontSize: 16, flexShrink: 0 }}>◆</span>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontSize: 12, fontWeight: 500, color: 'var(--tx1)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{ms.code} {ms.name}</div>
-                  <div style={{ fontSize: 11, color: 'var(--tx3)', marginTop: 2 }}>{ms.dueDate ?? t.noDate ?? 'No date'} · {ms.done}/{ms.total} {t.completedLower ?? 'completed'}</div>
+                  <div style={{ fontSize: 12, color: 'var(--tx3)', marginTop: 2 }}>{ms.dueDate ?? t.noDate ?? 'No date'} · {ms.done}/{ms.total} {t.completedLower ?? 'completed'}</div>
                 </div>
                 <div style={{ width: 40, height: 40, borderRadius: '50%', border: `3px solid ${ms.pct >= 100 ? 'var(--c-success)' : 'var(--c-brand)'}`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                  <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--tx2)' }}>{ms.pct}%</span>
+                  <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--tx2)' }}>{ms.pct}%</span>
                 </div>
               </div>
             ))}
@@ -215,7 +215,7 @@ export default function ProjectDashboard({
             <div key={p.id} style={{ marginBottom: 10 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 3 }}>
                 <span style={{ fontSize: 12, color: 'var(--tx1)', fontWeight: 500 }}>{p.name}</span>
-                <span style={{ fontSize: 11, color: 'var(--tx3)' }}>{p.done}/{p.total}</span>
+                <span style={{ fontSize: 12, color: 'var(--tx3)' }}>{p.done}/{p.total}</span>
               </div>
               <div style={{ height: 4, background: 'var(--bg2)', borderRadius: 'var(--r1)', overflow: 'hidden' }}>
                 <div style={{ height: '100%', width: `${p.pct}%`, background: 'var(--c-brand)', borderRadius: 'var(--r1)', transition: 'width 0.3s' }} />
@@ -247,7 +247,7 @@ export default function ProjectDashboard({
                       minWidth: 14, height: 14, padding: '0 3px',
                       border: '1px solid var(--bg1)', borderRadius: 7,
                       background: 'var(--c-brand)', color: 'white',
-                      fontSize: 9, fontWeight: 600, lineHeight: 1,
+                      fontSize: 12, fontWeight: 600, lineHeight: 1,
                       display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
                     }}>+{extra}</span>
                   )}
@@ -313,7 +313,7 @@ export default function ProjectDashboard({
               )
             })}
           </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 10, color: 'var(--tx3)', marginTop: 4 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: 'var(--tx3)', marginTop: 4 }}>
             <span>{burndownData[0]?.date}</span>
             <span style={{ display: 'flex', gap: 10 }}>
               <span style={{ display: 'flex', alignItems: 'center', gap: 3 }}><span style={{ width: 8, height: 3, background: 'var(--c-brand)', borderRadius: 1, display: 'inline-block' }} />{t.chartRemaining ?? 'Remaining'}</span>
@@ -357,7 +357,7 @@ export default function ProjectDashboard({
         {/* Overdue KPI */}
         <div style={{ ...CARD, minWidth: 100, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center' }}>
           <span style={{ fontSize: 22, fontWeight: 600, color: odCount > 0 ? 'var(--c-danger)' : 'var(--c-success)' }}>{odCount}</span>
-          <span style={{ fontSize: 11, color: 'var(--tx3)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t.overdue ?? 'Overdue'}</span>
+          <span style={{ fontSize: 12, color: 'var(--tx3)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t.overdue ?? 'Overdue'}</span>
         </div>
 
         {/* Customize button */}

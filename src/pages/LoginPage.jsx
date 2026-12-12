@@ -5,7 +5,7 @@ import { INITIAL_ORGS } from '@/data/orgs'
 import { signupOrgStorage } from '@/utils/storage'
 
 const inputStyle = { width: '100%', fontSize: '14px', padding: '10px 14px', borderRadius: 'var(--r1)' }
-const labelStyle = { fontSize: 11, color: 'var(--tx3)', display: 'block', marginBottom: 5, textTransform: 'uppercase', letterSpacing: '0.05em' }
+const labelStyle = { fontSize: 12, color: 'var(--tx3)', display: 'block', marginBottom: 5, textTransform: 'uppercase', letterSpacing: '0.05em' }
 
 export default function LoginPage({ lang, setLang }) {
   const _t = useLang()
@@ -76,7 +76,7 @@ export default function LoginPage({ lang, setLang }) {
             <span style={{ fontWeight: 500, fontSize: 20, color: 'var(--tx1)' }}>TaskFlow</span>
           </div>
           <button onClick={() => setLang(l => l === 'it' ? 'en' : 'it')}
-            style={{ fontSize: 11, padding: '3px 9px', color: 'var(--tx3)', borderColor: 'var(--bd3)' }}>
+            style={{ fontSize: 12, padding: '3px 9px', color: 'var(--tx3)', borderColor: 'var(--bd3)' }}>
             {isIt ? 'EN' : 'IT'}
           </button>
         </div>
@@ -148,7 +148,7 @@ export default function LoginPage({ lang, setLang }) {
                     <div style={{ fontSize: 13, fontWeight: 600, color: orgId === org.id ? org.color : 'var(--tx1)' }}>
                       {org.shortName}
                     </div>
-                    <div style={{ fontSize: 11, color: 'var(--tx3)', marginTop: 2 }}>{org.name}</div>
+                    <div style={{ fontSize: 12, color: 'var(--tx3)', marginTop: 2 }}>{org.name}</div>
                   </div>
                 ))}
               </div>

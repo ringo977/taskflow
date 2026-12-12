@@ -16,11 +16,8 @@ test.describe('Viewer read-only enforcement', () => {
     await nav.projects(page).click()
     await waitForProjectList(page)
 
-    // The sidebar renders projects as .row-interactive items with a colored dot
-    // (8×8 circle) and a project name. Wait for at least one to appear.
-    const projectItems = page.locator('.row-interactive').filter({
-      has: page.locator('div[style*="border-radius: 50%"][style*="width: 8"]'),
-    })
+    // The sidebar renders one [data-testid="sidebar-project"] row per project.
+    const projectItems = page.locator('[data-testid="sidebar-project"]')
     await projectItems.first().waitFor({ state: 'visible', timeout: 10_000 }).catch(() => {})
     const count = await projectItems.count()
     expect(count).toBeGreaterThan(0)

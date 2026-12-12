@@ -13,7 +13,7 @@ export default function DragPreviewBar({ dragState, rowLayout, startStr, dw }) {
       borderRadius: 'var(--r1)', background: 'var(--c-brand)', opacity: 0.25,
       border: '2px dashed var(--c-brand)', pointerEvents: 'none', zIndex: 6,
     }}>
-      <span style={{ fontSize: 10, color: 'var(--c-brand)', fontWeight: 600, padding: '0 6px', whiteSpace: 'nowrap' }}>
+      <span style={{ fontSize: 12, color: 'var(--c-brand)', fontWeight: 600, padding: '0 6px', whiteSpace: 'nowrap' }}>
         {dragState.previewStart} → {dragState.previewDue}
       </span>
     </div>

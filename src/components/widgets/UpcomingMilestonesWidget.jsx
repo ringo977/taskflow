@@ -19,12 +19,12 @@ export const UpcomingMilestonesWidget = ({ data, t }) => (
                 <div style={{ fontSize: 12, fontWeight: 500, color: 'var(--tx1)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                   {ms.code} {ms.name}
                 </div>
-                <div style={{ fontSize: 11, color: 'var(--tx3)', marginTop: 2 }}>
+                <div style={{ fontSize: 12, color: 'var(--tx3)', marginTop: 2 }}>
                   {ms.projectName} · {ms.dueDate ?? '—'} · {ms.done}/{ms.total} {t.completedLower ?? 'completed'}
                 </div>
               </div>
               <div style={{ width: 36, height: 36, borderRadius: '50%', border: `3px solid ${ms.pct >= 100 ? 'var(--c-success)' : ms.projectColor}`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                <span style={{ fontSize: 10, fontWeight: 600, color: 'var(--tx2)' }}>{ms.pct}%</span>
+                <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--tx2)' }}>{ms.pct}%</span>
               </div>
             </div>
           ))}

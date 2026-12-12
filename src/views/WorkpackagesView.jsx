@@ -122,7 +122,7 @@ export default function WorkpackagesView({
               ← {t.back ?? 'Back'}
             </button>
             <span style={{
-              fontSize: 11, fontWeight: 700,
+              fontSize: 12, fontWeight: 700,
               color: STATUS_COLORS[selectedWp.status] ?? 'var(--tx3)',
               background: (STATUS_COLORS[selectedWp.status] ?? 'var(--tx3)') + '18',
               padding: '2px 8px', borderRadius: 'var(--r1)',
@@ -160,7 +160,7 @@ export default function WorkpackagesView({
             <div style={{ ...CARD, padding: '10px 16px', display: 'flex', alignItems: 'center', gap: 12, flex: 1, minWidth: 140 }}>
               <div>
                 <span style={{ fontSize: 20, fontWeight: 600, color: 'var(--tx1)' }}>{selectedWp.pct}%</span>
-                <span style={{ fontSize: 11, color: 'var(--tx3)', marginLeft: 6 }}>{selectedWp.done}/{selectedWp.total}</span>
+                <span style={{ fontSize: 12, color: 'var(--tx3)', marginLeft: 6 }}>{selectedWp.done}/{selectedWp.total}</span>
               </div>
               <div style={{ flex: 1, height: 4, background: 'var(--bg2)', borderRadius: 'var(--r1)', overflow: 'hidden' }}>
                 <div style={{ height: '100%', width: `${selectedWp.pct}%`, background: STATUS_COLORS[selectedWp.status] ?? 'var(--c-brand)', borderRadius: 'var(--r1)', transition: 'width 0.4s' }} />
@@ -182,7 +182,7 @@ export default function WorkpackagesView({
                 {selectedWp.milestones.map(ms => (
                   <span key={ms.id} style={{ display: 'flex', alignItems: 'center', gap: 3 }}>
                     ◆ {ms.code}
-                    {ms.dueDate && <span style={{ color: 'var(--tx3)', fontSize: 11 }}>{ms.dueDate}</span>}
+                    {ms.dueDate && <span style={{ color: 'var(--tx3)', fontSize: 12 }}>{ms.dueDate}</span>}
                   </span>
                 ))}
               </div>
@@ -261,7 +261,7 @@ export default function WorkpackagesView({
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
                 {/* Code badge */}
                 <span style={{
-                  fontSize: 11, fontWeight: 700, color,
+                  fontSize: 12, fontWeight: 700, color,
                   background: color + '18', padding: '2px 8px', borderRadius: 'var(--r1)', flexShrink: 0,
                 }}>
                   {wp.code}
@@ -272,14 +272,14 @@ export default function WorkpackagesView({
                 </span>
                 {/* Owner */}
                 {ownerLabel && (
-                  <span style={{ fontSize: 11, color: 'var(--tx3)', flexShrink: 0 }}>{ownerLabel}</span>
+                  <span style={{ fontSize: 12, color: 'var(--tx3)', flexShrink: 0 }}>{ownerLabel}</span>
                 )}
                 {/* Status */}
-                <span style={{ fontSize: 11, color, fontWeight: 500, flexShrink: 0 }}>{statusLabel}</span>
+                <span style={{ fontSize: 12, color, fontWeight: 500, flexShrink: 0 }}>{statusLabel}</span>
                 {/* Counts */}
                 <span style={{ fontSize: 12, color: 'var(--tx3)', flexShrink: 0 }}>{wp.done}/{wp.total}</span>
                 {wp.overdue > 0 && (
-                  <span style={{ fontSize: 11, color: 'var(--c-danger)', flexShrink: 0 }}>⚠ {wp.overdue}</span>
+                  <span style={{ fontSize: 12, color: 'var(--c-danger)', flexShrink: 0 }}>⚠ {wp.overdue}</span>
                 )}
                 {/* Arrow */}
                 <span style={{ fontSize: 14, color: 'var(--tx3)', flexShrink: 0 }}>›</span>
@@ -292,7 +292,7 @@ export default function WorkpackagesView({
 
               {/* Milestone count + dates */}
               {(wp.milestones.length > 0 || wp.dueDate) && (
-                <div style={{ display: 'flex', gap: 12, marginTop: 6, fontSize: 11, color: 'var(--tx3)' }}>
+                <div style={{ display: 'flex', gap: 12, marginTop: 6, fontSize: 12, color: 'var(--tx3)' }}>
                   {wp.milestones.length > 0 && <span>◆ {wp.milestones.length} {t.milestones?.toLowerCase?.() ?? 'milestones'}</span>}
                   {wp.startDate && <span>{t.wpStartDate ?? 'Start'}: {wp.startDate}</span>}
                   {wp.dueDate && <span>{t.wpDueDate ?? 'Due'}: {wp.dueDate}</span>}

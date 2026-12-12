@@ -148,17 +148,17 @@ export default function WorkpackagesPanel({
             {/* Header row */}
             <div onClick={() => setExpandedId(isExpanded ? null : wp.id)}
               style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 12px', cursor: 'pointer', background: isExpanded ? 'var(--bg2)' : 'transparent' }}>
-              <span style={{ fontSize: 11, fontWeight: 700, color, background: color + '18', padding: '2px 6px', borderRadius: 3, flexShrink: 0 }}>
+              <span style={{ fontSize: 12, fontWeight: 700, color, background: color + '18', padding: '2px 6px', borderRadius: 3, flexShrink: 0 }}>
                 {wp.code}
               </span>
               <span style={{ fontSize: 13, fontWeight: 500, color: 'var(--tx1)', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 {wp.name}
               </span>
               {ownerLabel && (
-                <span style={{ fontSize: 11, color: 'var(--tx3)', flexShrink: 0 }}>{ownerLabel}</span>
+                <span style={{ fontSize: 12, color: 'var(--tx3)', flexShrink: 0 }}>{ownerLabel}</span>
               )}
-              <span style={{ fontSize: 11, color: 'var(--tx3)', flexShrink: 0 }}>{stats.done}/{stats.total}</span>
-              <span style={{ fontSize: 11, color, fontWeight: 500, flexShrink: 0 }}>{statusLabel(wp.status)}</span>
+              <span style={{ fontSize: 12, color: 'var(--tx3)', flexShrink: 0 }}>{stats.done}/{stats.total}</span>
+              <span style={{ fontSize: 12, color, fontWeight: 500, flexShrink: 0 }}>{statusLabel(wp.status)}</span>
               {canManage && (
                 <button onClick={e => { e.stopPropagation(); startEdit(wp) }} title={t.editWp ?? 'Edit'}
                   style={{ background: 'transparent', border: 'none', cursor: 'pointer', color: 'var(--tx3)', fontSize: 12, padding: '2px 4px' }}>✎</button>
@@ -178,7 +178,7 @@ export default function WorkpackagesPanel({
                 {wp.description && (
                   <div style={{ fontSize: 12, color: 'var(--tx2)', marginBottom: 8, lineHeight: 1.5 }}>{wp.description}</div>
                 )}
-                <div style={{ display: 'flex', gap: 16, fontSize: 11, color: 'var(--tx3)', marginBottom: 8, flexWrap: 'wrap' }}>
+                <div style={{ display: 'flex', gap: 16, fontSize: 12, color: 'var(--tx3)', marginBottom: 8, flexWrap: 'wrap' }}>
                   {wp.startDate && <span>{t.wpStartDate ?? 'Start'}: {wp.startDate}</span>}
                   {wp.dueDate && <span>{t.wpDueDate ?? 'Due'}: {wp.dueDate}</span>}
                   {ownerLabel && <span>{t.wpOwner ?? 'Owner'}: {ownerLabel}</span>}
@@ -193,20 +193,20 @@ export default function WorkpackagesPanel({
                 </div>
                 {stats.tasks.length > 0 && (
                   <div>
-                    <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--tx3)', marginBottom: 4 }}>{t.wpTasks ?? 'Tasks'} ({stats.total})</div>
+                    <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--tx3)', marginBottom: 4 }}>{t.wpTasks ?? 'Tasks'} ({stats.total})</div>
                     {stats.tasks.slice(0, 8).map(tk => (
                       <div key={tk.id} style={{ fontSize: 12, color: tk.done ? 'var(--c-success)' : 'var(--tx2)', padding: '2px 0' }}>
                         {tk.done ? '✓' : '○'} {tk.title}
                       </div>
                     ))}
                     {stats.tasks.length > 8 && (
-                      <div style={{ fontSize: 11, color: 'var(--tx3)', padding: '2px 0' }}>… +{stats.tasks.length - 8}</div>
+                      <div style={{ fontSize: 12, color: 'var(--tx3)', padding: '2px 0' }}>… +{stats.tasks.length - 8}</div>
                     )}
                   </div>
                 )}
                 {canManage && (
                   <button onClick={() => onRemove(wp.id, `${wp.code} ${wp.name}`)}
-                    style={{ fontSize: 11, color: 'var(--c-danger)', background: 'transparent', border: 'none', cursor: 'pointer', padding: '6px 0 0', marginTop: 4 }}>
+                    style={{ fontSize: 12, color: 'var(--c-danger)', background: 'transparent', border: 'none', cursor: 'pointer', padding: '6px 0 0', marginTop: 4 }}>
                     {t.deleteWp ?? 'Delete WP'}
                   </button>
                 )}
@@ -270,7 +270,7 @@ export default function WorkpackagesPanel({
               ))}
             </select>
             {form.access === 'owner_only' && !form.ownerUserId && (
-              <div style={{ fontSize: 11, color: 'var(--c-warning)', marginTop: 4, display: 'flex', alignItems: 'center', gap: 4 }}>
+              <div style={{ fontSize: 12, color: 'var(--c-warning)', marginTop: 4, display: 'flex', alignItems: 'center', gap: 4 }}>
                 ⚠ {t.wpAccessOwnerOnlyWarning ?? 'No user assigned — falling back to "Editors only"'}
               </div>
             )}

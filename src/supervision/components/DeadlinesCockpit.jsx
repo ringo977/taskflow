@@ -54,7 +54,7 @@ function ItemRow({ label, sub, color, onClick }) {
       <span style={{ color: 'var(--tx1)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1, marginRight: 8 }}>
         {label}
       </span>
-      {sub && <span style={{ color: color ?? 'var(--tx3)', fontSize: 11, flexShrink: 0 }}>{sub}</span>}
+      {sub && <span style={{ color: color ?? 'var(--tx3)', fontSize: 12, flexShrink: 0 }}>{sub}</span>}
     </div>
   )
 }

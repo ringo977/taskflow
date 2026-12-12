@@ -16,37 +16,37 @@ export default function NewProjectModal({ templates, portfolios, onAdd, onClose,
           <button aria-label="Close" onClick={onClose} style={{ background: 'transparent', border: 'none', fontSize: 16, cursor: 'pointer', color: 'var(--tx3)', lineHeight: 1 }}>✕</button>
         </div>
         <div style={{ marginBottom: 12 }}>
-          <label style={{ fontSize: 11, color: 'var(--tx3)', display: 'block', marginBottom: 4, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t.projectName ?? 'Name'}</label>
+          <label style={{ fontSize: 12, color: 'var(--tx3)', display: 'block', marginBottom: 4, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t.projectName ?? 'Name'}</label>
           <input value={nm} onChange={e => setNm(e.target.value)} placeholder={(t.projectName ?? 'Name') + '…'} style={{ width: '100%' }} autoFocus onKeyDown={e => { if (e.key === 'Escape') onClose(); if (e.key === 'Enter' && nm.trim()) { onAdd(nm.trim(), PROJECT_COLORS[ci], selPort, selTpl || undefined) } }} />
         </div>
         <div style={{ marginBottom: 12 }}>
-          <label style={{ fontSize: 11, color: 'var(--tx3)', display: 'block', marginBottom: 6, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t.projectColor ?? 'Color'}</label>
+          <label style={{ fontSize: 12, color: 'var(--tx3)', display: 'block', marginBottom: 6, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t.projectColor ?? 'Color'}</label>
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
             {PROJECT_COLORS.map((c, i) => <div key={c} onClick={() => setCi(i)} style={{ width: 20, height: 20, borderRadius: '50%', background: c, cursor: 'pointer', outline: ci === i ? `2.5px solid ${c}` : 'none', outlineOffset: 2 }} />)}
           </div>
         </div>
         <div style={{ marginBottom: 12 }}>
-          <label style={{ fontSize: 11, color: 'var(--tx3)', display: 'block', marginBottom: 4, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t.portfolio ?? 'Portfolio'}</label>
+          <label style={{ fontSize: 12, color: 'var(--tx3)', display: 'block', marginBottom: 4, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t.portfolio ?? 'Portfolio'}</label>
           <select value={selPort} onChange={e => setSelPort(e.target.value)} style={{ width: '100%', fontSize: 12 }}>
             <option value="">{t.none ?? 'None'}</option>
             {portfolios.map(po => <option key={po.id} value={po.id}>{po.name}</option>)}
           </select>
         </div>
         <div style={{ marginBottom: 16 }}>
-          <label style={{ fontSize: 11, color: 'var(--tx3)', display: 'block', marginBottom: 6, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t.template ?? 'Template'}</label>
+          <label style={{ fontSize: 12, color: 'var(--tx3)', display: 'block', marginBottom: 6, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t.template ?? 'Template'}</label>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 6 }}>
             <div onClick={() => setSelTpl('')} className="row-interactive"
               style={{ padding: '8px 12px', borderRadius: 'var(--r1)', border: `1.5px solid ${!selTpl ? 'var(--c-brand)' : 'var(--bd3)'}`, cursor: 'pointer', fontSize: 12, background: !selTpl ? 'color-mix(in srgb, var(--c-brand) 8%, transparent)' : 'transparent' }}>
               <div style={{ fontWeight: 500 }}>📄 {t.blank ?? 'Blank'}</div>
-              <div style={{ fontSize: 11, color: 'var(--tx3)', marginTop: 2 }}>To Do / In Progress / Done</div>
+              <div style={{ fontSize: 12, color: 'var(--tx3)', marginTop: 2 }}>To Do / In Progress / Done</div>
             </div>
             {templates.map(tpl => (
               <div key={tpl.id} onClick={() => setSelTpl(tpl.id)} className="row-interactive"
                 style={{ padding: '8px 12px', borderRadius: 'var(--r1)', border: `1.5px solid ${selTpl === tpl.id ? 'var(--c-brand)' : 'var(--bd3)'}`, cursor: 'pointer', fontSize: 12, background: selTpl === tpl.id ? 'color-mix(in srgb, var(--c-brand) 8%, transparent)' : 'transparent' }}>
                 <div style={{ fontWeight: 500 }}>{tpl.icon} {tpl.name}</div>
-                <div style={{ fontSize: 11, color: 'var(--tx3)', marginTop: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{tpl.sections.join(' → ')}</div>
+                <div style={{ fontSize: 12, color: 'var(--tx3)', marginTop: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{tpl.sections.join(' → ')}</div>
                 {(tpl.customFields?.length || tpl.rules?.length || tpl.forms?.length || tpl.goals?.length) ? (
-                  <div style={{ fontSize: 10, color: 'var(--tx3)', marginTop: 3, display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                  <div style={{ fontSize: 12, color: 'var(--tx3)', marginTop: 3, display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                     {tpl.customFields?.length > 0 && <span>{tpl.customFields.length} {t.tplFields ?? 'fields'}</span>}
                     {tpl.rules?.length > 0 && <span>{tpl.rules.length} {t.tplRules ?? 'rules'}</span>}
                     {tpl.forms?.length > 0 && <span>{tpl.forms.length} {t.tplForms ?? 'forms'}</span>}

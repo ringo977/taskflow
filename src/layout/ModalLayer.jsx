@@ -34,16 +34,16 @@ export default function ModalLayer({
           onClick={() => setSelId(null)}
           style={{
             position: 'fixed', inset: 0, background: 'var(--overlay)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            zIndex: 350, padding: 24,
+            display: 'flex', alignItems: 'stretch', justifyContent: 'flex-end',
+            zIndex: 350,
           }}
         >
-          <div onClick={e => e.stopPropagation()}
+          <div onClick={e => e.stopPropagation()} className="task-sheet"
             style={{
-              width: 'min(680px, 100vw - 48px)',
-              maxHeight: 'calc(100vh - 48px)',
+              width: 'min(600px, 100vw)',
+              height: '100%',
               display: 'flex', flexDirection: 'column',
-              borderRadius: 'var(--r2)',
+              borderLeft: '1px solid var(--bd3)',
               boxShadow: 'var(--shadow-lg)',
               overflow: 'hidden',
             }}

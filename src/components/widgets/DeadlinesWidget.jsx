@@ -9,7 +9,7 @@ export const DeadlinesWidget = ({ deadlines, projects, ts, t, onOpen }) => (
     <div style={CARD_STYLE}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
         <SectionTitle>{t.upcomingDeadlines ?? 'Upcoming deadlines'}</SectionTitle>
-        <span style={{ fontSize: 11, color: 'var(--tx3)' }}>7 {t.days ?? 'days'}</span>
+        <span style={{ fontSize: 12, color: 'var(--tx3)' }}>7 {t.days ?? 'days'}</span>
       </div>
       {deadlines.length === 0
         ? <div style={{ height: 100, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, color: 'var(--tx3)' }}>🎉 {t.noUpcoming ?? 'No deadlines this week'}</div>
@@ -26,7 +26,7 @@ export const DeadlinesWidget = ({ deadlines, projects, ts, t, onOpen }) => (
                   <div style={{ width: 5, height: 5, borderRadius: '50%', background: p?.color ?? '#888', flexShrink: 0 }} />
                   <span style={{ flex: 1, fontSize: 12, color: 'var(--tx1)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{task.title}</span>
                   <Badge pri={task.pri} />
-                  <span style={{ fontSize: 11, color: urgencyColor, flexShrink: 0, fontWeight: 500, minWidth: 50, textAlign: 'right' }}>{urgencyLabel}</span>
+                  <span style={{ fontSize: 12, color: urgencyColor, flexShrink: 0, fontWeight: 500, minWidth: 50, textAlign: 'right' }}>{urgencyLabel}</span>
                 </div>
               )
             })}

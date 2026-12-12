@@ -262,7 +262,7 @@ export default function PeopleView({ tasks, projects, currentUser, activeOrgId }
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 1a3 3 0 100 6 3 3 0 000-6zM2 13c0-2.2 2.7-4 6-4s6 1.8 6 4" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round"/></svg>
             {t.manageMembers}
             {pendingCount > 0 && (
-              <span style={{ background: 'var(--c-warning)', color: '#fff', fontSize: 10, fontWeight: 600, borderRadius: 10, padding: '1px 6px', lineHeight: '16px' }}>
+              <span style={{ background: 'var(--c-warning)', color: '#fff', fontSize: 12, fontWeight: 600, borderRadius: 10, padding: '1px 6px', lineHeight: '16px' }}>
                 {pendingCount}
               </span>
             )}
@@ -323,13 +323,13 @@ export default function PeopleView({ tasks, projects, currentUser, activeOrgId }
               </div>
               {pendingSignups.map((s, i) => (
                 <div key={s.user_id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 0', borderTop: i ? '1px solid var(--bd3)' : 'none' }}>
-                  <div style={{ width: 28, height: 28, borderRadius: '50%', background: 'var(--c-warning)18', color: 'var(--c-warning)', fontSize: 10, fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                  <div style={{ width: 28, height: 28, borderRadius: '50%', background: 'var(--c-warning)18', color: 'var(--c-warning)', fontSize: 12, fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                     {getInitials(s.display_name)}
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <span style={{ fontSize: 13, fontWeight: 500, color: 'var(--tx1)' }}>{s.display_name}</span>
                     <span style={{ fontSize: 12, color: 'var(--tx3)', marginLeft: 6 }}>{s.email}</span>
-                    <div style={{ fontSize: 11, color: 'var(--tx3)' }}>
+                    <div style={{ fontSize: 12, color: 'var(--tx3)' }}>
                       {t.registeredOn ?? 'Registered'} {new Date(s.created_at).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}
                       {!s.signup_org && <span style={{ color: 'var(--c-warning)', marginLeft: 6 }}>{t.noOrgSelected ?? 'no org selected'}</span>}
                     </div>
@@ -351,7 +351,7 @@ export default function PeopleView({ tasks, projects, currentUser, activeOrgId }
                 title={t.pendingRequests ?? 'Pending requests'} count={pendingReqs.length} />
               {pendingReqs.map((req, i) => (
                 <div key={req.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 0', borderTop: i ? '1px solid var(--bd3)' : 'none' }}>
-                  <div style={{ width: 28, height: 28, borderRadius: '50%', background: 'var(--accent)18', color: 'var(--accent)', fontSize: 10, fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                  <div style={{ width: 28, height: 28, borderRadius: '50%', background: 'var(--accent)18', color: 'var(--accent)', fontSize: 12, fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                     {getInitials(req.user_name)}
                   </div>
                   <div style={{ flex: 1 }}>
@@ -389,7 +389,7 @@ export default function PeopleView({ tasks, projects, currentUser, activeOrgId }
             {t.bulkChangeRole}
           </button>
           <button onClick={() => setSelectedIds(new Set())}
-            style={{ fontSize: 11, color: 'var(--tx3)', background: 'none', border: 'none', cursor: 'pointer', padding: '2px 6px' }}>✕</button>
+            style={{ fontSize: 12, color: 'var(--tx3)', background: 'none', border: 'none', cursor: 'pointer', padding: '2px 6px' }}>✕</button>
         </div>
       )}
 
@@ -408,12 +408,12 @@ export default function PeopleView({ tasks, projects, currentUser, activeOrgId }
             <div />
             <SortHeader label={t.lastName ?? 'Last name'} field="last" sortField={sortField} sortDir={sortDir} onSort={handleSort} />
             <SortHeader label={t.firstName ?? 'First name'} field="first" sortField={sortField} sortDir={sortDir} onSort={handleSort} />
-            <div style={{ fontSize: 10, fontWeight: 600, color: 'var(--tx3)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Email</div>
+            <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--tx3)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Email</div>
             <SortHeader label="Role" field="role" sortField={sortField} sortDir={sortDir} onSort={handleSort} />
             <SortHeader label={t.openTasks} field="open" sortField={sortField} sortDir={sortDir} onSort={handleSort} style={{ justifyContent: 'center' }} />
             <SortHeader label={t.overdueLabel} field="overdue" sortField={sortField} sortDir={sortDir} onSort={handleSort} style={{ justifyContent: 'center' }} />
             <SortHeader label={t.completed} field="done" sortField={sortField} sortDir={sortDir} onSort={handleSort} style={{ justifyContent: 'center' }} />
-            <div style={{ fontSize: 10, fontWeight: 600, color: 'var(--tx3)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t.projects}</div>
+            <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--tx3)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t.projects}</div>
             {editing && <div />}
           </div>
 
@@ -441,7 +441,7 @@ export default function PeopleView({ tasks, projects, currentUser, activeOrgId }
                   </div>
                 )}
                 {/* Avatar */}
-                <div style={{ width: 22, height: 22, borderRadius: '50%', background: u.color, color: '#fff', fontSize: 9, fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                <div style={{ width: 22, height: 22, borderRadius: '50%', background: u.color, color: '#fff', fontSize: 12, fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                   {getInitials(u.name)}
                 </div>
                 {/* Last name */}
@@ -458,7 +458,7 @@ export default function PeopleView({ tasks, projects, currentUser, activeOrgId }
                 <div>
                   {editing && canEdit ? (
                     <select value={u.role} onChange={e => handleRoleChange(u, e.target.value)} disabled={busy}
-                      style={{ padding: '2px 4px', borderRadius: 'var(--r1)', border: '1px solid var(--bd3)', background: 'var(--bg2)', color: 'var(--tx1)', fontSize: 11, cursor: 'pointer', width: '100%' }}>
+                      style={{ padding: '2px 4px', borderRadius: 'var(--r1)', border: '1px solid var(--bd3)', background: 'var(--bg2)', color: 'var(--tx1)', fontSize: 12, cursor: 'pointer', width: '100%' }}>
                       {ROLES.map(r => <option key={r} value={r}>{r}</option>)}
                     </select>
                   ) : (
@@ -474,10 +474,10 @@ export default function PeopleView({ tasks, projects, currentUser, activeOrgId }
                 {/* Projects */}
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, minWidth: 0 }}>
                   {userProjs.slice(0, 3).map(p => (
-                    <span key={p.id} style={{ fontSize: 10, color: p.color, background: p.color + '18', padding: '2px 7px', borderRadius: 'var(--r1)', fontWeight: 500, whiteSpace: 'nowrap' }}>{p.name}</span>
+                    <span key={p.id} style={{ fontSize: 12, color: p.color, background: p.color + '18', padding: '2px 7px', borderRadius: 'var(--r1)', fontWeight: 500, whiteSpace: 'nowrap' }}>{p.name}</span>
                   ))}
-                  {userProjs.length > 3 && <span style={{ fontSize: 10, color: 'var(--tx3)' }}>+{userProjs.length - 3}</span>}
-                  {userProjs.length === 0 && <span style={{ fontSize: 11, color: 'var(--tx3)', fontStyle: 'italic' }}>—</span>}
+                  {userProjs.length > 3 && <span style={{ fontSize: 12, color: 'var(--tx3)' }}>+{userProjs.length - 3}</span>}
+                  {userProjs.length === 0 && <span style={{ fontSize: 12, color: 'var(--tx3)', fontStyle: 'italic' }}>—</span>}
                 </div>
                 {/* Actions (admin only) */}
                 {editing && (
@@ -485,11 +485,11 @@ export default function PeopleView({ tasks, projects, currentUser, activeOrgId }
                     {canEdit && (
                       <>
                         <button onClick={() => handleRemove(u)} disabled={busy} title={t.removeMember}
-                          style={{ fontSize: 11, color: 'var(--tx2)', background: 'none', border: '1px solid var(--bd3)', borderRadius: 'var(--r1)', padding: '2px 6px', cursor: 'pointer', opacity: busy ? 0.5 : 1, whiteSpace: 'nowrap' }}>
+                          style={{ fontSize: 12, color: 'var(--tx2)', background: 'none', border: '1px solid var(--bd3)', borderRadius: 'var(--r1)', padding: '2px 6px', cursor: 'pointer', opacity: busy ? 0.5 : 1, whiteSpace: 'nowrap' }}>
                           {t.removeMember}
                         </button>
                         <button onClick={() => setConfirmDelete(u)} disabled={busy} title={t.deleteAccount ?? 'Delete'}
-                          style={{ fontSize: 11, color: '#fff', background: 'var(--c-danger)', border: 'none', borderRadius: 'var(--r1)', padding: '2px 6px', cursor: 'pointer', fontWeight: 600, opacity: busy ? 0.5 : 1, whiteSpace: 'nowrap' }}>
+                          style={{ fontSize: 12, color: '#fff', background: 'var(--c-danger)', border: 'none', borderRadius: 'var(--r1)', padding: '2px 6px', cursor: 'pointer', fontWeight: 600, opacity: busy ? 0.5 : 1, whiteSpace: 'nowrap' }}>
                           {t.deleteAccount ?? 'Delete'}
                         </button>
                       </>

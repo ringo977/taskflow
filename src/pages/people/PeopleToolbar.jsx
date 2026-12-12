@@ -89,7 +89,7 @@ export function SortHeader({ label, field, sortField, sortDir, onSort, style }) 
         display: 'flex',
         alignItems: 'center',
         gap: 3,
-        fontSize: 10,
+        fontSize: 12,
         fontWeight: 600,
         color: active ? 'var(--accent)' : 'var(--tx3)',
         textTransform: 'uppercase',

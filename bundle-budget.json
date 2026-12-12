@@ -72,8 +72,8 @@
     "comment": "14.08 kB actual → 15.49 kB budget"
   },
   "index.css": {
-    "maxBytes": 15391,
-    "comment": "13.66 kB actual → 15.03 kB budget"
+    "maxBytes": 20087,
+    "comment": "17.83 kB actual → 19.62 kB budget (restyling: token, shell, mobile nav)"
   },
   "ListView.js": {
     "maxBytes": 14340,

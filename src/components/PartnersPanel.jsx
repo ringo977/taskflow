@@ -77,14 +77,14 @@ export default function PartnersPanel({
       {/* Template partner suggestions banner */}
       {canManage && partnerSuggestions.length > 0 && (
         <div style={{ marginBottom: 10, padding: '8px 10px', background: 'var(--c-brand-bg, #e8f0fe)', borderRadius: 'var(--r1)', border: '1px solid var(--c-brand-border, #c5d9f7)' }}>
-          <div style={{ fontSize: 11, color: 'var(--tx2)', fontWeight: 600, marginBottom: 6 }}>
+          <div style={{ fontSize: 12, color: 'var(--tx2)', fontWeight: 600, marginBottom: 6 }}>
             {t.suggestedPartners ?? 'Suggested from template'}
           </div>
           {partnerSuggestions.map((s, i) => (
             <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
               <Badge text={t[`type_${s.type}`] ?? s.type} color={TYPE_COLORS[s.type] ?? 'var(--tx3)'} />
               <span style={{ flex: 1, fontSize: 12, color: 'var(--tx1)' }}>{s.name}</span>
-              {s.roleLabel && <span style={{ fontSize: 11, color: 'var(--tx3)' }}>{s.roleLabel}</span>}
+              {s.roleLabel && <span style={{ fontSize: 12, color: 'var(--tx3)' }}>{s.roleLabel}</span>}
               <button
                 onClick={async () => {
                   try {
@@ -93,7 +93,7 @@ export default function PartnersPanel({
                     if (onDismissSuggestion) onDismissSuggestion(i)
                   } catch { /* handled by hook */ }
                 }}
-                style={{ fontSize: 11, padding: '2px 8px', background: 'var(--c-brand)', color: '#fff', border: 'none', borderRadius: 'var(--r1)', cursor: 'pointer', fontWeight: 600 }}
+                style={{ fontSize: 12, padding: '2px 8px', background: 'var(--c-brand)', color: '#fff', border: 'none', borderRadius: 'var(--r1)', cursor: 'pointer', fontWeight: 600 }}
               >
                 {t.createAndLink ?? 'Create & Link'}
               </button>
@@ -121,9 +121,9 @@ export default function PartnersPanel({
             <Badge text={t[`type_${p.type}`] ?? p.type} color={TYPE_COLORS[p.type] ?? 'var(--tx3)'} />
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ fontSize: 13, color: 'var(--tx1)', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.name}</div>
-              {p.contactName && <div style={{ fontSize: 11, color: 'var(--tx3)' }}>{p.contactName}</div>}
+              {p.contactName && <div style={{ fontSize: 12, color: 'var(--tx3)' }}>{p.contactName}</div>}
             </div>
-            {pp.roleLabel && <span style={{ fontSize: 11, color: 'var(--tx3)' }}>{pp.roleLabel}</span>}
+            {pp.roleLabel && <span style={{ fontSize: 12, color: 'var(--tx3)' }}>{pp.roleLabel}</span>}
             {canManage && (
               <div style={{ display: 'flex', gap: 4 }}>
                 <button onClick={() => startEdit(p)} title={t.edit ?? 'Edit'}

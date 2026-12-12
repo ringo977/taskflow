@@ -80,7 +80,7 @@ export default function InboxView({ onOpenTask, lang }) {
               </div>
               {item.detail && <div style={{ fontSize: 12, color: 'var(--tx3)', marginTop: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.detail}</div>}
             </div>
-            <span style={{ fontSize: 11, color: 'var(--tx3)', flexShrink: 0, marginTop: 2 }}>
+            <span style={{ fontSize: 12, color: 'var(--tx3)', flexShrink: 0, marginTop: 2 }}>
               {relativeTime(item.timestamp, lang)}
             </span>
             {!item.read && <div style={{ width: 7, height: 7, borderRadius: '50%', background: 'var(--c-brand)', flexShrink: 0, marginTop: 6 }} />}

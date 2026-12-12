@@ -27,7 +27,7 @@ export default function AdminSectionHeader({ icon, title, count, color }) {
       {count > 0 && (
         <span
           style={{
-            fontSize: 11,
+            fontSize: 12,
             fontWeight: 600,
             background: (color ?? 'var(--accent)') + '18',
             color: color ?? 'var(--accent)',

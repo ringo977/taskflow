@@ -80,7 +80,7 @@ export default function CommandPalette({ tasks, projects, onOpenTask, onOpenProj
             placeholder={t.searchPlaceholder ?? 'Search tasks, projects…'}
             style={{ flex: 1, border: 'none', background: 'transparent', fontSize: 15, color: 'var(--tx1)', outline: 'none', padding: 0 }}
           />
-          <kbd style={{ fontSize: 11, color: 'var(--tx3)', background: 'var(--bg2)', padding: '2px 6px', borderRadius: 4, border: '1px solid var(--bd3)' }}>esc</kbd>
+          <kbd style={{ fontSize: 12, color: 'var(--tx3)', background: 'var(--bg2)', padding: '2px 6px', borderRadius: 4, border: '1px solid var(--bd3)' }}>esc</kbd>
         </div>
 
         <div style={{ overflow: 'auto', maxHeight: 400 }}>
@@ -105,9 +105,9 @@ export default function CommandPalette({ tasks, projects, onOpenTask, onOpenProj
                 <div style={{ fontSize: 13, color: item.done ? 'var(--tx3)' : 'var(--tx1)', textDecoration: item.done ? 'line-through' : 'none', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                   {item.label}
                 </div>
-                {item.detail && <div style={{ fontSize: 11, color: 'var(--tx3)' }}>{item.detail}</div>}
+                {item.detail && <div style={{ fontSize: 12, color: 'var(--tx3)' }}>{item.detail}</div>}
               </div>
-              <span style={{ fontSize: 10, color: 'var(--tx3)', textTransform: 'uppercase', letterSpacing: '0.04em', flexShrink: 0 }}>
+              <span style={{ fontSize: 12, color: 'var(--tx3)', textTransform: 'uppercase', letterSpacing: '0.04em', flexShrink: 0 }}>
                 {item.type === 'task' ? 'task' : item.type === 'project' ? 'project' : ''}
               </span>
             </div>

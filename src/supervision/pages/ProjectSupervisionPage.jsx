@@ -63,7 +63,7 @@ export default function ProjectSupervisionPage({ project, tasks, orgId, onOpenTa
             {tabLabels[tab]}
             {tab === 'recurring' && dueControls.length > 0 && (
               <span data-testid="due-controls-badge" style={{
-                marginLeft: 6, fontSize: 10, fontWeight: 600,
+                marginLeft: 6, fontSize: 12, fontWeight: 600,
                 background: 'var(--c-warning)', color: '#fff',
                 borderRadius: 8, padding: '1px 5px', verticalAlign: 'middle',
               }}>

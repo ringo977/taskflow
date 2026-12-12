@@ -57,7 +57,7 @@ export default function GoalsPanel({ project, tasks = [], onUpdProj, sectionTitl
         <div style={sectionTitleStyle}>{t.goals ?? 'Goals'}</div>
         {!adding && (
           <button onClick={() => { setAdding(true); setEditId(null) }}
-            style={{ fontSize: 11, color: 'var(--accent)', background: 'none', border: '1px solid var(--accent)40', borderRadius: 'var(--r1)', padding: '2px 7px', cursor: 'pointer' }}>
+            style={{ fontSize: 12, color: 'var(--accent)', background: 'none', border: '1px solid var(--accent)40', borderRadius: 'var(--r1)', padding: '2px 7px', cursor: 'pointer' }}>
             +
           </button>
         )}
@@ -76,7 +76,7 @@ export default function GoalsPanel({ project, tasks = [], onUpdProj, sectionTitl
               <ProgressRing pct={pct} size={34} stroke={3.5} color={pct >= 100 ? 'var(--c-success)' : project?.color ?? 'var(--accent)'} />
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontSize: 13, fontWeight: 500, color: 'var(--tx1)' }}>{goal.name}</div>
-                <div style={{ fontSize: 11, color: 'var(--tx3)', marginTop: 1 }}>{done}/{total} {t.goalTasks ?? 'tasks'}</div>
+                <div style={{ fontSize: 12, color: 'var(--tx3)', marginTop: 1 }}>{done}/{total} {t.goalTasks ?? 'tasks'}</div>
               </div>
             </div>
             {subs.length > 0 && (
@@ -142,7 +142,7 @@ function GoalEditor({ goal, pTasks, t, onSave, onCancel, onDelete }) {
   const [subGoals, setSubGoals] = useState(goal?.subGoals ?? [])
 
   const inputStyle = { fontSize: 12, padding: '5px 8px', borderRadius: 'var(--r1)', border: '1px solid var(--bd3)', background: 'var(--bg2)', color: 'var(--tx1)', width: '100%' }
-  const labelStyle = { fontSize: 11, color: 'var(--tx3)', marginBottom: 3, display: 'block' }
+  const labelStyle = { fontSize: 12, color: 'var(--tx3)', marginBottom: 3, display: 'block' }
 
   const toggleTask = (taskId) => {
     setLinkedIds(prev => prev.includes(taskId) ? prev.filter(id => id !== taskId) : [...prev, taskId])
@@ -199,7 +199,7 @@ function GoalEditor({ goal, pTasks, t, onSave, onCancel, onDelete }) {
             </div>
             <div style={{ maxHeight: 80, overflow: 'auto' }}>
               {openTasks.map(tk => (
-                <label key={tk.id} style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11, color: 'var(--tx2)', padding: '2px 0', cursor: 'pointer' }}>
+                <label key={tk.id} style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 12, color: 'var(--tx2)', padding: '2px 0', cursor: 'pointer' }}>
                   <input type="checkbox" checked={sg.linkedTaskIds.includes(tk.id)} onChange={() => toggleSubTask(idx, tk.id)} />
                   {tk.title}
                 </label>
@@ -207,7 +207,7 @@ function GoalEditor({ goal, pTasks, t, onSave, onCancel, onDelete }) {
             </div>
           </div>
         ))}
-        <button onClick={addSubGoal} style={{ fontSize: 11, color: 'var(--accent)', background: 'none', border: '1px solid var(--accent)40', borderRadius: 'var(--r1)', padding: '2px 8px', cursor: 'pointer' }}>
+        <button onClick={addSubGoal} style={{ fontSize: 12, color: 'var(--accent)', background: 'none', border: '1px solid var(--accent)40', borderRadius: 'var(--r1)', padding: '2px 8px', cursor: 'pointer' }}>
           + {t.goalAddSub ?? 'Add key result'}
         </button>
       </div>
@@ -218,12 +218,12 @@ function GoalEditor({ goal, pTasks, t, onSave, onCancel, onDelete }) {
           <label style={labelStyle}>{t.goalLinkedTasks ?? 'Linked tasks'}</label>
           <div style={{ maxHeight: 100, overflow: 'auto', padding: '4px', background: 'var(--bg1)', borderRadius: 'var(--r1)', border: '1px solid var(--bd3)' }}>
             {openTasks.map(tk => (
-              <label key={tk.id} style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11, color: 'var(--tx2)', padding: '2px 0', cursor: 'pointer' }}>
+              <label key={tk.id} style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 12, color: 'var(--tx2)', padding: '2px 0', cursor: 'pointer' }}>
                 <input type="checkbox" checked={linkedIds.includes(tk.id)} onChange={() => toggleTask(tk.id)} />
                 {tk.title}
               </label>
             ))}
-            {openTasks.length === 0 && <div style={{ fontSize: 11, color: 'var(--tx3)' }}>{t.noOpenTasks ?? 'No open tasks'}</div>}
+            {openTasks.length === 0 && <div style={{ fontSize: 12, color: 'var(--tx3)' }}>{t.noOpenTasks ?? 'No open tasks'}</div>}
           </div>
         </div>
       )}

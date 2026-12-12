@@ -128,7 +128,7 @@ export default function BoardView({ tasks, secs, project, currentUser, myProject
       .board-card[draggable]:hover { box-shadow: 0 2px 8px rgba(0,0,0,.08); }
       .board-col { transition: background 0.15s var(--ease), border-color 0.15s var(--ease); }
     `}</style>
-    <div className="board-container" style={{ display: 'flex', gap: 14, padding: 18, overflow: 'auto', flex: 1, alignItems: 'flex-start' }}>
+    <div className="board-container" style={{ display: 'flex', gap: 14, padding: '18px 24px', overflow: 'auto', flex: 1, alignItems: 'flex-start' }}>
       {/* ── Grouped columns (non-section groupBy) ──────── */}
       {isGrouped && groups && groups.map(grp => {
         const limit = colLimit[grp.key] ?? BOARD_PAGE_SIZE
@@ -136,9 +136,9 @@ export default function BoardView({ tasks, secs, project, currentUser, myProject
         const hasMore = grp.tasks.length > limit
         return (
           <div key={grp.key} className="board-col"
-            style={{ minWidth: 280, width: 280, flexShrink: 0, padding: 10, background: 'var(--bg2)', borderRadius: 'var(--r2)', border: '1px solid var(--bd3)' }}>
+            style={{ minWidth: 290, width: 290, flexShrink: 0, padding: 12, background: 'var(--bg2)', borderRadius: 'var(--r3)', border: '1px solid transparent' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-              <span style={{ fontSize: 12, fontWeight: 500, color: grp.color ?? 'var(--tx2)', textTransform: 'uppercase', letterSpacing: '0.06em', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              <span style={{ fontSize: 14, fontWeight: 600, color: grp.color ?? 'var(--tx2)', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 {grp.label}
               </span>
               <span style={{ fontSize: 12, color: 'var(--tx3)', background: 'var(--bg1)', padding: '1px 6px', borderRadius: 'var(--r1)', border: '1px solid var(--bd3)' }}>
@@ -191,10 +191,10 @@ export default function BoardView({ tasks, secs, project, currentUser, myProject
             onDrop={e => handleDrop(sec, e)}
             className="board-col"
             style={{
-              minWidth: 280, width: 280, flexShrink: 0, padding: 10,
+              minWidth: 290, width: 290, flexShrink: 0, padding: 12,
               background: isOver ? 'var(--bg-info)' : 'var(--bg2)',
-              borderRadius: 'var(--r2)',
-              border: `1px solid ${isOver ? 'var(--bd-info)' : 'var(--bd3)'}`,
+              borderRadius: 'var(--r3)',
+              border: `1px solid ${isOver ? 'var(--bd-info)' : 'transparent'}`,
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
@@ -205,7 +205,7 @@ export default function BoardView({ tasks, secs, project, currentUser, myProject
                   onBlur={() => renameSec(sec)} />
               ) : (
                 <span onDoubleClick={() => { if (!readOnly) { setEditingSec(sec); setEditSecName(sec) } }}
-                  style={{ fontSize: 12, fontWeight: 500, color: 'var(--tx2)', textTransform: 'uppercase', letterSpacing: '0.06em', cursor: readOnly ? 'default' : 'default', flex: 1 }}
+                  style={{ fontSize: 14, fontWeight: 600, color: 'var(--tx2)', cursor: readOnly ? 'default' : 'default', flex: 1 }}
                   title={readOnly ? '' : t.dblClickRename}>
                   {sec}
                 </span>
@@ -288,7 +288,7 @@ export default function BoardView({ tasks, secs, project, currentUser, myProject
 
       {/* Add section column (only in section groupBy) */}
       {!isGrouped && !readOnly && (addingSec ? (
-        <div style={{ minWidth: 280, width: 280, flexShrink: 0, padding: 10, background: 'var(--bg2)', borderRadius: 'var(--r2)', border: '1px dashed var(--bd3)' }}>
+        <div style={{ minWidth: 290, width: 290, flexShrink: 0, padding: 12, background: 'var(--bg2)', borderRadius: 'var(--r2)', border: '1px dashed var(--bd3)' }}>
           <input value={newSecName} onChange={e => setNewSecName(e.target.value)} autoFocus
             placeholder={t.sectionNamePlaceholder}
             style={{ width: '100%', fontSize: 13, marginBottom: 6 }}

@@ -136,7 +136,7 @@ export default function DetailTab({
 
         {deps.length > 0 && (
           <div style={{ marginBottom: 6 }}>
-            <div style={{ fontSize: 11, color: 'var(--tx3)', marginBottom: 4 }}>{t.waitingOn}</div>
+            <div style={{ fontSize: 12, color: 'var(--tx3)', marginBottom: 4 }}>{t.waitingOn}</div>
             {deps.map(dep => {
               const dp = projects.find(p => p.id === dep.pid)
               return (
@@ -155,7 +155,7 @@ export default function DetailTab({
 
         {blockers.length > 0 && (
           <div style={{ marginBottom: 6 }}>
-            <div style={{ fontSize: 11, color: 'var(--tx3)', marginBottom: 4 }}>{t.blocking}</div>
+            <div style={{ fontSize: 12, color: 'var(--tx3)', marginBottom: 4 }}>{t.blocking}</div>
             {blockers.map(bl => (
               <div key={bl.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '5px 0', borderBottom: '1px solid var(--bd3)' }}>
                 <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3 6h6M6 3v6" stroke="var(--c-warning)" strokeWidth="1.3" strokeLinecap="round"/></svg>

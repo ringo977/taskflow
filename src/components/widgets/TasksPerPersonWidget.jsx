@@ -11,7 +11,7 @@ export const TasksPerPersonWidget = ({ data, t }) => (
       <ResponsiveContainer width="100%" height={180}>
         <BarChart data={data} barSize={14} barGap={3}>
           <XAxis dataKey="name" tick={{ fontSize: 12, fill: 'var(--tx3)' }} axisLine={false} tickLine={false} />
-          <YAxis tick={{ fontSize: 11, fill: 'var(--tx3)' }} axisLine={false} tickLine={false} allowDecimals={false} width={20} />
+          <YAxis tick={{ fontSize: 12, fill: 'var(--tx3)' }} axisLine={false} tickLine={false} allowDecimals={false} width={20} />
           <Tooltip content={<ChartTooltip />} cursor={{ fill: 'var(--bg2)' }} />
           <Bar dataKey="open" name={t.chartOpenLabel} radius={[3,3,0,0]}>
             {data.map((d, i) => <Cell key={i} fill={d.color} fillOpacity={0.8} />)}
