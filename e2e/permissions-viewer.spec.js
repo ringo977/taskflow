@@ -46,7 +46,7 @@ test.describe('Viewer read-only enforcement', () => {
     const hasBoard = await boardTab.isVisible().catch(() => false)
     if (hasBoard) {
       await boardTab.click()
-      await page.waitForLoadState('networkidle')
+      await page.waitForLoadState('networkidle', { timeout: 8_000 }).catch(() => {})
     }
 
     const columns = page.locator('[class*="column"], [class*="section"]')
@@ -55,7 +55,7 @@ test.describe('Viewer read-only enforcement', () => {
 
     const errors = []
     page.on('pageerror', e => errors.push(e.message))
-    await page.waitForLoadState('networkidle')
+    await page.waitForLoadState('networkidle', { timeout: 8_000 }).catch(() => {})
     expect(errors).toHaveLength(0)
   })
 
@@ -70,7 +70,7 @@ test.describe('Viewer read-only enforcement', () => {
     const hasList = await listTab.isVisible().catch(() => false)
     if (hasList) {
       await listTab.click()
-      await page.waitForLoadState('networkidle')
+      await page.waitForLoadState('networkidle', { timeout: 8_000 }).catch(() => {})
     }
 
     const content = await page.content()

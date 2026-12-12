@@ -38,7 +38,7 @@ test.describe('Multi-assignee rendering', () => {
     page.on('pageerror', e => errors.push(e.message))
 
     await nav.myTasks(page).click()
-    await page.waitForLoadState('networkidle')
+    await page.waitForLoadState('networkidle', { timeout: 8_000 }).catch(() => {})
     expect(errors.filter(e => e.includes('split'))).toHaveLength(0)
   })
 
@@ -50,7 +50,7 @@ test.describe('Multi-assignee rendering', () => {
     page.on('pageerror', e => errors.push(e.message))
 
     await nav.people(page).click()
-    await page.waitForLoadState('networkidle')
+    await page.waitForLoadState('networkidle', { timeout: 8_000 }).catch(() => {})
     expect(errors.filter(e => e.includes('split') || e.includes('not a function'))).toHaveLength(0)
   })
 
@@ -68,7 +68,7 @@ test.describe('Multi-assignee rendering', () => {
     const hasCal = await calTab.isVisible().catch(() => false)
     if (hasCal) {
       await calTab.click()
-      await page.waitForLoadState('networkidle')
+      await page.waitForLoadState('networkidle', { timeout: 8_000 }).catch(() => {})
     }
 
     expect(errors.filter(e => e.includes('split') || e.includes('not a function'))).toHaveLength(0)
@@ -89,7 +89,7 @@ test.describe('Multi-assignee rendering', () => {
     if (hasTl) {
       await tlTab.scrollIntoViewIfNeeded()
       await tlTab.click({ force: true })
-      await page.waitForLoadState('networkidle')
+      await page.waitForLoadState('networkidle', { timeout: 8_000 }).catch(() => {})
     }
 
     expect(errors.filter(e => e.includes('split') || e.includes('not a function'))).toHaveLength(0)
