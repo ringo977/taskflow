@@ -276,7 +276,7 @@ export function content(lang) {
         <p>Collega i task tra loro con relazioni "Blocca" / "Bloccato da". Un task bloccato mostra un indicatore arancione. Quando il blocco viene rimosso (task completato), viene inviata una notifica.</p>
 
         <h3>Allegati</h3>
-        <p>Carica file al task. I file vengono salvati su Supabase Storage. Puoi eliminare singoli allegati.</p>
+        <p>Carica file al task (max 25 MB; PDF, immagini, documenti Office/OpenDocument, testo, CSV, ZIP). I file sono privati: li vedono solo i membri dell'organizzazione e si scaricano con un link temporaneo generato al momento. Puoi eliminare singoli allegati.</p>
 
         <h3>Log attività</h3>
         <p>Ogni task ha un log delle modifiche (chi ha cambiato cosa e quando). Espandibile con "Mostra tutte".</p>
@@ -317,7 +317,7 @@ export function content(lang) {
         <p>Link tasks with "Blocking" / "Blocked by" relationships. A blocked task shows an orange indicator. When the blocker is completed, a notification is sent.</p>
 
         <h3>Attachments</h3>
-        <p>Upload files to the task. Files are stored on Supabase Storage. You can delete individual attachments.</p>
+        <p>Upload files to the task (max 25 MB; PDF, images, Office/OpenDocument documents, text, CSV, ZIP). Files are private: only members of the organization can see them, and downloads use a temporary link generated on demand. You can delete individual attachments.</p>
 
         <h3>Activity log</h3>
         <p>Each task has a change log (who changed what and when). Expandable with "Show all".</p>

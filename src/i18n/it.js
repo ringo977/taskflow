@@ -58,6 +58,7 @@ const it = {
   dependencies: 'Dipendenze', blocked: 'Bloccato', blocking: 'Blocca',
   blockedBy: 'Bloccato da', addDep: 'Aggiungi dipendenza…', noDeps: 'Nessuna dipendenza',
   waitingOn: 'In attesa di',
+  attachTooLarge: 'File troppo grande (max 25 MB)', attachTypeNotAllowed: 'Tipo di file non consentito', attachUploadFailed: 'Caricamento non riuscito', attachOpenFailed: 'Impossibile aprire l\'allegato', attachDeleteFailed: 'Impossibile eliminare l\'allegato',
   attachments: 'Allegati', addAttachment: 'Allega file', noAttachments: 'Nessun allegato',
   recurrence: 'Ricorrenza', recNone: 'Nessuna', recDaily: 'Giornaliera', recWeekly: 'Settimanale', recMonthly: 'Mensile', recCustom: 'Personalizzata',
   milestone: 'Milestone', selectMilestone: 'Assegna a MS…', noMs: '—',

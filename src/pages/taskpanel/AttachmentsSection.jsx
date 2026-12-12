@@ -1,25 +1,41 @@
 import { useState, useRef } from 'react'
-import { uploadAttachment, deleteAttachment } from '@/lib/db'
+import { uploadAttachment, deleteAttachment, getAttachmentUrl } from '@/lib/db'
+import { useToast } from '@/context/ToastCtx'
 
 export default function AttachmentsSection({ task, orgId, onUpd, sectionTitle, t, readOnly }) {
   const fileRef = useRef(null)
   const [uploading, setUploading] = useState(false)
   const attachments = task.attachments ?? []
+  const toast = useToast()
+
+  const errorMessage = (err, fileName) => {
+    const base = {
+      TOO_LARGE: t.attachTooLarge ?? 'File too large (max 25 MB)',
+      TYPE_NOT_ALLOWED: t.attachTypeNotAllowed ?? 'File type not allowed',
+      LINK_FAILED: t.attachOpenFailed ?? 'Could not open the attachment',
+      DELETE_FAILED: t.attachDeleteFailed ?? 'Could not delete the attachment',
+    }[err?.code] ?? (t.attachUploadFailed ?? 'Upload failed')
+    return fileName ? `${fileName}: ${base}` : base
+  }
 
   const handleFiles = async (e) => {
     const files = Array.from(e.target.files ?? [])
     if (!files.length) return
     setUploading(true)
     try {
-      const newAttachments = await Promise.all(files.map(async f => {
+      // A failed upload is reported and NOT added to the task: never persist
+      // an attachment record that has no file behind it.
+      const results = await Promise.all(files.map(async f => {
         try {
-          const { url, path } = await uploadAttachment(orgId, task.id, f)
-          return { id: `att${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, name: f.name, size: f.size, type: f.type, addedAt: new Date().toISOString().slice(0, 10), url, storagePath: path }
-        } catch {
-          return { id: `att${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, name: f.name, size: f.size, type: f.type, addedAt: new Date().toISOString().slice(0, 10), url: URL.createObjectURL(f) }
+          const { path } = await uploadAttachment(orgId, task.id, f)
+          return { id: `att${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, name: f.name, size: f.size, type: f.type, addedAt: new Date().toISOString().slice(0, 10), storagePath: path }
+        } catch (err) {
+          toast(errorMessage(err, f.name), 'error', 6000)
+          return null
         }
       }))
-      onUpd(task.id, { attachments: [...attachments, ...newAttachments] })
+      const newAttachments = results.filter(Boolean)
+      if (newAttachments.length > 0) onUpd(task.id, { attachments: [...attachments, ...newAttachments] })
     } finally { setUploading(false) }
     e.target.value = ''
   }
@@ -27,9 +43,28 @@ export default function AttachmentsSection({ task, orgId, onUpd, sectionTitle, t
   const removeAtt = async (attId) => {
     const att = attachments.find(a => a.id === attId)
     if (att?.storagePath) {
-      try { await deleteAttachment(att.storagePath) } catch {}
+      try { await deleteAttachment(att.storagePath) } catch (err) {
+        toast(errorMessage(err, att.name), 'error', 6000)
+        return
+      }
     }
     onUpd(task.id, { attachments: attachments.filter(a => a.id !== attId) })
+  }
+
+  /** Private bucket: open through a short-lived signed link, as a download. */
+  const openAtt = async (att) => {
+    try {
+      const url = att.storagePath ? await getAttachmentUrl(att.storagePath, att.name) : att.url
+      const a = document.createElement('a')
+      a.href = url
+      a.download = att.name ?? ''
+      a.rel = 'noopener noreferrer'
+      document.body.appendChild(a)
+      a.click()
+      a.remove()
+    } catch (err) {
+      toast(errorMessage(err, att.name), 'error', 6000)
+    }
   }
 
   const fmtSize = (bytes) => {
@@ -66,10 +101,11 @@ export default function AttachmentsSection({ task, orgId, onUpd, sectionTitle, t
             <div style={{ fontSize: 13, color: 'var(--tx1)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{att.name}</div>
             <div style={{ fontSize: 12, color: 'var(--tx3)' }}>{fmtSize(att.size)}</div>
           </div>
-          {att.url && (
-            <a href={att.url} target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()} style={{ fontSize: 12, color: 'var(--c-brand)', textDecoration: 'none', flexShrink: 0 }}>↓</a>
+          {(att.storagePath || att.url) && (
+            <button onClick={e => { e.stopPropagation(); openAtt(att) }} aria-label={`${t.download ?? 'Download'} ${att.name}`} title={t.download ?? 'Download'}
+              style={{ border: 'none', background: 'transparent', color: 'var(--tx-info)', cursor: 'pointer', fontSize: 14, padding: '4px 8px', lineHeight: 1, flexShrink: 0 }}>↓</button>
           )}
-          <button onClick={() => removeAtt(att.id)} style={{ border: 'none', background: 'transparent', color: 'var(--tx3)', cursor: 'pointer', fontSize: 14, padding: '2px 4px', lineHeight: 1, flexShrink: 0 }}>✕</button>
+          <button onClick={() => removeAtt(att.id)} disabled={readOnly} aria-label={`${t.delete ?? 'Delete'} ${att.name}`} style={{ border: 'none', background: 'transparent', color: 'var(--tx3)', cursor: 'pointer', fontSize: 14, padding: '2px 4px', lineHeight: 1, flexShrink: 0 }}>✕</button>
         </div>
       ))}
     </div>
