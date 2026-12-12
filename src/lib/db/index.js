@@ -18,7 +18,7 @@ export {
   updateTaskDeps, moveTaskToSection, updateTaskPositions,
 } from './tasks'
 
-export { uploadAttachment, deleteAttachment } from './attachments'
+export { uploadAttachment, deleteAttachment, getAttachmentUrl } from './attachments'
 
 export { seedOrg } from './seed'
 
