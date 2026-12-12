@@ -62,11 +62,19 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'] },
     },
 
-    /* ── Auth: requires Supabase backend ──────────────── */
+    /* ── Setup: one login per run, session saved to disk ─ */
+    {
+      name: 'setup',
+      testMatch: /auth\.setup\.js/,
+      use: { ...devices['Desktop Chrome'] },
+    },
+
+    /* ── Auth: requires Supabase backend; reuses the saved session ── */
     {
       name: 'auth',
       testMatch: /auth-app|dashboard-layout|permissions-viewer|templates|multi-assignee/,
-      use: { ...devices['Desktop Chrome'] },
+      dependencies: ['setup'],
+      use: { ...devices['Desktop Chrome'], storageState: 'e2e/.auth/state.json' },
     },
   ],
 
