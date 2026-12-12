@@ -3,7 +3,6 @@ import { logger } from '@/utils/logger'
 import { useTaskActions } from '@/hooks/useTaskActions'
 import { useProjectActions } from '@/hooks/useProjectActions'
 import { useSectionActions } from '@/hooks/useSectionActions'
-import { useAIActions } from '@/hooks/useAIActions'
 import { useRuleEngine } from '@/hooks/useRuleEngine'
 import { upsertWorkpackage } from '@/lib/db/workpackages'
 import { upsertMilestone } from '@/lib/db/milestones'
@@ -20,8 +19,7 @@ export function useAppActions({
   tasks, setTasks, projs, setProjs, ports, setPorts, secs, setSecs,
   activeOrgId, secRowsRef, user, pid, setPid, setNav, setSelId,
   myProjectRoles, setMyProjectRoles,
-  toast, tr, inbox, pushUndo, lang,
-  setAiLoad, setSummary, setShowSum, setShowAdd,
+  toast, tr, inbox, pushUndo,
 }) {
   // ── Raw task actions ──────────────────────────────────────
   const {
@@ -75,12 +73,6 @@ export function useAppActions({
   // ── Section actions ───────────────────────────────────────
   const { handleUpdateSecs } = useSectionActions({ setSecs, pid, activeOrgId, secRowsRef, toast })
 
-  // ── AI actions ────────────────────────────────────────────
-  const { genSubs, aiCreate, getSum } = useAIActions({
-    setAiLoad, setSummary, setShowSum, setShowAdd,
-    updTask, addTask, toast, tr, lang,
-  })
-
   return {
     // task
     updTask, togTask, moveTask, reorderTask, addTask, delTask,
@@ -88,7 +80,5 @@ export function useAppActions({
     ...projectActions,
     // sections
     handleUpdateSecs,
-    // AI
-    genSubs, aiCreate, getSum,
   }
 }

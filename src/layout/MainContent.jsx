@@ -18,7 +18,6 @@ const WorkpackagesView = lazy(() => import('@/views/WorkpackagesView'))
 const ProjectSettings = lazy(() => import('@/views/ProjectSettings'))
 const ProjectHeader = lazy(() => import('@/components/ProjectHeader'))
 const ProjectSupervisionPage = lazy(() => import('@/supervision/pages/ProjectSupervisionPage'))
-const SummaryPanel = lazy(() => import('@/components/SummaryPanel'))
 
 const ChunkFallback = () => (
   <div style={{ padding: 24, color: 'var(--tx3)', fontSize: 13 }}>Loading...</div>
@@ -35,7 +34,7 @@ function ProjectContent({
 }) {
   const {
     updTask, togTask, moveTask, reorderTask, addTask, handleUpdateSecs,
-    getSum, delProject, archiveProject, updProj,
+    delProject, archiveProject, updProj,
   } = actions
   const { setShowAdd, setAddDue, setSelId, openAddOnDate, setActiveForm } = ui
   const [groupBy, setGroupBy] = useState('section')
@@ -45,7 +44,6 @@ function ProjectContent({
       <ProjectHeader
         proj={proj} view={view} setView={setView} tasks={pTasks}
         onAddTask={() => { setAddDue(''); setShowAdd(true) }}
-        onSummary={() => getSum(proj?.name, pTasks)}
         onExport={async () => {
           const [{ exportTasksCsv }, { fetchOrgPartners }, { fetchWorkpackages }, { fetchMilestones }] = await Promise.all([
             import('@/utils/exportCsv'),
@@ -172,7 +170,6 @@ export default function MainContent({
         {nav === 'inbox' && <InboxView onOpenTask={(id) => setSelId(id)} lang={lang} />}
         {nav === 'trash' && <TrashView orgId={ui.activeOrgId} onReload={() => loadOrgData(ui.activeOrgId)} />}
 
-        {ui.showSum && <SummaryPanel summary={ui.summary} loading={ui.aiLoad && !ui.summary} onClose={() => ui.setShowSum(false)} />}
       </div>
     </Suspense>
     </ErrorBoundary>

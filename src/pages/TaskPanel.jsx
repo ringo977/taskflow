@@ -25,7 +25,7 @@ import FilesTimeTab from './taskpanel/FilesTimeTab'
  * F3.5b adds the visible tab switcher, sticky title/tabs, and a ⋯
  * menu that houses the delete action (previously inline at bottom).
  */
-export default function TaskPanel({ task, projects, allTasks = [], currentUser, orgId, myProjectRoles = {}, onClose, onUpd, onDelete, onGenSubs, aiLoad, lang }) {
+export default function TaskPanel({ task, projects, allTasks = [], currentUser, orgId, myProjectRoles = {}, onClose, onUpd, onDelete, lang }) {
   const t = useLang()
   const orgUsers = useOrgUsers()
   const [confirmDel, setConfirmDel] = useState(false)
@@ -178,7 +178,7 @@ export default function TaskPanel({ task, projects, allTasks = [], currentUser, 
         {tab === 'activity' && (
           <ActivityTab
             task={task} currentUser={currentUser} orgUsers={orgUsers}
-            onUpd={onUpd} onGenSubs={onGenSubs} aiLoad={aiLoad}
+            onUpd={onUpd}
             readOnly={readOnly} sectionTitle={sectionTitle} t={t} lang={lang}
           />
         )}

@@ -5,7 +5,7 @@ import { getProjectRole, canEditTasks } from '@/utils/permissions'
 import { usePartners } from '@/hooks/usePartners'
 import { useWorkpackages } from '@/hooks/useWorkpackages'
 
-export default function AddModal({ secs, onAdd, onClose, aiLoad, onAICreate, currentUser, defaultDue, templates = [], project, myProjectRoles = {}, orgId }) {
+export default function AddModal({ secs, onAdd, onClose, currentUser, defaultDue, templates = [], project, myProjectRoles = {}, orgId }) {
   const t = useLang()
   const orgUsers = useOrgUsers()
   const memberNames = orgUsers.map(u => u.name)
@@ -26,8 +26,6 @@ export default function AddModal({ secs, onAdd, onClose, aiLoad, onAICreate, cur
   const [startDate, setStartDate] = useState('')
   const [due,       setDue]       = useState(defaultDue ?? '')
   const [pri,       setPri]       = useState('medium')
-  const [aiTxt,     setAiTxt]     = useState('')
-  const [showAI,    setShowAI]    = useState(false)
   const [selectedTemplate, setSelectedTemplate] = useState('')
   const [partnerId, setPartnerId] = useState('')
   const [workpackageId, setWorkpackageId] = useState('')
@@ -92,24 +90,6 @@ export default function AddModal({ secs, onAdd, onClose, aiLoad, onAICreate, cur
           ))}
         </div>
 
-        {/* AI create */}
-        <div style={{ borderTop: '1px solid var(--bd3)', paddingTop: 10 }}>
-          <div onClick={() => setShowAI(!showAI)} style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 5, color: 'var(--c-success)', fontSize: 13 }}>
-            <span>✦</span>{t.createWithAI}
-            <span style={{ marginLeft: 'auto', color: 'var(--tx3)', fontSize: 12 }}>{showAI ? '▲' : '▼'}</span>
-          </div>
-          {showAI && (
-            <div style={{ marginTop: 8 }}>
-              <input value={aiTxt} onChange={e => setAiTxt(e.target.value)} placeholder={t.describeTask}
-                style={{ width: '100%', fontSize: 13, padding: '8px 12px', boxSizing: 'border-box', marginBottom: 6 }}
-                onKeyDown={e => { if (e.key === 'Enter' && aiTxt.trim()) onAICreate(aiTxt, sec, who, startDate, due) }} />
-              <button onClick={() => { if (aiTxt.trim()) onAICreate(aiTxt, sec, who, startDate, due) }} disabled={aiLoad}
-                style={{ fontSize: 13, padding: '8px 12px', color: 'var(--c-success)', borderColor: 'var(--c-success)', borderRadius: 'var(--r1)', opacity: aiLoad ? 0.5 : 1 }}>
-                {aiLoad ? t.generating : t.generate}
-              </button>
-            </div>
-          )}
-        </div>
 
         {!canCreate && (
           <div style={{ padding: '10px 12px', background: 'color-mix(in srgb, var(--c-warning) 12%, transparent)', borderRadius: 'var(--r1)', border: '1px solid var(--c-warning)', color: 'var(--c-warning)', fontSize: 12 }}>

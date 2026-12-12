@@ -1,7 +1,7 @@
 # TaskFlow — MiMic Lab
 
 Project management app built for MiMic Lab (Politecnico di Milano).
-Inspired by Asana Starter, with integrated AI (Claude) for subtask generation, natural-language task creation, and project summaries.
+Inspired by Asana Starter.
 
 ---
 
@@ -31,7 +31,6 @@ Login with any test account — password: `mimic2026`
 | Auth | Supabase Auth (email/password + TOTP 2FA) |
 | Realtime | Supabase Realtime (postgres_changes) |
 | Storage | Supabase Storage (file attachments) |
-| AI | Anthropic Claude Sonnet via Supabase Edge Function proxy |
 | Date utils | date-fns |
 | Charts | Recharts |
 | PWA | vite-plugin-pwa (offline shell, installable) |
@@ -61,7 +60,7 @@ taskflow/
 ├── supabase/
 │   ├── migrations/                # 22 SQL migrations (001_init → 022_fix_project_member_default_role)
 │   ├── functions/
-│   │   └── ai-proxy/index.ts      # Edge Function: AI proxy (keeps API key server-side)
+│   │   └── calendar-feed/index.ts # Edge Function: personal iCal feed
 │   └── schema.sql                 # Base schema reference
 │
 └── src/
@@ -90,8 +89,7 @@ taskflow/
     │   ├── useTaskActions.js      # Task CRUD with optimistic UI + revert on error
     │   ├── useProjectActions.js   # Project/portfolio CRUD with optimistic UI
     │   ├── useUIState.js          # Navigation, URL sync, keyboard shortcuts, modals
-    │   ├── useAppActions.js        # Composed hook: wires task/project/section/AI + rule engine
-    │   ├── useAIActions.js         # AI subtask gen, task creation, project summary
+    │   ├── useAppActions.js        # Composed hook: wires task/project/section + rule engine
     │   ├── useSectionActions.js   # Kanban column (section) updates
     │   ├── useRuleEngine.js       # Automation rules: trigger detection + action execution
     │   ├── useRealtimeSync.js     # Supabase realtime: incremental sync (all event types)
@@ -123,7 +121,7 @@ taskflow/
     │   ├── PortfoliosView.jsx     # Portfolio management
     │   ├── PeopleView.jsx         # Team directory with task counts
     │   ├── TaskPanel.jsx          # Task detail side panel (editable)
-    │   ├── AddModal.jsx           # New task modal (manual + AI)
+    │   ├── AddModal.jsx           # New task modal
     │   ├── InboxView.jsx          # Activity feed
     │   ├── ManualPage.jsx         # Standalone bilingual manual (IT/EN, lazy-loaded)
     │   └── TrashView.jsx          # Soft-deleted items recovery
@@ -155,12 +153,10 @@ taskflow/
     │   ├── GoalsPanel.jsx          # Goals with automatic roll-up from linked tasks
     │   ├── TimeTracker.jsx         # Per-task time tracking (timer + manual entry)
     │   ├── ApprovalSection.jsx     # Task approval workflow (request → approve/reject)
-    │   ├── SummaryPanel.jsx       # AI summary side panel
     │   ├── ErrorBoundary.jsx      # Error boundary + WidgetErrorBoundary for dashboard widgets
     │   └── index.js               # Barrel export
     │
     ├── utils/                     # Pure utility functions
-    │   ├── ai.js                  # AI client (calls Edge Function proxy)
     │   ├── filters.js             # applyFilters(), isOverdue()
     │   ├── format.js              # fmtDate(), todayStr()
     │   ├── highlight.jsx          # Search term highlighting
@@ -193,12 +189,11 @@ E2E (Playwright): 7 smoke (manual page, no auth) + 21 auth (login + TOTP 2FA, da
 
 `App.jsx` is a thin orchestrator (~156 LOC) that composes bootstrap, providers, and three layout components (`AuthGate`, `MainContent`, `ModalLayer`). All business logic lives in custom hooks, composed via `useAppActions`:
 
-- **`useAppActions`** — top-level composition hook: wires task/project/section/AI actions together and wraps mutations with the rule engine
+- **`useAppActions`** — top-level composition hook: wires task/project/section actions together and wraps mutations with the rule engine
 - **`useAppBootstrap`** — auth state, MFA flow, org initialization, realtime subscriptions, data loading from Supabase with localStorage fallback
 - **`useTaskActions`** — task CRUD with optimistic UI and automatic revert on error
 - **`useProjectActions`** — project/portfolio CRUD with optimistic UI and revert
 - **`useUIState`** — navigation, URL sync, keyboard shortcuts, modal/filter state
-- **`useAIActions`** — AI-driven subtask generation, natural-language task creation, project summary
 - **`useSectionActions`** — Kanban column (section) rename/reorder with Supabase persistence
 - **`useRuleEngine`** — automation rules engine: evaluates per-project rules on task mutations and runs periodic deadline checks
 
@@ -232,12 +227,6 @@ Realtime changes arrive via Supabase `postgres_changes` on the `tasks`, `project
 ### Routing
 
 Uses `react-router-dom` v6 with full URL ↔ state sync. Route pattern: `/:nav/:pid/:view/:taskId`. Deep linking and browser back/forward work correctly. Routing logic is extracted to `src/utils/routing.js` (`parseRoute`, `buildPath`). The `BrowserRouter` uses `/taskflow/` as base path for GitHub Pages.
-
-### AI integration
-
-`src/utils/ai.js` is a thin client that calls a Supabase Edge Function proxy (`supabase/functions/ai-proxy/`). The proxy holds the Anthropic API key server-side and adds rate limiting (20 req/min per IP), input validation, and 30s timeout handling. No API keys are exposed in the browser.
-
-If the proxy is not configured (`VITE_AI_PROXY_URL` is empty), AI features are gracefully disabled — the UI never breaks.
 
 ### Observability and structured logging
 
@@ -314,21 +303,6 @@ Copy `.env.example` to `.env.local` for local overrides:
 VITE_SUPABASE_URL=https://your-project.supabase.co
 VITE_SUPABASE_ANON_KEY=your-anon-key
 
-# AI proxy (leave empty to disable AI features)
-VITE_AI_PROXY_URL=https://your-project.supabase.co/functions/v1/ai-proxy
-```
-
-### AI proxy setup (Supabase Edge Function)
-
-```bash
-# 1. Set the Anthropic API key as a secret
-supabase secrets set ANTHROPIC_API_KEY=sk-ant-...
-
-# 2. Deploy the Edge Function
-supabase functions deploy ai-proxy --no-verify-jwt
-
-# 3. Set the proxy URL in your environment
-# VITE_AI_PROXY_URL=https://<your-project>.supabase.co/functions/v1/ai-proxy
 ```
 
 ---
@@ -379,7 +353,7 @@ Live at: `https://ringo977.github.io/taskflow/`
 
 ### Environment configuration
 
-Copy `.env.example` to `.env.local` to override defaults. The three variables are `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, and `VITE_AI_PROXY_URL` (optional — leave empty to disable AI features). The GitHub Actions deploy uses the baked-in defaults for the shared demo instance.
+Copy `.env.example` to `.env.local` to override defaults. The two variables are `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`. The GitHub Actions deploy uses the baked-in defaults for the shared demo instance.
 
 ---
 
@@ -432,7 +406,6 @@ All tables are protected by org-scoped Row Level Security.
 
 - **5 project views**: Board (Kanban with card animations), List, Calendar (drag & drop date changes, hover previews), Timeline (Gantt with drag & drop scheduling, resize edges, hover tooltips, filter integration, interactive dependency arrows), Overview
 - **Task management**: CRUD, subtasks, comments, attachments, tags, custom fields, dependencies, recurrence
-- **AI-powered**: Subtask generation, natural-language task creation, project summaries (via Claude)
 - **Multi-org**: Organization switching, role-based access, member management
 - **Auth**: Email/password + TOTP 2FA via Supabase Auth
 - **Realtime**: Live updates via Supabase postgres_changes

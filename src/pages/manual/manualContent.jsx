@@ -246,10 +246,9 @@ export function content(lang) {
     tasks: L ? (
       <>
         <h3>Creare un task</h3>
-        <p>Ci sono tre modi:</p>
+        <p>Ci sono due modi:</p>
         <ol>
           <li><strong>Pulsante "+ Task"</strong> — apre un modale con titolo, sezione, priorità, assegnatario e scadenza</li>
-          <li><strong>AI</strong> — nel modale, clicca "Crea con AI", descrivi il task in linguaggio naturale e premi "Genera"</li>
           <li><strong>Form</strong> — se il progetto ha form configurati, compilali per creare task strutturati</li>
         </ol>
 
@@ -268,7 +267,7 @@ export function content(lang) {
         </ul>
 
         <h3>Sottoattività</h3>
-        <p>Aggiungi checklist items sotto il task principale. Puoi generarle automaticamente con l'AI cliccando "✦ Riepilogo AI" → genera sottoattività. Quando tutti i subtask sono completati, il trigger "subtask completati" può far scattare una regola (vedi Automazione).</p>
+        <p>Aggiungi checklist items sotto il task principale. Quando tutti i subtask sono completati, il trigger "subtask completati" può far scattare una regola (vedi Automazione).</p>
 
         <h3>Commenti e @menzioni</h3>
         <p>Aggiungi commenti in fondo al task. Usa <code>@NomeUtente</code> per menzionare qualcuno — riceverà una notifica nell'Inbox.</p>
@@ -288,10 +287,9 @@ export function content(lang) {
     ) : (
       <>
         <h3>Creating a task</h3>
-        <p>There are three ways:</p>
+        <p>There are two ways:</p>
         <ol>
           <li><strong>"+ Task" button</strong> — opens a modal with title, section, priority, assignee and due date</li>
-          <li><strong>AI</strong> — in the modal, click "Create with AI", describe the task in natural language and press "Generate"</li>
           <li><strong>Form</strong> — if the project has configured forms, fill them to create structured tasks</li>
         </ol>
 
@@ -310,7 +308,7 @@ export function content(lang) {
         </ul>
 
         <h3>Subtasks</h3>
-        <p>Add checklist items under the main task. You can auto-generate them with AI by clicking "✦ AI Summary" → generate subtasks. When all subtasks are completed, the "subtasks completed" trigger can fire a rule (see Automation).</p>
+        <p>Add checklist items under the main task. When all subtasks are completed, the "subtasks completed" trigger can fire a rule (see Automation).</p>
 
         <h3>Comments & @mentions</h3>
         <p>Add comments at the bottom of the task. Use <code>@Username</code> to mention someone — they'll receive an Inbox notification.</p>
@@ -623,36 +621,6 @@ export function content(lang) {
       </>
     ),
 
-    ai: L ? (
-      <>
-        <h3>Prerequisiti</h3>
-        <p>Le funzioni AI richiedono che sia configurata la variabile <code>VITE_AI_PROXY_URL</code> (Edge Function Supabase). Se non è configurata, le funzioni AI sono disabilitate automaticamente — l'app funziona normalmente senza.</p>
-
-        <h3>Generazione sottoattività</h3>
-        <p>Nel pannello task, il pulsante "✦ Riepilogo AI" genera automaticamente una lista di sottoattività basate sul titolo e la descrizione del task. Utile per scomporre task complessi in passi concreti.</p>
-
-        <h3>Creazione task da linguaggio naturale</h3>
-        <p>Nel modale "Nuovo task", clicca "Crea con AI" e descrivi il task in linguaggio naturale (es. "Prepara la presentazione per il review di venerdì con priorità alta"). L'AI estrae titolo, descrizione, priorità, scadenza e assegnatario.</p>
-
-        <h3>Riepilogo progetto</h3>
-        <p>Dal pulsante "✦ Riepilogo AI" nell'header del progetto, genera un riassunto automatico dello stato del progetto: progressi, criticità, task in ritardo e prossime scadenze.</p>
-      </>
-    ) : (
-      <>
-        <h3>Prerequisites</h3>
-        <p>AI features require the <code>VITE_AI_PROXY_URL</code> environment variable (Supabase Edge Function). If not configured, AI features are automatically disabled — the app works normally without them.</p>
-
-        <h3>Subtask generation</h3>
-        <p>In the task panel, the "✦ AI Summary" button auto-generates a list of subtasks based on the task's title and description. Useful for breaking complex tasks into concrete steps.</p>
-
-        <h3>Natural language task creation</h3>
-        <p>In the "New task" modal, click "Create with AI" and describe the task in natural language (e.g., "Prepare the presentation for Friday's review with high priority"). The AI extracts title, description, priority, due date and assignee.</p>
-
-        <h3>Project summary</h3>
-        <p>From the "✦ AI Summary" button in the project header, generate an automatic summary of the project status: progress, issues, overdue tasks and upcoming deadlines.</p>
-      </>
-    ),
-
     team: L ? (
       <>
         <h3>Directory</h3>
@@ -703,7 +671,6 @@ export function content(lang) {
           <li>Task creato, completato, riaperto</li>
           <li>Task assegnato a te</li>
           <li>@menzione in un commento</li>
-          <li>Sottoattività generate dall'AI</li>
           <li>Approvazione richiesta / risolta</li>
           <li>Dipendenza risolta (task sbloccato)</li>
           <li>Scadenza in avvicinamento (1 giorno prima)</li>
@@ -723,7 +690,6 @@ export function content(lang) {
           <li>Task created, completed, reopened</li>
           <li>Task assigned to you</li>
           <li>@mention in a comment</li>
-          <li>AI-generated subtasks</li>
           <li>Approval requested / resolved</li>
           <li>Dependency resolved (task unblocked)</li>
           <li>Deadline approaching (1 day before)</li>

@@ -71,8 +71,7 @@ function App() {
     tasks, setTasks, projs, setProjs, ports, setPorts, secs, setSecs,
     activeOrgId, secRowsRef, user, pid, setPid: ui.setPid, setNav: ui.setNav, setSelId: ui.setSelId,
     myProjectRoles, setMyProjectRoles,
-    toast, tr, inbox, pushUndo, lang,
-    setAiLoad: ui.setAiLoad, setSummary: ui.setSummary, setShowSum: ui.setShowSum, setShowAdd: ui.setShowAdd,
+    toast, tr, inbox, pushUndo,
   })
 
   // ── Derived data ──────────────────────────────────────────
@@ -85,7 +84,6 @@ function App() {
   // Shared UI bag for child components
   const uiBag = {
     ...ui, activeForm, setActiveForm, activeOrgId, orgs,
-    aiCreate: actions.aiCreate,
   }
 
   // ── Auth gate ─────────────────────────────────────────────
