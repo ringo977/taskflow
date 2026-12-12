@@ -10,3 +10,6 @@ coverage/
 test-results/
 playwright-report/
 supabase/.temp/
+
+# Credenziali locali (mai committare)
+passwords/
