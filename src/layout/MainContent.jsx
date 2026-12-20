@@ -9,6 +9,7 @@ const PortfoliosView = lazy(() => import('@/pages/PortfoliosView'))
 const PeopleView = lazy(() => import('@/pages/PeopleView'))
 const InboxView = lazy(() => import('@/pages/InboxView'))
 const TrashView = lazy(() => import('@/pages/TrashView'))
+const MemberPreview = lazy(() => import('@/views/MemberPreview'))
 const MyTasksView = lazy(() => import('@/views/MyTasksView'))
 const BoardView = lazy(() => import('@/views/BoardView'))
 const ListView = lazy(() => import('@/views/ListView'))
@@ -164,16 +165,22 @@ export default function MainContent({
     }}>
     <Suspense fallback={<ChunkFallback />}>
       <div className="mobile-main" style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', minWidth: 0, position: 'relative' }}>
-        {nav === 'home' && <HomeDashboard tasks={tasks} projects={projs} secs={secs} currentUser={user} onOpen={setSelId} onNav={ui.goNav} lang={lang} orgId={ui.activeOrgId} />}
+        {nav === 'home' && <MyTasksView key={'home'+ui.activeOrgId} home={{go:ui.goNav,project:selProj}}
+          scopeKey="mine" setScope={s=>{ui.goNav('mytasks');ui.setTaskScope(s)}} secs={secs} roles={myProjectRoles}
+          onToggle={togTask} onAdd={actions.addTask} tasks={tasks} projects={projs} currentUser={user} filters={{}} onOpen={setSelId}
+          lang={lang} orgId={ui.activeOrgId} />}
+        {nav === 'reports' && <HomeDashboard tasks={tasks} projects={projs} secs={secs} currentUser={user} onOpen={setSelId} onNav={(n,id)=>n==='projects' && id ? selProj(id) : ui.goNav(n)} lang={lang} orgId={ui.activeOrgId} />}
         {nav === 'projects' && projectContent}
         {nav === 'portfolios' && (
           <PortfoliosView portfolios={ports} projects={projs} tasks={tasks} onSelProj={selProj}
                 onAddPortfolio={addPortfolio} onDeletePortfolio={delPortfolio} onArchivePortfolio={archivePortfolio} currentUser={user} />
         )}
-        {nav === 'mytasks' && (
+        {nav === 'mytasks' && ui.taskScope==='preview' &&
+          <MemberPreview key={ui.activeOrgId} tasks={tasks} projects={projs} currentUser={user} lang={lang} exit={()=>ui.goNav('mytasks')}/>}
+        {nav === 'mytasks' && ui.taskScope!=='preview' && (
           <>
             <FilterBar filters={filters} setFilters={setFilters} tasks={tasks} orgId={ui.activeOrgId} />
-            <MyTasksView onUpdate={actions.updTask} scopeKey={ui.taskScope} setScope={ui.setTaskScope} key={ui.activeOrgId} secs={secs} onAdd={actions.addTask} roles={myProjectRoles} tasks={tasks} projects={projs} currentUser={user} filters={filters}
+            <MyTasksView onDelete={actions.delTask} onUpdate={actions.updTask} scopeKey={ui.taskScope} setScope={ui.setTaskScope} key={ui.activeOrgId} secs={secs} onAdd={actions.addTask} roles={myProjectRoles} tasks={tasks} projects={projs} currentUser={user} filters={filters}
               onOpen={setSelId} onToggle={togTask} lang={lang}
               orgId={ui.activeOrgId} orgName={(ui.orgs || []).find(o => o.id === ui.activeOrgId)?.name || ui.activeOrgId} />
           </>

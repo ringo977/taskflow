@@ -29,7 +29,7 @@ export const ActivityWidget = ({ activities, projects, t, onOpen, formatTimeAgo 
                 : act.type === 'assigned' ? (t.actAssigned ?? 'assigned')
                 : act.type === 'moved' ? (t.actMoved ?? 'moved')
                 : (t.actCommented ?? 'commented on')
-              const who = act.who ?? act.task.who ?? ''
+              const who = act.who || '—'
               return (
                 <div key={`${act.task.id}-${act.type}-${i}`} onClick={() => onOpen(act.task.id)}
                   className="row-interactive"

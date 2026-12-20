@@ -8,7 +8,7 @@ export default function TeamEditor({team,users,save,tr,admin}) {
   const [error,setError]=useState('')
   const leader=members.find(u=>u.id===team.leadId)
   return <details className="tf-roster">
-    <summary>{tr('Membri','Members')} · {members.length}{leader && ' · '+tr('Responsabile','Lead')+' '+leader.name}</summary>
+    <summary>⚙ {tr('Gestisci membri','Manage members')} · {members.length}{leader && ' · '+tr('Responsabile','Lead')+' '+leader.name}</summary>
     {admin ? <form onSubmit={async e=>{
       e.preventDefault()
       const box=e.currentTarget.parentElement

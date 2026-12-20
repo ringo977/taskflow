@@ -40,3 +40,52 @@ assert.equal(dbTask.assignmentEvents.b,'2026-12-20')
 assert.equal(dbTask.pid,null)
 assert.equal(dbTask.teamId,'admin')
 console.log('Team and board OK')
+
+import {previewRows} from '../src/utils/preview.js'
+const person={id:'b',name:'Roberta',role:'member'}
+const sample=[
+  {id:'1',pid:null,whoIds:['b'],creatorId:'a'},
+  {id:'2',pid:'p',sec:'Lab',whoIds:['b'],creatorId:'a'},
+  {id:'3',pid:'hidden',whoIds:['b']},
+  {id:'4',pid:null,whoIds:['a'],creatorId:'b'},
+  {id:'5',pid:null,whoIds:['a'],who:['Roberta']},
+]
+const projects=[{id:'p',sectionAccess:{Lab:'editors'}},{id:'hidden'}]
+const check=(scope,role)=>previewRows(sample,projects,person,new Map([['p',role]]),scope).map(x=>x.id)
+assert.deepEqual(check('mine','editor'),['1','2'])
+assert.deepEqual(check('mine','viewer'),['1'])
+assert.deepEqual(check('created','viewer'),['4'])
+assert.deepEqual(check('sent','viewer'),['4'])
+assert.deepEqual(check('all','editor'),[])
+console.log('Member preview OK')
+
+const {shortDue}=await import('../src/utils/shortDue.js')
+const endYear=new Date(2026,11,31)
+if(shortDue('2027-01-01','it',endYear)!=='Domani' ||
+   shortDue('2026-12-31','en',endYear)!=='Today' ||
+   shortDue(null,'it')!=='') throw Error('Due labels')
+console.log('Due labels OK')
+
+const {listGroups}=await import('../src/utils/listGroups.js')
+const rows=[
+  {id:1,title:'Z',who:['Marco','Roberta'],inProgress:true,pri:'low',pid:'p'},
+  {id:2,title:'A',who:'Marco',done:true,pri:'high'},
+  {id:3,title:'B',who:null,pri:'medium'}
+]
+const states=['todo','doing','done'].map(key=>({key,label:key}))
+const grouped=(by,dir=1)=>listGroups(rows,by,{key:'title',dir},[{id:'p',name:'Lab'}],states,it=>it,[])
+if(grouped('who').find(g=>g.id==='Marco').items[0].title!=='A' ||
+   grouped('who',-1).find(g=>g.id==='Marco').items[0].title!=='Z' ||
+   grouped('who').length!==3 || grouped('pid').length!==2 ||
+   grouped('pri')[0].id!=='high' || grouped('state')[1].items[0].id!==1)
+  throw Error('List groups')
+console.log('List groups OK')
+
+const {historyText}=await import('../src/utils/history.js')
+const prior=historyText({field:'pri',from:'medium',to:'low'},'it')
+if(prior.label!=='priorità'||prior.from!=='Media'||prior.to!=='Bassa'||
+  historyText({field:'inProgress',to:true},'it').to!=='Sì'||
+  historyText({field:'who',to:['Marco','Roberta']},'it').to!=='Marco, Roberta'||
+  historyText({field:'due',to:'2026-12-31'},'it').to!=='31 dic 2026'||
+  historyText({field:'startDate'},'en').label!=='start date')throw Error('History labels')
+console.log('History OK')

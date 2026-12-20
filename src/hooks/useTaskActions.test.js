@@ -210,15 +210,16 @@ describe('useTaskActions', () => {
       expect(tagEntry.to).toBe('urgent')
     })
 
-    it('uses upsertTask when subs are in patch', async () => {
+    it('only writes subtasks when editing a subtask', async () => {
       const params = makeParams()
       const { result } = renderHook(() => useTaskActions(params))
 
       await act(async () => {
-        await result.current.updTask('t1', { subs: [{ id: 's1', title: 'Sub', done: false }] })
+        await result.current.updTask('t1', { subs: [{ id: 's1', t: 'Sub', done: false }] })
       })
 
-      expect(upsertTask).toHaveBeenCalled()
+      expect(updateTaskField).toHaveBeenCalledWith('org1','t1',{subs:[{id:'s1', t:'Sub', done:false}]})
+      expect(upsertTask).not.toHaveBeenCalled()
     })
 
     it('uses updateTaskDeps when deps are in patch', async () => {

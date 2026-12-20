@@ -329,7 +329,7 @@ export default function ProjectDashboard({
   if (!proj) return null
 
   return (
-    <div className="view-pad" style={{ flex: 1, overflow: 'auto', padding: '22px 26px' }}>
+    <div className="view-pad tf-project-dashboard" style={{ flex: 1, overflow: 'auto', padding: '22px 26px' }}>
       {/* ── Top: status + KPI row + customize ─────────────── */}
       <div style={{ display: 'flex', gap: 14, marginBottom: 18, flexWrap: 'wrap', alignItems: 'center' }}>
         {/* Status badge */}

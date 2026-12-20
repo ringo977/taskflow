@@ -1,3 +1,4 @@
+import { format } from 'date-fns'
 import { useLang } from '@/i18n'
 import { isOverdue } from '@/utils/filters'
 import { fmtDate } from '@/utils/format'
@@ -47,43 +48,38 @@ export default function HomeDashboard({ tasks, projects, currentUser, onOpen, on
 
   const resetLayout = () => setLayout(DEFAULT_LAYOUT)
 
-  const todayKey = new Date().toISOString().slice(0, 10)
+  const [focus,setFocus]=useState('')
+  const todayKey = format(new Date(),'yyyy-MM-dd')
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const now    = useMemo(() => new Date(), [todayKey])
   const ts     = todayKey
   const weEnd  = new Date(now); weEnd.setDate(now.getDate() + 7)
-  const weStr  = weEnd.toISOString().slice(0, 10)
+  const weStr  = format(weEnd,'yyyy-MM-dd')
   const greeting = now.toLocaleDateString(lang === 'en' ? 'en-GB' : 'it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
 
   const mine     = useMemo(() => filterMyOpen(tasks, currentUser.name), [tasks, currentUser.name])
   const overdue  = useMemo(() => filterOverdue(mine), [mine])
   const dueToday = useMemo(() => filterDueOn(mine, ts), [mine, ts])
   const dueWeek  = useMemo(() => filterDueInRange(mine, ts, weStr), [mine, ts, weStr])
-  const completedCount = useMemo(() => tasks.filter(task => task.done).length, [tasks])
+
 
   // Shared lookups for team section
   const userTaskMap = useMemo(() => buildUserTaskMap(tasks, USERS), [tasks, USERS])
   const projectById = useMemo(() => buildProjectById(projects), [projects])
 
-  const StatCard = ({ label, value, color, onClick }) => (
-    <div onClick={onClick} className="row-interactive"
-      style={{ background: 'var(--bg1)', borderRadius: 'var(--r3)', border: '1px solid var(--bd3)', boxShadow: 'var(--shadow-sm)', padding: '16px 18px', cursor: 'pointer' }}>
-      <div style={{ fontSize: 13, color: 'var(--tx3)', marginBottom: 6 }}>{label}</div>
-      <div style={{ fontSize: 30, fontWeight: 700, letterSpacing: '-0.02em', color: `color-mix(in srgb, ${color} 80%, var(--tx1))`, lineHeight: 1.1 }}>{value}</div>
-    </div>
-  )
-
+  const cards=[
+    {label:t.overdue,rows:overdue,tone:'danger'},
+    {label:t.dueToday,rows:dueToday,tone:'warning'},
+    {label:t.thisWeek,rows:dueWeek,tone:'brand'},
+    {label:t.completedTotal,rows:tasks.filter(x=>x.done),tone:'success'},
+  ]
+  const focused=cards.find(card=>card.tone===focus)
   return (
-    <div style={{ flex: 1, overflow: 'auto', padding: '24px 28px' }}>
+    <div className="tf-home" style={{ flex: 1, overflow: 'auto', padding: '24px 28px' }}>
       {/* Greeting & Controls */}
       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 22 }}>
         <div>
-          <div style={{ fontSize: 26, fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--tx1)', marginBottom: 2 }}>{(() => {
-            const h = now.getHours()
-            if (h < 12) return t.goodMorning
-            if (h < 18) return t.goodAfternoon ?? t.goodMorning
-            return t.goodEvening ?? t.goodMorning
-          })()}, {currentUser.name}</div>
+          <div style={{ fontSize: 26, fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--tx1)', marginBottom: 2 }}>Dashboard</div>
           <div style={{ fontSize: 13, color: 'var(--tx3)' }}>{greeting}</div>
         </div>
         <div style={{ display: 'flex', gap: 8 }}>
@@ -103,12 +99,21 @@ export default function HomeDashboard({ tasks, projects, currentUser, onOpen, on
       </div>
 
       {/* Stat cards */}
-      <div className="dash-stats" style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 12, marginBottom: 22 }}>
-        <StatCard label={t.overdue}        value={overdue.length}    color="var(--c-danger)"  onClick={() => onNav('mytasks')} />
-        <StatCard label={t.dueToday}       value={dueToday.length}   color="var(--c-warning)" onClick={() => onNav('mytasks')} />
-        <StatCard label={t.thisWeek}       value={dueWeek.length}    color="var(--c-brand)"   onClick={() => onNav('mytasks')} />
-        <StatCard label={t.completedTotal} value={completedCount}    color="var(--c-success)"  onClick={() => {}} />
+      <div className="dash-stats tf-stats">
+        {cards.map(({label,rows,tone})=><button key={tone} aria-pressed={tone===focus}
+          style={{'--tone':'var(--c-'+tone+')'}} onClick={()=>setFocus(focus===tone?'':tone)}>
+          <span>{label}</span><strong>{rows.length}</strong>
+          <small>{tone==='success'?(lang==='it'?'Tutte le attività visibili':'All visible tasks'):t.myTasks}</small>
+        </button>)}
       </div>
+      {focused && <section className="tf-focus">
+        <header><b>{focused.label} · {focused.rows.length}</b><button aria-label={lang==='it'?'Chiudi':'Close'} onClick={()=>setFocus('')}>×</button></header>
+        {focused.rows.length===0 && <p>{lang==='it'?'Nessuna attività':'No tasks'}</p>}
+        {focused.rows.map(x=><button key={x.id} onClick={()=>onOpen(x.id)}>
+          <span>{x.title}</span><small>{projectById[x.pid]?.name}</small>
+          <small>{x.due?fmtDate(x.due,lang):'—'}</small>
+        </button>)}
+      </section>}
 
       {/* Dynamic widgets grid — lazy-loaded chunk */}
       <Suspense fallback={<div style={{ padding: 24, color: 'var(--tx3)', fontSize: 13 }}>Loading widgets…</div>}>

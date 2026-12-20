@@ -9,12 +9,14 @@ import { validate, TaskUpsertSchema, TaskPatchSchema } from './schemas'
 async function _persistRelated(taskId, orgId, items, table, toRow) {
   const keepIds = (items ?? []).map(i => i.id)
   if (keepIds.length) {
-    await supabase.from(table).delete()
+    const {error:deleteError}=await supabase.from(table).delete()
       .eq('task_id', taskId).not('id', 'in', `(${keepIds.map(id => `"${id}"`).join(',')})`)
+    if(deleteError)throw deleteError
     const { error } = await supabase.from(table).upsert(items.map(toRow))
     if (error) throw error
   } else {
-    await supabase.from(table).delete().eq('task_id', taskId)
+    const {error}=await supabase.from(table).delete().eq('task_id', taskId)
+    if(error)throw error
   }
 }
 
@@ -143,7 +145,7 @@ export async function upsertTask(orgId, task, sectionRows, selectedUserId) {
 // subtasks/comments/attachments if present in the patch.
 
 const FIELD_MAP = {
-  inProgress: 'in_progress', done: 'done', title: 'title', desc: 'description',
+  attachments:'attachments', inProgress: 'in_progress', done: 'done', title: 'title', desc: 'description',
   pri: 'priority', startDate: 'start_date', due: 'due_date',
   recurrence: 'recurrence', milestoneId: 'milestone_id',
   tags: 'tags', activity: 'activity', position: 'position',
@@ -157,7 +159,7 @@ export async function updateTaskField(orgId, taskId, patch) {
   const p = validate(TaskPatchSchema, patch)
   const db = { updated_at: new Date().toISOString() }
   for (const [client, col] of Object.entries(FIELD_MAP)) {
-    if (client in p) {
+    if (Object.hasOwn(patch, client) && p[client] !== undefined) {
       const v = p[client]
       // Empty strings are invalid for date columns — coerce to null
       if ((col === 'start_date' || col === 'due_date') && !v) { db[col] = null; continue }
@@ -204,9 +206,7 @@ export async function updateTaskField(orgId, taskId, patch) {
   const userId = user?.id ?? null
   if ('subs' in p) await _persistRelated(taskId, orgId, p.subs, 'subtasks', subToRow(orgId, taskId))
   if ('cmts' in p) await _persistRelated(taskId, orgId, p.cmts, 'comments', cmtToRow(orgId, taskId, userId))
-  if ('attachments' in p) {
-    await supabase.from('tasks').update({ attachments: p.attachments ?? [] }).eq('id', taskId)
-  }
+
 
   // Audit — emit targeted events for the most meaningful field changes
   if ('done' in p) {

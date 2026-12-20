@@ -9,7 +9,7 @@
  * under the 200-LOC budget and prepare for the F3.5b tabbed layout.
  */
 import { useState } from 'react'
-import Avatar from '@/components/Avatar'
+import AvatarGroup from '@/components/AvatarGroup'
 import Checkbox from '@/components/Checkbox'
 import TagsSection from './TagsSection'
 import CustomFieldsSection from './CustomFieldsSection'
@@ -17,7 +17,7 @@ import CustomFieldsSection from './CustomFieldsSection'
 export default function DetailTab({
   task, proj, projects, allTasks,
   orgUsers, orgPartners, workpackages, milestones,
-  onUpd, readOnly, ov, sectionTitle, t,
+  onUpd, readOnly, ov, sectionTitle, t, tr, children,
 }) {
   const [depSearch, setDepSearch] = useState('')
   const [showDepPicker, setShowDepPicker] = useState(false)
@@ -37,12 +37,12 @@ export default function DetailTab({
   return (
     <>
       {/* Meta */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '8px 14px', fontSize: 13, marginBottom: 20, alignItems: 'start' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'auto minmax(0,1fr)', gap: '8px 14px', fontSize: 13, marginBottom: 20, alignItems: 'start' }}>
         <span style={{ color: 'var(--tx3)' }}>{t.assigned}</span>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
           {whoArray.map(name => (
             <span key={name} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: 'var(--bg2)', padding: '2px 8px 2px 4px', borderRadius: 'var(--r1)', fontSize: 12 }}>
-              <Avatar name={name} size={16} />
+              <AvatarGroup names={[name]} size={24} />
               <span style={{ color: 'var(--tx2)' }}>{name}</span>
               <button onClick={() => onUpd(task.id, { who: whoArray.filter(n => n !== name) })}
                 disabled={readOnly}
@@ -64,16 +64,28 @@ export default function DetailTab({
           </select>
         </div>
 
-        <span style={{ color: 'var(--tx3)' }}>{t.startDate}</span>
-        <input type="date" value={task.startDate ?? ''} onChange={e => onUpd(task.id, { startDate: e.target.value || null })} disabled={readOnly}
-          style={{ fontSize: 13, padding: '4px 8px', width: 'auto', opacity: readOnly ? 0.5 : 1 }} />
-
         <span style={{ color: 'var(--tx3)' }}>{t.dueDate}</span>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
           <input type="date" value={task.due ?? ''} onChange={e => onUpd(task.id, { due: e.target.value || null })} disabled={readOnly}
             style={{ fontSize: 13, padding: '4px 8px', width: 'auto', color: ov ? 'var(--c-danger)' : 'var(--tx1)', opacity: readOnly ? 0.5 : 1 }} />
           {ov && <span style={{ fontSize: 13, color: 'var(--c-danger)' }}>⚠</span>}
         </div>
+
+        <span style={{ color: 'var(--tx3)' }}>Team</span>
+        <select value={task.teamId ?? ''} disabled={readOnly} onChange={e=>onUpd(task.id,{teamId:e.target.value || null})}>
+          <option value="">—</option>
+          {orgPartners.filter(p=>p.isActive && p.type==='team').map(p=><option key={p.id} value={p.id}>{p.name}</option>)}
+        </select>
+      </div>
+      <div style={sectionTitle}>{t.description}</div>
+      <div className="tf-description" data-placeholder={t.addDesc} contentEditable={!readOnly} suppressContentEditableWarning
+        onBlur={e=>{const desc=e.currentTarget.innerText.trimEnd();if(desc!==(task.desc||''))onUpd(task.id,{desc})}}>{task.desc||''}</div>
+      <details className="tf-advanced"><summary>{tr('Proprietà avanzate','Advanced properties')}</summary>
+        <fieldset disabled={readOnly}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '8px 14px', fontSize: 13, marginBottom: 20, alignItems: 'start' }}>
+        <span style={{ color: 'var(--tx3)' }}>{t.startDate}</span>
+        <input type="date" value={task.startDate ?? ''} onChange={e => onUpd(task.id, { startDate: e.target.value || null })} disabled={readOnly}
+          style={{ fontSize: 13, padding: '4px 8px', width: 'auto', opacity: readOnly ? 0.5 : 1 }} />
 
         <span style={{ color: 'var(--tx3)' }}>{t.recurrence}</span>
         <select value={task.recurrence ?? 'none'} onChange={e => onUpd(task.id, { recurrence: e.target.value === 'none' ? null : e.target.value })} disabled={readOnly}
@@ -95,11 +107,6 @@ export default function DetailTab({
           </select>
         </>}
 
-        <span style={{ color: 'var(--tx3)' }}>Team</span>
-        <select value={task.teamId ?? ''} disabled={readOnly} onChange={e=>onUpd(task.id,{teamId:e.target.value || null})}>
-          <option value="">—</option>
-          {orgPartners.filter(p=>p.isActive && p.type==='team').map(p=><option key={p.id} value={p.id}>{p.name}</option>)}
-        </select>
         <span style={{color:'var(--tx3)'}}>Partner</span>
         <select value={task.partnerId ?? ''} onChange={e => onUpd(task.id, { partnerId: e.target.value || null })} disabled={readOnly}
           style={{ fontSize: 13, padding: '4px 8px', borderRadius: 'var(--r1)', border: '1px solid var(--bd3)', background: 'transparent', color: 'var(--tx2)', opacity: readOnly ? 0.5 : 1 }}>
@@ -199,15 +206,9 @@ export default function DetailTab({
         )}
       </div>
 
-      {/* Description */}
-      <div style={{ marginBottom: 20 }}>
-        <div style={{ ...sectionTitle, marginBottom: 6 }}>{t.description}</div>
-        <div contentEditable={!readOnly} suppressContentEditableWarning
-          style={{ fontSize: 14, color: task.desc ? 'var(--tx2)' : 'var(--tx3)', outline: 'none', lineHeight: 1.65, minHeight: 32, opacity: readOnly ? 0.7 : 1 }}
-          onBlur={e => onUpd(task.id, { desc: e.target.innerText })}>
-          {task.desc || t.addDesc}
-        </div>
-      </div>
+          {children}
+        </fieldset>
+      </details>
     </>
   )
 }

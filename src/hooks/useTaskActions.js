@@ -67,7 +67,7 @@ export function useTaskActions({
       const who = user?.name ?? 'System'
       const ts = new Date().toISOString()
       if (prev) {
-        const TRACK = ['title', 'desc', 'who', 'pri', 'due', 'startDate', 'sec', 'recurrence']
+        const TRACK = ['inProgress','title', 'desc', 'who', 'pri', 'due', 'startDate', 'sec', 'recurrence']
         for (const k of TRACK) {
           if (!(k in patch)) continue
           const same = k === 'who'
@@ -96,15 +96,13 @@ export function useTaskActions({
             project_id:patch.pid,section_id:section.id,updated_at:new Date().toISOString()
           }).eq('id',id).eq('org_id',activeOrgId).is('project_id',null).select('id').single()
           if(error)throw error
-          return
+          return true
         }
         if ('deps' in patch) {
           await updateTaskDeps(activeOrgId, id, patch.deps)
         }
-        if ('subs' in patch || 'cmts' in patch) {
-          const updated = tasks.find(t => t.id === id)
-          if (updated) await upsertTask(activeOrgId, { ...updated, ...fullPatch }, secRowsRef.current)
-        } else if (!('deps' in patch && Object.keys(patch).length === 1)) {
+        // Related edits use the selective writer to preserve unrelated fields.
+        if (!('deps' in patch && Object.keys(patch).length === 1)) {
           await updateTaskField(activeOrgId, id, fullPatch)
         }
         if ('who' in patch && prev) {
@@ -147,11 +145,13 @@ export function useTaskActions({
             }
           }
         }
+        return true
       } catch (e) {
         log.error('updTask failed:', e)
         // Revert optimistic update
         if (prev) setTasks(p => p.map(t => (t.id === id ? prev : t)))
         toast(tr.msgSaveError, 'error')
+        return false
       }
     },
     [tasks, setTasks, activeOrgId, secRowsRef, user, autoAddAssigneeToProject, toast, tr, inbox]
@@ -250,7 +250,7 @@ export function useTaskActions({
   )
 
   const addTask = useCallback(
-    async ({ title, sec, who, startDate, due, pri, pid: target = pid, assigneeId, teamId, partnerId, workpackageId }) => {
+    async ({ title, sec, who, startDate, due, pri, pid: target = pid, desc = '', subs = [], visibility = 'all', done = false, inProgress = false, assigneeId, teamId, partnerId, workpackageId }) => {
       const newTask = {
         id: `t${Date.now()}`,
         ...(assigneeId ? {whoIds:[assigneeId].flat()} : {}),
@@ -261,11 +261,10 @@ export function useTaskActions({
         startDate: startDate || null,
         due,
         pri,
-        desc: '',
-        subs: [],
+        desc, subs, visibility,
         cmts: [],
         deps: [],
-        done: false,
+        done, inProgress: !done && inProgress,
       }
       setTasks(p => [...p, newTask])
       try {

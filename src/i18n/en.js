@@ -59,7 +59,7 @@ const en = {
   blockedBy: 'Blocked by', addDep: 'Add dependency…', noDeps: 'No dependencies',
   waitingOn: 'Waiting on',
   attachTooLarge: 'File too large (max 25 MB)', attachTypeNotAllowed: 'File type not allowed', attachUploadFailed: 'Upload failed', attachOpenFailed: 'Could not open the attachment', attachDeleteFailed: 'Could not delete the attachment',
-  attachments: 'Attachments', addAttachment: 'Attach file', noAttachments: 'No attachments',
+  attachments: 'Attachments', addAttachment: 'Attach file', dropFiles: 'Drop files here', noAttachments: 'No attachments',
   recurrence: 'Recurrence', recNone: 'None', recDaily: 'Daily', recWeekly: 'Weekly', recMonthly: 'Monthly', recCustom: 'Custom',
   milestone: 'Milestone', selectMilestone: 'Assign to MS…', noMs: '—',
   milestones: 'Milestones', addMilestone: 'Add MS', noMilestones: 'No milestones',

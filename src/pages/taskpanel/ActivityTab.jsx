@@ -9,28 +9,20 @@
  */
 import { useRef, useState } from 'react'
 import Avatar from '@/components/Avatar'
-import Checkbox from '@/components/Checkbox'
+import Subtasks from './Subtasks'
 import { fmtDate } from '@/utils/format'
 import ActivityLog from './ActivityLog'
 import MentionPopup, { renderMentions } from './MentionPopup'
 
 export default function ActivityTab({
   task, currentUser, orgUsers, onUpd,
-  readOnly, sectionTitle, t, lang,
+  readOnly, sectionTitle, t, lang, children,
 }) {
-  const [ns, setNs] = useState('')
   const [nc, setNc] = useState('')
   const [mentionQuery, setMentionQuery] = useState(null)
   const commentRef = useRef(null)
 
-  const subs = task.subs ?? []
   const cmts = task.cmts ?? []
-
-  const addSub = () => {
-    if (!ns.trim()) return
-    onUpd(task.id, { subs: [...subs, { id: `s${Date.now()}`, t: ns.trim(), done: false }] })
-    setNs('')
-  }
 
   const addCmt = () => {
     if (!nc.trim()) return
@@ -56,28 +48,10 @@ export default function ActivityTab({
 
   return (
     <>
-      <ActivityLog activity={task.activity ?? []} sectionTitle={sectionTitle} t={t} />
 
-      {/* Subtasks */}
-      <div style={{ marginBottom: 20 }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-          <div style={sectionTitle}>
-            {t.subtasks}{subs.length > 0 ? ` (${subs.filter(s => s.done).length}/${subs.length})` : ''}
-          </div>
-        </div>
-        {subs.map(s => (
-          <div key={s.id} style={{ display: 'flex', alignItems: 'center', gap: 9, padding: '6px 0', borderBottom: '1px solid var(--bd3)' }}>
-            <Checkbox done={s.done} size={16} onToggle={() => onUpd(task.id, { subs: subs.map(x => x.id === s.id ? { ...x, done: !x.done } : x) })} />
-            <span style={{ fontSize: 13, flex: 1, color: s.done ? 'var(--tx3)' : 'var(--tx2)', textDecoration: s.done ? 'line-through' : 'none' }}>{s.t}</span>
-          </div>
-        ))}
-        <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>
-          <input value={ns} onChange={e => setNs(e.target.value)} placeholder={t.addSub} disabled={readOnly}
-            style={{ flex: 1, fontSize: 13, opacity: readOnly ? 0.5 : 1 }} onKeyDown={e => e.key === 'Enter' && addSub()} />
-          <button onClick={addSub} disabled={readOnly} style={{ fontSize: 13, padding: '5px 10px', opacity: readOnly ? 0.5 : 1 }}>+</button>
-        </div>
-      </div>
 
+      <Subtasks {...{task,onUpd,readOnly,t,lang,sectionTitle}}/>
+      {children}
       {/* Comments */}
       <div>
         <div style={{ ...sectionTitle, marginBottom: 10 }}>{t.comments}</div>
@@ -109,6 +83,7 @@ export default function ActivityTab({
           )}
         </div>
       </div>
+    <ActivityLog lang={lang} activity={task.activity ?? []} sectionTitle={sectionTitle} t={t} />
     </>
   )
 }

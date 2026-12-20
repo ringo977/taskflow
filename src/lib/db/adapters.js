@@ -51,6 +51,8 @@ export const toTask = (r, secName, subs, cmts, deps, profileById = {}) => {
   activity: r.activity ?? [],
   position: r.position ?? 0,
   customValues: r.custom_values ?? {},
+  timeEntries: Array.isArray(r.custom_values?.__tfTimeEntries)?r.custom_values.__tfTimeEntries:[],
+  approval: r.custom_values?.__tfApproval ?? null,
   visibility: r.visibility ?? 'all',
   createdAt: r.created_at ?? null,
   updatedAt: r.updated_at ?? null,

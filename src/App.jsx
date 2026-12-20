@@ -80,6 +80,7 @@ function App() {
   const proj = projs.find(p => p.id === pid)
   const pSecs = secs[pid] ?? ['To Do', 'In Progress', 'Done']
   const pTasks = tasks.filter(t => t.pid === pid)
+  const [panelWidth,setPanelWidth]=useLocalState(680)
   const selTask = tasks.find(t => t.id === ui.selId)
 
   // Shared UI bag for child components
@@ -99,7 +100,7 @@ function App() {
     <InboxProvider key={activeOrgId+user?.id} orgId={activeOrgId} userId={user?.id} tasks={tasks} lang={lang}>
     <OrgUsersProvider key={activeOrgId} orgId={activeOrgId}>
     <LangCtx.Provider value={lang}>
-      <div className="app-shell">
+      <div className="app-shell" style={{'--detail-width':panelWidth+'px'}} data-split={selTask && (nav==='mytasks'||nav==='home')?'yes':'no'}>
 
         {/* ── Sidebar: navigation + project list (drawer on phones) ── */}
         <div className={`app-sidebar${mobileSidebar ? ' open' : ''}`}>
@@ -145,7 +146,7 @@ function App() {
           />
 
           {/* ── Modals & overlays ────────────────────────── */}
-          <ModalLayer
+          <ModalLayer width={panelWidth} resize={setPanelWidth}
             selTask={selTask} tasks={tasks} projs={projs} ports={ports} pSecs={pSecs} proj={proj}
             user={user} activeOrgId={activeOrgId} myProjectRoles={myProjectRoles} lang={lang}
             actions={actions} ui={uiBag}
@@ -156,8 +157,13 @@ function App() {
         <MobileNav active={nav} menuOpen={mobileSidebar}
           onNav={(n) => { goNav(n); setMobileSidebar(false) }}
           onMenu={() => setMobileSidebar(v => !v)}
-          onAdd={() => {
+          onAdd={nav==='mytasks' && ui.taskScope==='preview' ? null : () => {
             setMobileSidebar(false)
+            if (nav==='mytasks') {
+              const field=document.querySelector('.tf-entry input[name="title"]')
+              if(field){field.scrollIntoView({block:'center'});field.focus()}
+              return
+            }
             if (!proj && projs[0]) ui.setPid(projs[0].id)
             ui.setAddDue(''); ui.setShowAdd(true)
           }} />

@@ -50,7 +50,10 @@ const DB_CFG = {
 export default function Sidebar({ taskScope, onScope, active, onNav, currentUser, onLogout, lang, setLang, theme, setTheme, orgs, activeOrgId, onSwitchOrg, onAddOrg, dbStatus, children }) {
   const t = useLang()
   const orgUsers = useOrgUsers()
-  const {orgPartners,reload} = usePartners(activeOrgId)
+  const admin = !!currentUser?.id && orgUsers.some(u=>u.id===currentUser.id && u.role==='admin')
+  const [creating,setCreating]=useState(false)
+  const [teamError,setTeamError]=useState('')
+  const {orgPartners,reload,save} = usePartners(activeOrgId)
   const teams = orgPartners.filter(x => x.type==='team' && x.isActive && x.orgId===activeOrgId)
   useEffect(() => {
     window.addEventListener('tf-team-change',reload)
@@ -101,29 +104,66 @@ export default function Sidebar({ taskScope, onScope, active, onNav, currentUser
     }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '2px 8px 12px' }}>
         <TFLogo size={24} color="var(--accent)" />
-        <span style={{ fontSize: 17, fontWeight: 700, letterSpacing: '-0.01em', color: 'var(--tx1)' }}>TaskFlow</span>
+        <span style={{ fontSize: 17, fontWeight: 700, letterSpacing: '-0.01em', color: 'var(--tx1)' }}>TaskFlow <small style={{fontWeight:500,fontSize:11,color:"var(--tx3)"}}>2.6</small></span>
       </div>
 
       <OrgSwitcher orgs={orgs} activeOrgId={activeOrgId} onSwitch={onSwitchOrg} onAddOrg={onAddOrg} />
 
       {row('home')}
+      <NavRow id="reports" label="Dashboard" active={active==='reports'} onClick={onNav}>
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d="M2 2v14h14M6 12V8m4 4V3m4 9V6"/></svg>
+      </NavRow>
+      <details className="tf-nav-section" open>
+      <summary>{lang==='it'?'Attività':'Tasks'}</summary>
       {row('mytasks')}
-      {onScope && <NavRow id="sent" onClick={onScope} active={active==='mytasks' && taskScope==='sent'} label={lang==='it'?'Delegate da me':'Delegated by me'}>↗</NavRow>}
-      {onScope && <NavRow id="created" onClick={onScope} active={active==='mytasks' && taskScope==='created'} label={lang==='it'?'Create da me':'Created by me'}>＋</NavRow>}
-      {onScope && orgUsers.some(u => u.id===currentUser.id && u.role==='admin') && <NavRow id="all" onClick={onScope} active={active==='mytasks' && taskScope==='all'} label={lang==='it'?'Tutte le attività':'All tasks'}>▦</NavRow>}
+      {onScope && <NavRow id="sent" onClick={onScope} active={active==='mytasks' && taskScope==='sent'} label={lang==='it'?'Delegate da me':'Delegated by me'}><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><path d="M4 14 14 4M5 4h9v9"/></svg></NavRow>}
+      {onScope && <NavRow id="created" onClick={onScope} active={active==='mytasks' && taskScope==='created'} label={lang==='it'?'Create da me':'Created by me'}><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><path d="M9 3v12M3 9h12"/></svg></NavRow>}
+      {onScope && orgUsers.some(u => u.id===currentUser.id && u.role==='admin') && <NavRow id="all" onClick={onScope} active={active==='mytasks' && taskScope==='all'} label={lang==='it'?'Tutte le attività':'All tasks'}><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><path d="M3 3h12v12H3zM3 7h12M3 11h12M7 3v12"/></svg></NavRow>}
+      </details>
       {row('inbox', { badge: unread })}
       {row('people')}
 
-      {onScope && teams.length>0 && <div style={{maxHeight:160,overflowY:'auto',flexShrink:0}}>
-        <div style={{fontSize:11,color:'var(--tx3)',letterSpacing:1,padding:'12px 12px 4px'}}>TEAM</div>
-        {teams.map(team => <NavRow key={team.id} id={'team:'+team.id} onClick={onScope}
-          label={team.name} active={active==='mytasks' && taskScope==='team:'+team.id}>◉</NavRow>)}
-      </div>}
-      {/* Projects: the section header is itself the "Projects" destination */}
-      <div style={{ marginTop: 14 }}>{row('projects')}</div>
-      <div style={{ flex: 1, minHeight: 135, display: 'flex', flexDirection: 'column' }}>
-        {children}
-      </div>
+      {admin && onScope && <NavRow id="preview" onClick={onScope}
+        label={lang==='it'?'Anteprima collaboratore':'Member preview'}
+        active={active==='mytasks' && taskScope==='preview'}>
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+      </NavRow>}
+      {onScope && (admin || teams.length>0) && <details className="tf-nav-section" open>
+        <summary>Team · {teams.length}</summary>
+        <div style={{maxHeight:175,overflowY:'auto'}}>
+          {teams.map(team => <NavRow key={team.id} id={'team:'+team.id} onClick={onScope}
+            label={team.name} active={active==='mytasks' && taskScope==='team:'+team.id}>
+            <span className="tf-team-dot">{team.name.slice(0,1).toUpperCase()}</span></NavRow>)}
+        </div>
+        {admin && <details className="tf-new-team">
+          <summary>＋ {lang==='it'?'Nuovo team':'New team'}</summary>
+          <form onSubmit={async e=>{
+            e.preventDefault()
+            const form=e.currentTarget
+            const name=form.elements.namedItem('teamName').value.trim()
+            if(!name||creating)return
+            setCreating(true)
+            try {
+              const team=await save({id:'pt'+crypto.randomUUID(),name,type:'team',isActive:true})
+              setTeamError('')
+              form.reset()
+              form.parentElement.open=false
+              window.dispatchEvent(new Event('tf-team-change'))
+              onScope('team:'+team.id)
+            } catch(err){setTeamError(err.message)}
+            finally{setCreating(false)}
+          }}>
+            <input name="teamName" required maxLength={255} placeholder={lang==='it'?'Nome team':'Team name'}/>
+            <button disabled={creating}>{lang==='it'?'Crea':'Create'}</button>
+          </form>
+          {teamError && <p role="alert">{teamError}</p>}
+        </details>}
+      </details>}
+      <details open className="tf-nav-section tf-nav-projects">
+        <summary>{lang==='it'?'Progetti':'Projects'}</summary>
+        {row('projects',{label:lang==='it'?'Apri progetto':'Open project'})}
+        <div className="tf-project-links">{children}</div>
+      </details>
 
       <div style={{ borderTop: '1px solid var(--bd3)', paddingTop: 6, marginTop: 6, display: 'flex', flexDirection: 'column', gap: 2 }}>
         {row('portfolios')}
