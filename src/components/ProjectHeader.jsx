@@ -15,7 +15,7 @@ const STATUS = {
  * forms, settings) live in the "⋯" menu so the header stays readable on
  * small screens.
  */
-export default function ProjectHeader({ proj, view, setView, tasks, onAddTask, onExport, portfolios, onSubmitForm, forms = [] }) {
+export default function ProjectHeader({ lang, onMode, proj, view, setView, tasks, onAddTask, onExport, portfolios, onSubmitForm, forms = [] }) {
   const t  = useLang()
   const po = portfolios.find(x => x.id === proj?.portfolio)
   const done = tasks.filter(t => t.done).length
@@ -72,6 +72,9 @@ export default function ProjectHeader({ proj, view, setView, tasks, onAddTask, o
           </button>
           {menuOpen && (
             <div role="menu" style={{ position: 'absolute', right: 0, top: 'calc(100% + 6px)', zIndex: 120, minWidth: 230, background: 'var(--bg1)', border: '1px solid var(--bd2)', borderRadius: 'var(--r2)', boxShadow: 'var(--shadow-md)', padding: 6 }}>
+              {onMode && <button role="menuitem" style={menuItem} onClick={() => {setMenuOpen(false); onMode(!proj.simpleMode)}}>
+                {proj.simpleMode ? (lang==='it'?'Passa ad avanzato':'Switch to advanced') : (lang==='it'?'Passa a semplice':'Switch to simple')}
+              </button>}
               {onSubmitForm && forms.map(f => (
                 <button key={f.id} role="menuitem" style={menuItem} onClick={() => { setMenuOpen(false); onSubmitForm(f) }}>
                   {t.formSubmit ?? 'Form'}: {f.name}
@@ -91,7 +94,7 @@ export default function ProjectHeader({ proj, view, setView, tasks, onAddTask, o
       </div>
 
       <div className="tabs project-tabs view-tabs" role="tablist" aria-label={t.projectViews ?? 'Project views'} style={{ padding: '6px 14px 0' }}>
-        {TABS.map(([lb, v]) => (
+        {TABS.filter(([,v]) => !proj?.simpleMode || ['board','lista','calendario'].includes(v)).map(([lb, v]) => (
           <button key={v} role="tab" aria-selected={view === v} className="tab"
             data-testid={`tab-${v}`} onClick={() => setView(v)}>
             {lb}

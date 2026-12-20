@@ -1,7 +1,7 @@
 const en = {
   appName: 'TaskFlow',
   home: 'Home', projects: 'Projects', portfolios: 'Portfolios',
-  myTasks: 'My tasks', people: 'People', inbox: 'Inbox', trash: 'Trash',
+  myTasks: 'Assigned to me', people: 'People', inbox: 'Inbox', trash: 'Trash',
   searchPlaceholder: 'Search tasks, projects…', noResults: 'No results',
   signIn: 'Sign in', email: 'Email', password: 'Password',
   signing: 'Signing in…', emailNotFound: 'Email not found.', wrongPassword: 'Wrong password.',

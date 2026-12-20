@@ -1,3 +1,5 @@
+import { isOrgAdmin } from '@/utils/workspace'
+import { useOrgUsers } from '@/context/OrgUsersCtx'
 import { useState, useRef, useMemo, useCallback } from 'react'
 import { useLang } from '@/i18n'
 import { applyFilters, applyVisibilityFilter } from '@/utils/filters'
@@ -41,7 +43,8 @@ export default function TimelineView({ tasks, secs, projects, project, currentUs
   const partnerById = useMemo(() => Object.fromEntries(orgPartners.map(p => [p.id, p])), [orgPartners])
 
   // Apply visibility and filters
-  const visibleTasks = applyVisibilityFilter(tasks, project, currentUser?.name)
+  const orgUsers = useOrgUsers()
+  const visibleTasks = isOrgAdmin(orgUsers, currentUser) ? tasks : applyVisibilityFilter(tasks, project, currentUser?.name)
   const filtered = useMemo(() => filters ? applyFilters(visibleTasks, filters) : visibleTasks, [visibleTasks, filters])
   const hasDates = filtered.filter(task => task.due)
 

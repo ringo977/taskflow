@@ -130,12 +130,17 @@ export function useUIState({ activeOrgId }) {
 
   // ── Navigation helpers ─────────────────────────────────────────────────
   const selProj = (id) => {
+    if (nav !== 'projects' || view === 'settings') setView('board')
     setPid(id)
     setNav('projects')
     setSelId(null)
   }
 
+  const [taskScope, setTaskScope] = useState('mine')
+  useEffect(() => { setTaskScope('mine') }, [activeOrgId])
   const goNav = (n) => {
+    if (n === 'mytasks') setTaskScope('mine')
+    if (n === 'projects' && nav !== 'projects') setView('board')
     setNav(n)
     setSelId(null)
   }
@@ -147,6 +152,7 @@ export function useUIState({ activeOrgId }) {
 
   // ── Return ─────────────────────────────────────────────────────────────
   return {
+    taskScope, setTaskScope,
     // Core UI state
     nav,
     setNav,

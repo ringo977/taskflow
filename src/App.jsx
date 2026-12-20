@@ -1,3 +1,4 @@
+import { EMPTY_FILTERS } from '@/constants'
 import { lazy, Suspense, useState as useLocalState } from 'react'
 import { logger } from '@/utils/logger'
 import { LangCtx, translations } from '@/i18n'
@@ -96,13 +97,19 @@ function App() {
       }}>
 
     <InboxProvider orgId={activeOrgId}>
-    <OrgUsersProvider orgId={activeOrgId}>
+    <OrgUsersProvider key={activeOrgId} orgId={activeOrgId}>
     <LangCtx.Provider value={lang}>
       <div className="app-shell">
 
         {/* ── Sidebar: navigation + project list (drawer on phones) ── */}
         <div className={`app-sidebar${mobileSidebar ? ' open' : ''}`}>
           <Sidebar dbStatus={dbStatus}
+            taskScope={ui.taskScope} onScope={key => {
+              goNav('mytasks')
+              if (key.startsWith('team:')) ui.setFilters(EMPTY_FILTERS)
+              ui.setTaskScope(key)
+              setMobileSidebar(false)
+            }}
             active={nav} onNav={(n) => {
               // "Projects" with nothing selected would render an empty project: open the first one
               if (n === 'projects' && !proj && projs[0]) selProj(projs[0].id)

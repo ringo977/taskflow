@@ -87,7 +87,7 @@ export function useTaskActions({
       const activityPatch = entries.length ? { activity: [...(prev?.activity ?? []), ...entries] } : {}
       const fullPatch = { ...patch, ...activityPatch }
 
-      setTasks(p => p.map(t => (t.id === id ? { ...t, ...fullPatch } : t)))
+      setTasks(p => p.map(t => (t.id === id ? { ...t, ...fullPatch, ...('who' in patch ? { whoIds: [] } : {}) } : t)))
       try {
         if ('deps' in patch) {
           await updateTaskDeps(activeOrgId, id, patch.deps)
@@ -103,7 +103,7 @@ export function useTaskActions({
           const oldArr = Array.isArray(prev.who) ? prev.who : prev.who ? [prev.who] : []
           const added = newArr.filter(n => !oldArr.includes(n))
           for (const name of added) {
-            autoAddAssigneeToProject(prev.pid, name)
+            if (prev.pid) autoAddAssigneeToProject(prev.pid, name)
           }
           if (JSON.stringify(newArr) !== JSON.stringify(oldArr)) {
             inbox.push({
@@ -241,10 +241,11 @@ export function useTaskActions({
   )
 
   const addTask = useCallback(
-    async ({ title, sec, who, startDate, due, pri }) => {
+    async ({ title, sec, who, startDate, due, pri, pid: target = pid, assigneeId, teamId, partnerId, workpackageId }) => {
       const newTask = {
         id: `t${Date.now()}`,
-        pid,
+        ...(assigneeId ? {whoIds:[assigneeId]} : {}),
+        pid: target, creatorId: user?.id ?? null, teamId, partnerId, workpackageId,
         title,
         sec,
         who,
@@ -259,7 +260,7 @@ export function useTaskActions({
       }
       setTasks(p => [...p, newTask])
       try {
-        await upsertTask(activeOrgId, newTask, secRowsRef.current)
+        await upsertTask(activeOrgId, newTask, secRowsRef.current, ...(assigneeId ? [assigneeId] : []))
         toast(tr.msgTaskCreated(title), 'success')
         inbox.push({
           type: 'task_created',
@@ -267,11 +268,13 @@ export function useTaskActions({
           message: tr.msgDidCreate(title),
           taskId: newTask.id,
         })
+        return true
       } catch (e) {
         log.error('addTask failed:', e)
         // Revert optimistic add
         setTasks(p => p.filter(t => t.id !== newTask.id))
         toast(tr.msgSaveError, 'error')
+        return false
       }
     },
     [pid, setTasks, activeOrgId, secRowsRef, user, toast, tr, inbox]

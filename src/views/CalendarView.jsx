@@ -1,3 +1,5 @@
+import { isOrgAdmin } from '@/utils/workspace'
+import { useOrgUsers } from '@/context/OrgUsersCtx'
 import { useState, useMemo, useCallback, useRef } from 'react'
 import { useLang } from '@/i18n'
 import { applyFilters, isOverdue, applyVisibilityFilter } from '@/utils/filters'
@@ -26,7 +28,8 @@ export default function CalendarView({ tasks, projects, project, currentUser, my
   const [dropTarget, setDropTarget] = useState(null) // date string
   const hoverTimer = useRef(null)
 
-  const visibleTasks = applyVisibilityFilter(tasks, project, currentUser?.name)
+  const orgUsers = useOrgUsers()
+  const visibleTasks = isOrgAdmin(orgUsers, currentUser) ? tasks : applyVisibilityFilter(tasks, project, currentUser?.name)
   const filtered = useMemo(() => applyFilters(visibleTasks, filters), [visibleTasks, filters])
 
   const byDate = useMemo(() => {

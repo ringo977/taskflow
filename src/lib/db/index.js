@@ -60,7 +60,7 @@ export async function fetchOrgData(orgId) {
     ports,
     projs: projs.filter(p => idSet.has(p.id)),
     secs: Object.fromEntries(Object.entries(secs).filter(([pid]) => idSet.has(pid))),
-    tasks: tasks.filter(t => idSet.has(t.pid)),
+    tasks: tasks.filter(t => t.pid === null || idSet.has(t.pid)),
     myProjectRoles,
   }
 }

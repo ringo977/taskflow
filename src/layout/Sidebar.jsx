@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
+import { usePartners } from '@/hooks/usePartners'
 import { useLang } from '@/i18n'
 import { useOrgUsers } from '@/context/OrgUsersCtx'
 import { useInbox } from '@/context/InboxCtx'
@@ -46,9 +47,15 @@ const DB_CFG = {
  * destinations, the project list (passed as children) and the account menu.
  * On phones it becomes a drawer opened from the bottom navigation bar.
  */
-export default function Sidebar({ active, onNav, currentUser, onLogout, lang, setLang, theme, setTheme, orgs, activeOrgId, onSwitchOrg, onAddOrg, dbStatus, children }) {
+export default function Sidebar({ taskScope, onScope, active, onNav, currentUser, onLogout, lang, setLang, theme, setTheme, orgs, activeOrgId, onSwitchOrg, onAddOrg, dbStatus, children }) {
   const t = useLang()
   const orgUsers = useOrgUsers()
+  const {orgPartners,reload} = usePartners(activeOrgId)
+  const teams = orgPartners.filter(x => x.type==='team' && x.isActive && x.orgId===activeOrgId)
+  useEffect(() => {
+    window.addEventListener('tf-team-change',reload)
+    return () => window.removeEventListener('tf-team-change',reload)
+  },[reload])
   const { unread } = useInbox()
   const [showLogout, setShowLogout] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
@@ -81,7 +88,7 @@ export default function Sidebar({ active, onNav, currentUser, onLogout, lang, se
 
   const navById = Object.fromEntries(NAV.map(n => [n.id, n]))
   const row = (id, extra = {}) => (
-    <NavRow key={id} id={id} label={navById[id].label} active={active === id} onClick={onNav} {...extra}>
+    <NavRow key={id} id={id} label={navById[id].label} active={active === id && (id !== 'mytasks' || !taskScope || taskScope === 'mine')} onClick={onNav} {...extra}>
       {navById[id].icon}
     </NavRow>
   )
@@ -90,7 +97,7 @@ export default function Sidebar({ active, onNav, currentUser, onLogout, lang, se
   return (
     <nav aria-label={t.mainNav ?? 'Main navigation'} style={{
       width: '100%', height: '100%', background: 'var(--bg1)', borderRight: '1px solid var(--bd3)',
-      display: 'flex', flexDirection: 'column', padding: '14px 10px 10px', gap: 2,
+      display: 'flex', flexDirection: 'column', padding: '14px 10px 10px', gap: 2, overflowY:'auto',
     }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '2px 8px 12px' }}>
         <TFLogo size={24} color="var(--accent)" />
@@ -101,12 +108,20 @@ export default function Sidebar({ active, onNav, currentUser, onLogout, lang, se
 
       {row('home')}
       {row('mytasks')}
+      {onScope && <NavRow id="sent" onClick={onScope} active={active==='mytasks' && taskScope==='sent'} label={lang==='it'?'Delegate da me':'Delegated by me'}>↗</NavRow>}
+      {onScope && <NavRow id="created" onClick={onScope} active={active==='mytasks' && taskScope==='created'} label={lang==='it'?'Create da me':'Created by me'}>＋</NavRow>}
+      {onScope && orgUsers.some(u => u.id===currentUser.id && u.role==='admin') && <NavRow id="all" onClick={onScope} active={active==='mytasks' && taskScope==='all'} label={lang==='it'?'Tutte le attività':'All tasks'}>▦</NavRow>}
       {row('inbox', { badge: unread })}
       {row('people')}
 
+      {onScope && teams.length>0 && <div style={{maxHeight:160,overflowY:'auto',flexShrink:0}}>
+        <div style={{fontSize:11,color:'var(--tx3)',letterSpacing:1,padding:'12px 12px 4px'}}>TEAM</div>
+        {teams.map(team => <NavRow key={team.id} id={'team:'+team.id} onClick={onScope}
+          label={team.name} active={active==='mytasks' && taskScope==='team:'+team.id}>◉</NavRow>)}
+      </div>}
       {/* Projects: the section header is itself the "Projects" destination */}
       <div style={{ marginTop: 14 }}>{row('projects')}</div>
-      <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+      <div style={{ flex: 1, minHeight: 135, display: 'flex', flexDirection: 'column' }}>
         {children}
       </div>
 

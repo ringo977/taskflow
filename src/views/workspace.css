@@ -1,0 +1,26 @@
+.tf-work {padding:clamp(12px,2.4vw,36px);overflow:auto;flex:1;background:var(--bg3);color:var(--tx1);container-type:inline-size}
+.tf-work h1{font-size:clamp(21px,3vw,28px);letter-spacing:-.04em;margin:0 0 16px}
+.tf-controls,.tf-entry{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px}
+.tf-controls button,.tf-entry button,.tf-entry select,.tf-entry input{padding:10px 13px;border-radius:9px;font-size:13px;border:1px solid var(--bd3);background:var(--bg1);color:var(--tx1);min-width:0;max-width:100%}
+.tf-entry input:first-child{flex:2 1 190px}
+.tf-controls button[aria-pressed=true],.tf-entry button{background:var(--c-brand);color:white}
+.tf-entry button:disabled{opacity:.55}
+.tf-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}
+.tf-metrics button,.tf-group{border-radius:13px;background:var(--bg1);border:1px solid var(--bd3);padding:16px;text-align:left;color:var(--tx2);font-size:13px}
+.tf-metrics button[aria-pressed=true],.tf-metrics button:hover{border-color:var(--c-brand)}
+.tf-metrics strong{display:block;font-size:27px;margin:7px 0}
+.tf-metrics i{height:4px;display:block;border-radius:4px}
+.tf-work .task-row{flex-wrap:wrap}
+.tf-work .task-row-title{min-width:135px;overflow-wrap:anywhere}
+.tf-board{display:flex;gap:12px;overflow:auto;align-items:flex-start}
+.tf-board .tf-group{flex:1;min-width:260px}
+.tf-board .task-row-title{flex-basis:75%!important}
+@container(max-width:620px){.tf-metrics{grid-template-columns:1fr 1fr;gap:8px}.tf-group{padding:10px}.tf-entry select{flex:1 1 130px}.tf-entry input:first-child{flex-basis:100%}}
+.tf-metrics button{padding:10px 15px;display:grid;align-items:center;grid-template-columns:1fr auto;gap:8px}
+.tf-metrics strong{font-size:22px;margin:0;color:var(--tx1)}
+.tf-metrics i{grid-column:1/-1}
+.tf-controls select{max-width:100%;border-radius:8px;padding:7px 12px;color:var(--tx2);background:var(--bg1);border:1px solid var(--bd3)}
+.tf-entry{margin-bottom:6px}
+.tf-entry button:disabled{cursor:not-allowed}
+.tf-group{padding:10px 14px}
+.tf-group small{color:var(--tx3)}

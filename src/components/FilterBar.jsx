@@ -15,7 +15,8 @@ export default function FilterBar({ filters, setFilters, tasks = [], orgId, proj
   const activeCount = Object.entries(filters).filter(([k, v]) => k !== 'q' && v && v !== 'all').length
   const active = activeCount > 0 || (filters.q && filters.q !== '')
 
-  const { orgPartners } = usePartners(orgId, projectId)
+  const { orgPartners: directory } = usePartners(orgId, projectId)
+  const orgPartners = directory.filter(p=>p.type!=='team')
   const { workpackages } = useWorkpackages(orgId, projectId)
   const { milestones } = useMilestones(orgId, projectId)
   const allTags = [...new Map(tasks.flatMap(tk => tk.tags ?? []).map(tg => [tg.name, tg])).values()]
@@ -99,8 +100,8 @@ export default function FilterBar({ filters, setFilters, tasks = [], orgId, proj
         </select>
       )}
       {orgPartners.length > 0 && (
-        <select value={filters.partner || 'all'} onChange={e => setFilters(f => ({ ...f, partner: e.target.value }))} aria-label={t.partnerTeam ?? 'Partner'} style={{ fontSize: 13, padding: '7px 10px' }}>
-          <option value="all">{t.partnerTeam ?? 'Partner'}</option>
+        <select value={filters.partner || 'all'} onChange={e => setFilters(f => ({ ...f, partner: e.target.value }))} aria-label={'Partner'} style={{ fontSize: 13, padding: '7px 10px' }}>
+          <option value="all">{'Partner'}</option>
           {orgPartners.filter(p => p.isActive).map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
         </select>
       )}

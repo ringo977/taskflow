@@ -56,7 +56,7 @@ export default function ModalLayer({
         </div>
       )}
       {showAdd && (
-        <AddModal secs={pSecs} templates={proj?.taskTemplates ?? []}
+        <AddModal myProjectRoles={myProjectRoles} secs={pSecs} templates={proj?.taskTemplates ?? []}
           onAdd={addTask} onClose={() => { setShowAdd(false); setAddDue('') }}
           currentUser={user} defaultDue={addDue}
           project={proj} orgId={activeOrgId} />
@@ -68,7 +68,7 @@ export default function ModalLayer({
       )}
       {showNewProj && (
         <NewProjectModal templates={PROJECT_TEMPLATES} portfolios={ports}
-          onAdd={(name, color, portfolio, tpl) => { addProject(name, color, portfolio, tpl); setShowNewProj(false) }}
+          onAdd={(name, color, portfolio, tpl, simple) => { ui.setView("board"); addProject(name, color, portfolio, tpl, simple); setShowNewProj(false) }}
           onClose={() => setShowNewProj(false)} lang={lang} />
       )}
       {activeForm && (

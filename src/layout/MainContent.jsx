@@ -1,3 +1,4 @@
+import { useOrgUsers } from '@/context/OrgUsersCtx'
 import { lazy, Suspense, useState } from 'react'
 import { isChunkLoadError } from '@/utils/chunkReload'
 import ErrorBoundary from '@/components/ErrorBoundary'
@@ -38,11 +39,13 @@ function ProjectContent({
     delProject, archiveProject, updProj,
   } = actions
   const { setShowAdd, setAddDue, setSelId, openAddOnDate, setActiveForm } = ui
+  const directory = useOrgUsers()
+  const manageMode = directory.some(u => u.id === user?.id && ['admin','manager'].includes(u.role))
   const [groupBy, setGroupBy] = useState('section')
 
   return (
     <>
-      <ProjectHeader
+      <ProjectHeader lang={lang} onMode={manageMode ? simpleMode => { setView('board'); updProj(proj.id,{ simpleMode }) } : undefined}
         proj={proj} view={view} setView={setView} tasks={pTasks}
         onAddTask={() => { setAddDue(''); setShowAdd(true) }}
         onExport={async () => {
@@ -132,7 +135,7 @@ export default function MainContent({
 
   const projectContent = (
     <ProjectContent
-      proj={proj} view={view} setView={setView} pTasks={pTasks} pSecs={pSecs}
+      proj={proj} view={proj?.simpleMode && !['board','lista','calendario','settings'].includes(view) ? 'board' : view} setView={setView} pTasks={pTasks} pSecs={pSecs}
       tasks={tasks} projs={projs} ports={ports} filters={filters} setFilters={setFilters}
       user={user} orgLoading={orgLoading} myProjectRoles={myProjectRoles} lang={lang} tr={tr}
       actions={actions} ui={ui}
@@ -170,7 +173,7 @@ export default function MainContent({
         {nav === 'mytasks' && (
           <>
             <FilterBar filters={filters} setFilters={setFilters} tasks={tasks} orgId={ui.activeOrgId} />
-            <MyTasksView tasks={tasks} projects={projs} currentUser={user} filters={filters}
+            <MyTasksView scopeKey={ui.taskScope} setScope={ui.setTaskScope} key={ui.activeOrgId} secs={secs} onAdd={actions.addTask} roles={myProjectRoles} tasks={tasks} projects={projs} currentUser={user} filters={filters}
               onOpen={setSelId} onToggle={togTask} lang={lang}
               orgId={ui.activeOrgId} orgName={(ui.orgs || []).find(o => o.id === ui.activeOrgId)?.name || ui.activeOrgId} />
           </>

@@ -1,3 +1,4 @@
+import { isOrgAdmin } from '@/utils/workspace'
 import { useState, useMemo } from 'react'
 import { useLang } from '@/i18n'
 import { applyFilters, isOverdue, applyVisibilityFilter } from '@/utils/filters'
@@ -71,7 +72,7 @@ export default function ListView({ tasks, secs, project, currentUser, myProjectR
   const bulkDone = () => { selected.forEach(id => onToggle(id)); clearSel() }
   const bulkMove = (sec) => { if (onMove) selected.forEach(id => onMove(id, sec)); clearSel() }
 
-  const visibleTasks = applyVisibilityFilter(tasks, project, currentUser?.name)
+  const visibleTasks = isOrgAdmin(orgUsers, currentUser) ? tasks : applyVisibilityFilter(tasks, project, currentUser?.name)
   const isGrouped = groupBy && groupBy !== 'section'
 
   // Compute groups for non-section groupBy

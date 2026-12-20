@@ -1,3 +1,4 @@
+import { isOrgAdmin } from '@/utils/workspace'
 import { useState, useRef, useCallback, useMemo } from 'react'
 import { useLang } from '@/i18n'
 import { applyFilters, applyVisibilityFilter } from '@/utils/filters'
@@ -81,7 +82,7 @@ export default function BoardView({ tasks, secs, project, currentUser, myProject
     return refs.length
   }, [])
 
-  const visibleTasks = applyVisibilityFilter(tasks, project, currentUser?.name)
+  const visibleTasks = isOrgAdmin(orgUsers, currentUser) ? tasks : applyVisibilityFilter(tasks, project, currentUser?.name)
   const isGrouped = groupBy && groupBy !== 'section'
 
   // Compute groups for non-section groupBy

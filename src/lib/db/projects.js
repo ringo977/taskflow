@@ -66,6 +66,7 @@ export async function upsertProject(orgId, proj) {
     rules: p.rules,
     goals: p.goals,
     partner_suggestions: p.partnerSuggestions ?? [],
+    simple_mode: p.simpleMode,
     project_type: p.project_type,
     start_date: p.startDate ?? null,
     end_date: p.endDate ?? null,
@@ -82,4 +83,12 @@ export async function upsertProject(orgId, proj) {
     }
     throw error
   }
+}
+
+// A display-mode change must never rewrite rules, forms or project metadata.
+export async function saveProjectMode(orgId, id, simpleMode) {
+  const { error } = await supabase.from('projects')
+    .update({simple_mode: simpleMode, updated_at: new Date().toISOString()})
+    .eq('org_id', orgId).eq('id', id).select('id').single()
+  if (error) throw error
 }

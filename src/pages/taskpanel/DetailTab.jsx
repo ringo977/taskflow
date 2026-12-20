@@ -95,11 +95,16 @@ export default function DetailTab({
           </select>
         </>}
 
-        <span style={{ color: 'var(--tx3)' }}>{t.partnerTeam ?? 'Partner/Team'}</span>
+        <span style={{ color: 'var(--tx3)' }}>Team</span>
+        <select value={task.teamId ?? ''} disabled={readOnly} onChange={e=>onUpd(task.id,{teamId:e.target.value || null})}>
+          <option value="">—</option>
+          {orgPartners.filter(p=>p.isActive && p.type==='team').map(p=><option key={p.id} value={p.id}>{p.name}</option>)}
+        </select>
+        <span style={{color:'var(--tx3)'}}>Partner</span>
         <select value={task.partnerId ?? ''} onChange={e => onUpd(task.id, { partnerId: e.target.value || null })} disabled={readOnly}
           style={{ fontSize: 13, padding: '4px 8px', borderRadius: 'var(--r1)', border: '1px solid var(--bd3)', background: 'transparent', color: 'var(--tx2)', opacity: readOnly ? 0.5 : 1 }}>
           <option value="">{t.noPartner ?? '—'}</option>
-          {orgPartners.filter(p => p.isActive).map(p => (
+          {orgPartners.filter(p => p.isActive && p.type !== 'team').map(p => (
             <option key={p.id} value={p.id}>{p.name}</option>
           ))}
         </select>

@@ -80,7 +80,7 @@ export async function fetchTasks(orgId) {
 
 // ── Upsert (full task + related) ────────────────────────────────
 
-export async function upsertTask(orgId, task, sectionRows) {
+export async function upsertTask(orgId, task, sectionRows, selectedUserId) {
   const t = validate(TaskUpsertSchema, task)
   const secRow = sectionRows?.find(s => s.project_id === t.pid && s.name === t.sec)
 
@@ -89,8 +89,8 @@ export async function upsertTask(orgId, task, sectionRows) {
   // UI renders chips in the order of assignee_ids. Re-sorting by the input
   // `names` array keeps existing chips stable when a new one is added.
   const names = Array.isArray(t.who) ? t.who : t.who ? [t.who] : []
-  let assigneeIds = []
-  if (names.length > 0) {
+  let assigneeIds = selectedUserId ? [selectedUserId] : []
+  if (!selectedUserId && names.length > 0) {
     const { data: profiles } = await supabase
       .from('profiles').select('id, display_name').in('display_name', names)
     const byName = Object.fromEntries((profiles ?? []).map(p => [p.display_name, p.id]))
@@ -113,6 +113,7 @@ export async function upsertTask(orgId, task, sectionRows) {
     position: t.position,
     custom_values: t.customValues,
     visibility: t.visibility,
+    team_id: t.teamId ?? null,
     partner_id: t.partnerId ?? null,
     workpackage_id: t.workpackageId ?? null,
     updated_at: new Date().toISOString(),
@@ -147,6 +148,7 @@ const FIELD_MAP = {
   recurrence: 'recurrence', milestoneId: 'milestone_id',
   tags: 'tags', activity: 'activity', position: 'position',
   customValues: 'custom_values', visibility: 'visibility',
+  teamId: 'team_id',
   partnerId: 'partner_id',
   workpackageId: 'workpackage_id',
 }
