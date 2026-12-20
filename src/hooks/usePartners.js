@@ -41,9 +41,9 @@ export function usePartners(orgId, projectId) {
   useEffect(() => { reload() }, [reload])
 
   // ── CRUD: org-level partner ───────────────────────────────────
-  const save = useCallback(async (partner) => {
+  const save = useCallback(async (partner, rosterOnly = false) => {
     try {
-      const saved = await upsertPartner(orgId, partner)
+      const saved = await upsertPartner(orgId, partner, rosterOnly === true)
       setOrgPartners(prev => {
         const idx = prev.findIndex(p => p.id === saved.id)
         if (idx >= 0) {

@@ -37,6 +37,7 @@ export const toTask = (r, secName, subs, cmts, deps, profileById = {}) => {
   sec: secName ?? '',
   title: r.title, desc: r.description ?? '',
   who,
+  inProgress: !!r.in_progress, assignmentEvents: r.assignment_events ?? {},
   whoIds: ids, creatorId: r.creator_id ?? null,
   pri: r.priority,
   startDate: r.start_date ?? null,

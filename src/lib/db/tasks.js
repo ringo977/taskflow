@@ -89,7 +89,7 @@ export async function upsertTask(orgId, task, sectionRows, selectedUserId) {
   // UI renders chips in the order of assignee_ids. Re-sorting by the input
   // `names` array keeps existing chips stable when a new one is added.
   const names = Array.isArray(t.who) ? t.who : t.who ? [t.who] : []
-  let assigneeIds = selectedUserId ? [selectedUserId] : []
+  let assigneeIds = selectedUserId ? [selectedUserId].flat() : []
   if (!selectedUserId && names.length > 0) {
     const { data: profiles } = await supabase
       .from('profiles').select('id, display_name').in('display_name', names)
@@ -105,7 +105,7 @@ export async function upsertTask(orgId, task, sectionRows, selectedUserId) {
     priority: t.pri,
     start_date: t.startDate,
     due_date: t.due,
-    done: t.done,
+    done: t.done, in_progress: t.inProgress,
     milestone_id: t.milestoneId ?? null,
     attachments: t.attachments,
     tags: t.tags,
@@ -143,7 +143,7 @@ export async function upsertTask(orgId, task, sectionRows, selectedUserId) {
 // subtasks/comments/attachments if present in the patch.
 
 const FIELD_MAP = {
-  done: 'done', title: 'title', desc: 'description',
+  inProgress: 'in_progress', done: 'done', title: 'title', desc: 'description',
   pri: 'priority', startDate: 'start_date', due: 'due_date',
   recurrence: 'recurrence', milestoneId: 'milestone_id',
   tags: 'tags', activity: 'activity', position: 'position',
@@ -174,7 +174,9 @@ export async function updateTaskField(orgId, taskId, patch) {
   // Explicit error / length check: a silent failure here would persist
   // `assignee_ids: []` on the task and make the optimistic chip vanish on
   // the next refetch.
-  if ('who' in p) {
+  if (Array.isArray(patch.whoIds) && 'who' in p) {
+    db.assignee_ids = patch.whoIds
+  } else if ('who' in p) {
     const names = Array.isArray(p.who) ? p.who : p.who ? [p.who] : []
     if (names.length > 0) {
       const { data: profiles, error: profilesErr } = await supabase

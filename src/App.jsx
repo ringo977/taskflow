@@ -96,7 +96,7 @@ function App() {
         setNeedsMfa(false)
       }}>
 
-    <InboxProvider orgId={activeOrgId}>
+    <InboxProvider key={activeOrgId+user?.id} orgId={activeOrgId} userId={user?.id} tasks={tasks} lang={lang}>
     <OrgUsersProvider key={activeOrgId} orgId={activeOrgId}>
     <LangCtx.Provider value={lang}>
       <div className="app-shell">

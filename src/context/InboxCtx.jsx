@@ -1,12 +1,12 @@
-import { createContext, useContext, useState, useCallback } from 'react'
+import { useEffect, createContext, useContext, useState, useCallback } from 'react'
 import { oget, oset } from '@/constants'
 
 const InboxCtx = createContext(null)
 
 const MAX_ITEMS = 100
 
-export function InboxProvider({ orgId, children }) {
-  const [items, setItems] = useState(() => oget(orgId, 'inbox', []))
+export function InboxProvider({ orgId, children, userId, tasks=[], lang }) {
+  const [items, setItems] = useState(() => oget(orgId, userId ? 'inbox:'+userId : 'inbox', []))
   const [unread, setUnread] = useState(() => items.filter(i => !i.read).length)
 
   const push = useCallback((item) => {
@@ -18,29 +18,47 @@ export function InboxProvider({ orgId, children }) {
     }
     setItems(prev => {
       const next = [entry, ...prev].slice(0, MAX_ITEMS)
-      oset(orgId, 'inbox', next)
+      oset(orgId, userId ? 'inbox:'+userId : 'inbox', next)
       return next
     })
     setUnread(n => n + 1)
-  }, [orgId])
+  }, [orgId,userId])
 
   const markRead = useCallback((id) => {
     setItems(prev => {
       const next = prev.map(i => i.id === id ? { ...i, read: true } : i)
-      oset(orgId, 'inbox', next)
+      oset(orgId, userId ? 'inbox:'+userId : 'inbox', next)
       return next
     })
     setUnread(n => Math.max(0, n - 1))
-  }, [orgId])
+  }, [orgId,userId])
 
   const markAllRead = useCallback(() => {
     setItems(prev => {
       const next = prev.map(i => ({ ...i, read: true }))
-      oset(orgId, 'inbox', next)
+      oset(orgId, userId ? 'inbox:'+userId : 'inbox', next)
       return next
     })
     setUnread(0)
-  }, [orgId])
+  }, [orgId,userId])
+
+  useEffect(() => {
+    if (!userId) return
+    const key = 'assignments:'+userId
+    const seen = new Set(oget(orgId,key,[]))
+    let changed = false
+    for (const task of tasks) {
+      const stamp = task.assignmentEvents?.[userId]
+      if (!stamp || !task.whoIds?.includes(userId)) continue
+      const token = task.id + '/' + stamp
+      if (seen.has(token)) continue
+      seen.add(token)
+      changed = true
+      push({type:'task_assigned',taskId:task.id,timestamp:stamp,
+        message: (lang==='it'?'Nuova assegnazione · ':'New assignment · ')+task.title})
+    }
+    if (changed) oset(orgId,key,[...seen])
+  },[tasks,userId,orgId,lang,push])
 
   return (
     <InboxCtx.Provider value={{ items, unread, push, markRead, markAllRead }}>

@@ -1,5 +1,8 @@
+import TeamEditor from './TeamEditor'
+import WorkspaceRow from './WorkspaceRow'
+import CalendarView from './CalendarView'
+import {lane,statePatch,roster,moveBefore} from '@/utils/teamBoard'
 import { usePartners } from '@/hooks/usePartners'
-import AvatarGroup from '@/components/AvatarGroup'
 import './workspace.css'
 import { format } from 'date-fns'
 import { useOrgUsers } from '@/context/OrgUsersCtx'
@@ -8,13 +11,9 @@ import { getProjectRole, canEditTasks, canViewSection, canViewTask } from '@/uti
 import { useState, useEffect } from 'react'
 import { useLang } from '@/i18n'
 import { applyFilters, isOverdue } from '@/utils/filters'
-import { highlight } from '@/utils/highlight'
-import { fmtDate } from '@/utils/format'
-import Badge from '@/components/Badge'
-import Checkbox from '@/components/Checkbox'
 import { ensureCalendarToken, rotateCalendarToken, calendarFeedUrl } from '@/lib/db/calendar'
 
-export default function MyTasksView({ scopeKey, setScope, secs, roles, onAdd, tasks, projects, currentUser, filters, onOpen, onToggle, lang, orgId, orgName }) {
+export default function MyTasksView({ onUpdate, scopeKey, setScope, secs, roles, onAdd, tasks, projects, currentUser, filters, onOpen, onToggle, lang, orgId, orgName }) {
   const t = useLang()
   const [collapsed, setCollapsed] = useState({ done: true })
 
@@ -31,7 +30,14 @@ export default function MyTasksView({ scopeKey, setScope, secs, roles, onAdd, ta
   const member = users.find(u => u.id === currentUser.id)
   const writable = ['member','manager','admin'].includes(member?.role)
   useEffect(() => { setMetric(''); if (scope.startsWith('team:')) setTeam('') }, [scope])
-  const [board, setBoard] = useState(false)
+  const [mode,setMode]=useState('list')
+  const board=mode==='board'
+  const activeTeam=teams.find(x=>x.id===team)
+  const members=roster(activeTeam,users)
+  const orderKey='tf22:'+orgId+':'+currentUser.id
+  const [order,setOrder]=useState(()=>{
+    try {const ids=JSON.parse(localStorage.getItem(orderKey));return Array.isArray(ids)?ids:[]} catch {return []}
+  })
   const [metric, setMetric] = useState('')
   const [busy, setBusy] = useState(false)
   const [target, setTarget] = useState('')
@@ -58,31 +64,57 @@ export default function MyTasksView({ scopeKey, setScope, secs, roles, onAdd, ta
     ['late',tr('In ritardo','Overdue'),'danger', x => !x.done && isOverdue(x.due)],
     ['done',tr('Completate','Completed'),'success', x => x.done],
   ]
+  const targets=editable.flatMap(p=>(secs?.[p.id]||[]).filter(sec=>admin || canViewSection(currentUser,sec,p.sectionAccess,getProjectRole(currentUser,p,users,roles))).map(sec=>({name:p.name,sec,pid:p.id})))
+  const canWrite=x=>writable && !x.workpackageId && (x.pid===null || editable.some(p=>p.id===x.pid))
+  const ranks=new Map(order.map((id,i)=>[id,i]))
+  matches.sort((a,b)=>(ranks.get(a.id)??Infinity)-(ranks.get(b.id)??Infinity) || (a.due||'z').localeCompare(b.due||'z'))
   const mine = metric ? matches.filter(stats.find(x => x[0] === metric)[3]) : matches
   async function submit(event) {
     event.preventDefault()
     const form = event.currentTarget
     const {title,who:assignee,due,sec} = Object.fromEntries(new FormData(form))
-    const person = users.find(u => u.id === assignee)
-    if (!person) return
-    const who = person.name
+    const everyone=assignee==='*'
+    const recipients=everyone?members:users.filter(u=>u.id===assignee)
+    if (!recipients.length) return
+    const who=everyone?recipients.map(u=>u.name):recipients[0].name
+    const assigneeId=everyone?recipients.map(u=>u.id):recipients[0].id
     if (busy || !writable || !title.trim() || (target && (!selected || !sections.includes(sec)))) return
     setMessage('')
     setBusy(true)
     try {
-      if (await onAdd({title:title.trim(),who,assigneeId:person.id,due,sec:sec || '',pid:target || null,teamId:team || null,pri:'medium'})) {
+      if (await onAdd({title:title.trim(),who,assigneeId,due,sec:sec || '',pid:target || null,teamId:team || null,pri:'medium'})) {
         setDraft('')
+        requestAnimationFrame(()=>form.querySelector('input[name=title]')?.focus())
         setMetric('')
-        if (!teamPage && scope !== 'created' && scope !== 'all') setScope(person.id === member.id ? 'mine' : 'sent')
-      } else setMessage(tr('Salvataggio non riuscito. Verifica permessi e migrazione 052.', 'Save failed. Check permissions and migration 052.'))
+        if (!teamPage && scope !== 'created' && scope !== 'all') setScope(recipients.some(u=>u.id===member.id) ? 'mine' : 'sent')
+      } else setMessage(tr('Salvataggio non riuscito. Verifica permessi e migrazione 054.', 'Save failed. Check permissions and migration 054.'))
     } finally { setBusy(false) }
   }
 
-  const groups = [
+  const lanes=[{key:'todo',label:tr('Da fare','To do'),color:'var(--tx3)'},{key:'doing',label:tr('In corso','In progress'),color:'var(--c-brand)'},{key:'done',label:t.doneGroup,color:'var(--c-success)'}]
+  function changeLane(x,key){
+    if (!canWrite(x) || lane(x)===key) return
+    onUpdate(x.id,statePatch(key))
+  }
+  function drag(e,x){e.dataTransfer.setData('text/plain',x.id)}
+  function drop(e,g,to){
+    e.preventDefault()
+    e.stopPropagation()
+    const from=mine.find(x=>x.id===e.dataTransfer.getData('text/plain'))
+    if(!from)return
+    if(board && lane(from)!==g.key){changeLane(from,g.key);return}
+    if(!g.items.includes(from))return
+    const list=[...new Set([...mine.map(x=>x.id),...order])]
+    const next=to ? moveBefore(list,from.id,to.id) : [...list.filter(id=>id!==from.id),from.id]
+    setOrder(next)
+    try {localStorage.setItem(orderKey,JSON.stringify(next))} catch {setMessage(tr('Ordine temporaneo','Temporary order'))}
+  }
+  const groups = board ? lanes.map(l=>({...l,items:mine.filter(x=>lane(x)===l.key)})) : [
     { key: 'overdue', label: t.overdueGroup, color: 'var(--c-danger)',  items: mine.filter(task => !task.done && isOverdue(task.due)) },
     { key: 'today',   label: t.todayGroup,   color: 'var(--c-warning)', items: mine.filter(task => !task.done && task.due === ts) },
     { key: 'week',    label: t.weekGroup,    color: 'var(--c-brand)',   items: mine.filter(task => !task.done && task.due && task.due > ts && task.due <= weStr) },
-    { key: 'later',   label: t.laterGroup,   color: 'var(--c-success)', items: mine.filter(task => !task.done && (!task.due || task.due > weStr)) },
+    { key: 'later',   label: t.laterGroup,   color: 'var(--c-success)', items: mine.filter(task => !task.done && task.due && task.due > weStr) },
+    { key: 'undated', label: tr('Senza scadenza','No due date'), color:'var(--tx3)', items:mine.filter(x=>!x.done&&!x.due) },
     { key: 'done',    label: t.doneGroup,    color: 'var(--tx3)',       items: mine.filter(task => task.done) },
   ].filter(g => g.items.length > 0)
 
@@ -90,12 +122,13 @@ export default function MyTasksView({ scopeKey, setScope, secs, roles, onAdd, ta
 
   return (
     <div className="tf-work">
-      <h1>{teamPage ? teams.find(x=>x.id===team)?.name || 'Team' : scopes[scope]}</h1>
-      <div className="tf-controls">
-        {Object.entries(scopes).map(([key,label]) => <button key={key} aria-pressed={scope===key} onClick={() => {setScope(key); setMetric('')}}>{label}</button>)}
-        <button style={{marginLeft:'auto'}} onClick={() => setBoard(!board)}>{board ? tr('Lista','List') : tr('Bacheca','Board')}</button>
+      <div className="tf-top"><div><small>{orgName} · {teamPage?'Team':'Workspace'}</small>
+        <h1>{teamPage ? activeTeam?.name || 'Team' : scopes[scope]}</h1></div>
+        <div className="tf-switch">{[['list',tr('Lista','List')],['board','Kanban'],['calendar',tr('Calendario','Calendar')]].map(([key,label])=>
+          <button key={key} aria-pressed={mode===key} onClick={()=>{setMode(key);setCollapsed({done:key==='list' && metric!=='done'})}}>{label}</button>)}</div>
       </div>
       <div className="tf-controls">
+        {activeTeam && <TeamEditor key={activeTeam.id} team={activeTeam} users={users} admin={admin} save={save} tr={tr}/>}
         {!teamPage && <select aria-label="Team" value={team} onChange={e => setTeam(e.target.value)}>
           <option value="">{tr('Tutti i team','All teams')}</option>
           {teams.map(x => <option key={x.id} value={x.id}>{x.name}</option>)}
@@ -130,7 +163,7 @@ export default function MyTasksView({ scopeKey, setScope, secs, roles, onAdd, ta
           {editable.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
         </select>
         {selected && <select key={target} required name="sec" aria-label={tr('Sezione','Section')}>{sections.map(s => <option key={s}>{s}</option>)}</select>}
-        <select name="who" aria-label={tr('Assegna a','Assign to')} defaultValue={member.id}>{users.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}</select>
+        <select key={team} name="who" aria-label={tr('Assegna a','Assign to')} defaultValue={member.id}>{members.length>0 && <option value="*">{tr("Intero team","Entire team")} · {members.length}</option>}{users.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}</select>
         <input name="due" type="date" aria-label={tr('Scadenza','Due date')}/>
         <button disabled={busy || !draft.trim() || (!!target && !sections.length)}>＋ {tr('Crea','Create')}</button>
       </form>}
@@ -148,11 +181,12 @@ export default function MyTasksView({ scopeKey, setScope, secs, roles, onAdd, ta
         })}
       </div>
 
+       {mode==='calendar' ? <div className="tf-calendar"><CalendarView tasks={mine} projects={projects} currentUser={currentUser} lang={lang} onOpen={onOpen} onUpd={(id,patch)=>{const task=mine.find(x=>x.id===id);if(task && canWrite(task))onUpdate(id,patch)}}/></div> :
       <div className={board?'tf-board':''}>
       {mine.length === 0 && <div style={{ fontSize: 14, color: 'var(--tx3)' }}>{t.noTasks(q)}</div>}
 
       {groups.map(g => (
-        <div className="tf-group" key={g.key} style={{ marginBottom: 20 }}>
+        <div className="tf-group" onDragOver={e=>e.preventDefault()} onDrop={e=>drop(e,g)} key={g.key} style={{ marginBottom: 20 }}>
           <div onClick={() => setCollapsed(c => ({ ...c, [g.key]: !c[g.key] }))}
             style={{ display: 'flex', alignItems: 'center', gap: 9, padding: '7px 0', borderBottom: `1px solid color-mix(in srgb, ${g.color} 30%, transparent)`, marginBottom: 6, cursor: 'pointer' }}>
             <div style={{ width: 8, height: 8, borderRadius: '50%', background: g.color, flexShrink: 0 }} />
@@ -161,36 +195,14 @@ export default function MyTasksView({ scopeKey, setScope, secs, roles, onAdd, ta
             <span style={{ marginLeft: 'auto', fontSize: 12, color: 'var(--tx3)', display: 'inline-block', transform: collapsed[g.key] ? 'rotate(-90deg)' : 'none', transition: 'transform var(--duration-fast) var(--ease)' }}>▼</span>
           </div>
 
-          {!collapsed[g.key] && g.items.map(task => {
-            const p  = projects.find(x => x.id === task.pid)
-            const ov = isOverdue(task.due) && !task.done
-            const isBlocked = (task.deps ?? []).some(depId => tasks.find(t => t.id === depId && !t.done))
-            return (
-              <div key={task.id} onClick={() => onOpen(task.id)}
-                className="row-interactive task-row"
-                style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 48, padding: '8px 10px', borderRadius: 'var(--r1)', cursor: 'pointer', borderBottom: '1px solid var(--bd3)' }}>
-                <Checkbox done={task.done} onToggle={() => onToggle(task.id)} size={18} />
-                <span className="task-row-title" style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 6, fontSize: 14, fontWeight: 500, color: task.done ? 'var(--tx3)' : 'var(--tx1)', textDecoration: task.done ? 'line-through' : 'none' }}>
-                  {highlight(task.title, q)}
-                  {isBlocked && <span style={{ color: 'var(--c-warning)', fontSize: 12 }}>⊘</span>}
-                </span>
-                <span title={[task.who].flat().filter(Boolean).join(', ')}><AvatarGroup names={[task.who].flat().filter(Boolean)} size={26}/></span>
-                {task.pid === null && <small>{tr('Senza progetto','No project')}</small>}
-                {teams.some(x => x.id===task.teamId) && <small>{teams.find(x => x.id===task.teamId).name}</small>}
-                {p && (
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: 'var(--tx3)' }}>
-                    <div style={{ width: 10, height: 10, borderRadius: 3, background: p.color }} />
-                    {p.name}
-                  </div>
-                )}
-                <Badge pri={task.pri} />
-                {task.due && <span style={{ fontSize: 13, color: ov ? 'var(--tx-danger)' : 'var(--tx3)', fontWeight: ov ? 600 : 400, flexShrink: 0 }}>{fmtDate(task.due, lang)}</span>}
-              </div>
-            )
-          })}
+          {!collapsed[g.key] && g.items.map(x=><WorkspaceRow key={x.id} task={x} users={users}
+            team={teams.find(t=>t.id===x.teamId)} project={projects.find(p=>p.id===x.pid)}
+            write={canWrite(x)} update={onUpdate} toggle={onToggle} open={onOpen} tr={tr}
+            blocked={x.deps?.some(id=>tasks.some(y=>y.id===id&&!y.done))}
+            targets={targets} board={board} lanes={lanes} changeLane={changeLane} drag={drag} drop={(e,to)=>drop(e,g,to)}/>)}
         </div>
       ))}
-      </div>
+      </div>}
       {scope==='mine' && <details><summary style={{cursor:'pointer',color:'var(--tx3)'}}>{tr('Impostazioni calendario','Calendar settings')}</summary>
         <CalendarFeedCard t={t} orgId={orgId} orgName={orgName} />
       </details>}

@@ -1,13 +1,11 @@
-# TaskFlow 2.1 · Anteprima
-Da 2.0 con migrazioni 051 e 052 già applicate, chiudi la vecchia app e usa solo INSTALLA-053.sql in Supabase SQL Editor. Su un database fermo alla 050 esegui prima INSTALLA-051-052.sql. La 053 sposta i riferimenti di tipo team dalla colonna partner_id a team_id sui task, mantenendo gli ID. Aggiorna i client prima di riprendere le modifiche.
+# TaskFlow 2.2 · Anteprima
+Aggiornamento dalla 2.1 con migrazioni fino alla 053. Conserva .env.local e non aggiungerlo a Git. Se usi la patch, applicala una sola volta dalla root del branch 2.2. Se usi lo ZIP completo estrailo separatamente e copia .env.local. In entrambi i casi esegui in Supabase SQL Editor il contenuto di supabase/migrations/054_workspace.sql prima di avviare la nuova versione. La migrazione aggiunge campi e trigger. Non cambia le policy di lettura né concede accessi ai progetti.
 
-Estrai in una cartella nuova, copia .env.local, esegui npm ci e npm run dev. Controlla il titolo «Assegnate a me» e il collegamento Administration nella barra laterale.
-- Assegnate a me comprende i task su cui sei assegnatario.
-- Delegate da me comprende i task creati da te con almeno un altro assegnatario.
-- Create da me comprende tutte le attività di cui risulti autore, anche assegnate a te stesso. Le attività senza autore storico non vengono attribuite.
-- Tutte le attività è la vista amministratore dell’organizzazione.
-- Team apre direttamente le attività visibili di quel gruppo, senza filtro personale. Selezionare un team nel menu delle viste personali combina invece i due filtri.
-- Nel dettaglio delle attività, Team e Partner sono due campi distinti. La rubrica sottostante è comune. I team non sono gruppi di autorizzazione e non assegnano automaticamente i task a ogni membro.
-- Le attività senza progetto sono condivise con l'organizzazione.
-
-Verifiche locali con node scripts/check-workspace.mjs, npm test e npm run build.
+## Verifica
+- Con le dipendenze della 2.1 esegui node scripts/check-workspace.mjs e npm run dev. Per una nuova installazione esegui prima npm ci. Verifica anche npm test e npm run build prima di pubblicare.
+- Apri Administration, espandi Membri e come amministratore salva membri e responsabile. Il responsabile è un riferimento organizzativo e non riceve privilegi aggiuntivi.
+- Crea due task di seguito premendo Invio. Seleziona Intero team per assegnare un solo task agli attuali membri presenti nella rubrica. Variazioni successive del gruppo non riscrivono le assegnazioni. Controlla che i destinatari abbiano già accesso al progetto.
+- Nella lista usa la matita, gli avatar, scadenza e priorità. Per collegare un task indipendente scegli progetto e sezione da + Progetto. Il collegamento è unidirezionale. Le attività legate a WP si modificano dal dettaglio per rispettare i controlli specifici.
+- Usa la maniglia a sinistra per riordinare nel gruppo. Il rilascio sopra una riga la precede. L’ordine è salvato nel browser per utente e organizzazione. In Kanban trascina tra colonne o cambia stato dal menu. In corso è uno stato del workspace indipendente dalle sezioni del progetto. Il completamento è condiviso. Il calendario usa la scadenza.
+- Controlla l’Inbox di un altro destinatario dopo sincronizzazione o ricarica. Le nuove assegnazioni dal momento della migrazione generano avvisi in app, senza email o push. L'Inbox è locale al browser e separata per account. Non vengono recuperati i vecchi avvisi locali condivisi. Un'assegnazione rimossa prima della sincronizzazione può non essere notificata.
+- Per ripristinare il frontend precedente torna al branch 2.1 dopo aver salvato le modifiche 2.2. Il cambio di branch non annulla lo schema SQL.

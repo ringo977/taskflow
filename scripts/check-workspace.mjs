@@ -26,3 +26,17 @@ for (const [scope, expected] of Object.entries({mine:1,sent:1,created:2,all:2,'t
 assert.equal(inWorkspace({...demo[0],creatorId:null},me,'created'),false)
 assert.equal(inWorkspace({...demo[0],creatorId:'b'},me,'created'),false)
 assert.equal(inWorkspace({...demo[0],teamId:null,partnerId:'admin'},me,'team:admin'),false)
+
+import {assignment,lane,statePatch,roster,moveBefore} from '../src/utils/teamBoard.js'
+import {toTask} from '../src/lib/db/adapters.js'
+const members=roster({memberIds:['a','b','missing']},[me,{id:'b',name:'Roberta'},{id:'c'}])
+assert.deepEqual(assignment(members),{who:['Marco','Roberta'],whoIds:['a','b']})
+for(const key of ['todo','doing','done'])assert.equal(lane(statePatch(key)),key)
+assert.deepEqual(moveBefore(['1','2','3'],'3','1'),['3','1','2'])
+assert.deepEqual(moveBefore(['1','2','3'],'missing','1'),['1','2','3'])
+const dbTask=toTask({id:'1',project_id:null,team_id:'admin',assignee_ids:['a','b'],assignment_events:{b:'2026-12-20'},in_progress:true})
+assert.equal(lane(dbTask),'doing')
+assert.equal(dbTask.assignmentEvents.b,'2026-12-20')
+assert.equal(dbTask.pid,null)
+assert.equal(dbTask.teamId,'admin')
+console.log('Team and board OK')

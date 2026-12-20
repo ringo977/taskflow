@@ -87,8 +87,17 @@ export function useTaskActions({
       const activityPatch = entries.length ? { activity: [...(prev?.activity ?? []), ...entries] } : {}
       const fullPatch = { ...patch, ...activityPatch }
 
-      setTasks(p => p.map(t => (t.id === id ? { ...t, ...fullPatch, ...('who' in patch ? { whoIds: [] } : {}) } : t)))
+      setTasks(p => p.map(t => (t.id === id ? { ...t, ...fullPatch, ...('who' in patch ? { whoIds: patch.whoIds ?? [] } : {}) } : t)))
       try {
+        if ('pid' in patch) {
+          const section=secRowsRef.current.find(s=>s.project_id===patch.pid && s.name===patch.sec)
+          if (prev?.pid !== null || !section) throw new Error('Invalid project destination')
+          const {error}=await supabase.from('tasks').update({
+            project_id:patch.pid,section_id:section.id,updated_at:new Date().toISOString()
+          }).eq('id',id).eq('org_id',activeOrgId).is('project_id',null).select('id').single()
+          if(error)throw error
+          return
+        }
         if ('deps' in patch) {
           await updateTaskDeps(activeOrgId, id, patch.deps)
         }
@@ -103,7 +112,7 @@ export function useTaskActions({
           const oldArr = Array.isArray(prev.who) ? prev.who : prev.who ? [prev.who] : []
           const added = newArr.filter(n => !oldArr.includes(n))
           for (const name of added) {
-            if (prev.pid) autoAddAssigneeToProject(prev.pid, name)
+            if (prev.pid && !patch.whoIds) autoAddAssigneeToProject(prev.pid, name)
           }
           if (JSON.stringify(newArr) !== JSON.stringify(oldArr)) {
             inbox.push({
@@ -244,7 +253,7 @@ export function useTaskActions({
     async ({ title, sec, who, startDate, due, pri, pid: target = pid, assigneeId, teamId, partnerId, workpackageId }) => {
       const newTask = {
         id: `t${Date.now()}`,
-        ...(assigneeId ? {whoIds:[assigneeId]} : {}),
+        ...(assigneeId ? {whoIds:[assigneeId].flat()} : {}),
         pid: target, creatorId: user?.id ?? null, teamId, partnerId, workpackageId,
         title,
         sec,

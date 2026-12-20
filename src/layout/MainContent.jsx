@@ -173,7 +173,7 @@ export default function MainContent({
         {nav === 'mytasks' && (
           <>
             <FilterBar filters={filters} setFilters={setFilters} tasks={tasks} orgId={ui.activeOrgId} />
-            <MyTasksView scopeKey={ui.taskScope} setScope={ui.setTaskScope} key={ui.activeOrgId} secs={secs} onAdd={actions.addTask} roles={myProjectRoles} tasks={tasks} projects={projs} currentUser={user} filters={filters}
+            <MyTasksView onUpdate={actions.updTask} scopeKey={ui.taskScope} setScope={ui.setTaskScope} key={ui.activeOrgId} secs={secs} onAdd={actions.addTask} roles={myProjectRoles} tasks={tasks} projects={projs} currentUser={user} filters={filters}
               onOpen={setSelId} onToggle={togTask} lang={lang}
               orgId={ui.activeOrgId} orgName={(ui.orgs || []).find(o => o.id === ui.activeOrgId)?.name || ui.activeOrgId} />
           </>
