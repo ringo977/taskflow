@@ -6,13 +6,13 @@ import { nav, btn } from './fixtures/sel.js'
 /**
  * E2E: Dashboard customization + persistence
  *
- * Tests the Home dashboard widget layout: edit mode,
+ * Tests the dashboard widget layout: edit mode,
  * size cycling, localStorage persistence, and reset.
  */
 
-/** Navigate to Home and wait for dashboard to render */
-async function goHome(page) {
-  await nav.home(page).click()
+/** Navigate to Dashboard and wait for dashboard to render */
+async function goDashboard(page) {
+  await nav.dashboard(page).click()
   // Wait for the Customize button — confirms HomeDashboard (lazy chunk) has fully mounted
   await btn.customize(page).waitFor({ timeout: 15_000 })
 }
@@ -46,13 +46,11 @@ test.describe('Dashboard layout', () => {
     const ok = await login(page)
     test.skip(!ok, 'Supabase unreachable — skipping auth-dependent test')
     await page.evaluate(() => localStorage.removeItem('tf_dashboard_layout'))
-    await goHome(page)
+    await goDashboard(page)
   })
 
   test('dashboard renders with widget cards', async ({ page }) => {
-    const widgets = page.locator('[style*="border-radius"][style*="border: 1px"]')
-    const count = await widgets.count()
-    expect(count).toBeGreaterThan(0)
+    await expect(page.locator('.dash-widgets > div').first()).toBeVisible()
   })
 
   test('widget size cycles in edit mode', async ({ page }) => {
@@ -80,7 +78,7 @@ test.describe('Dashboard layout', () => {
     const beforeReload = await page.evaluate(() => localStorage.getItem('tf_dashboard_layout'))
     await page.reload()
     await page.waitForLoadState('domcontentloaded')
-    await nav.home(page).waitFor({ timeout: 15_000 })
+    await btn.customize(page).waitFor({ timeout: 15_000 })
     const afterReload = await page.evaluate(() => localStorage.getItem('tf_dashboard_layout'))
     expect(afterReload).toBe(beforeReload)
   })
@@ -92,21 +90,18 @@ test.describe('Dashboard layout', () => {
     expect(changedWidget.size).toBe('full')
 
     const resetBtn = page.locator('button').filter({ hasText: /Reset layout|Ripristina/ }).first()
-    const hasReset = await resetBtn.isVisible({ timeout: 2000 }).catch(() => false)
-
-    if (hasReset) {
-      const layoutBefore = await page.evaluate(() => localStorage.getItem('tf_dashboard_layout'))
-      await resetBtn.click()
-      await page.waitForFunction(
-        (prev) => localStorage.getItem('tf_dashboard_layout') !== prev,
-        layoutBefore,
-        { timeout: 5_000 }
-      )
-      const afterReset = await page.evaluate(() =>
-        JSON.parse(localStorage.getItem('tf_dashboard_layout') ?? '[]')
-      )
-      const resetWidget = afterReset.find(w => w.id === changedWidget.id)
-      expect(resetWidget?.size).toBe('half')
-    }
+    await expect(resetBtn).toBeVisible()
+    const layoutBefore = await page.evaluate(() => localStorage.getItem('tf_dashboard_layout'))
+    await resetBtn.click()
+    await page.waitForFunction(
+      (prev) => localStorage.getItem('tf_dashboard_layout') !== prev,
+      layoutBefore,
+      { timeout: 5_000 }
+    )
+    const afterReset = await page.evaluate(() =>
+      JSON.parse(localStorage.getItem('tf_dashboard_layout') ?? '[]')
+    )
+    const resetWidget = afterReset.find(w => w.id === changedWidget.id)
+    expect(resetWidget?.size).toBe('half')
   })
 })
