@@ -19,6 +19,7 @@ const toPartner = (r) => ({
   id: r.id,
   orgId: r.org_id,
   name: r.name,
+  memberIds: r.member_ids ?? [], leadId: r.lead_id ?? null,
   type: r.type ?? 'partner',
   contactName: r.contact_name ?? '',
   contactEmail: r.contact_email ?? '',
@@ -60,13 +61,33 @@ export async function fetchProjectPartners(projectId) {
 
 // ── Write ────────────────────────────────────────────────────────
 
-export async function upsertPartner(orgId, partner) {
+export async function upsertPartner(orgId, partner, rosterOnly = false) {
+  if (rosterOnly) {
+    const ids = [...new Set(partner.memberIds)]
+    const lead = partner.leadId || null
+    if (!partner.id || partner.type !== 'team' || (lead && !ids.includes(lead))) {
+      throw new Error('Invalid team or lead')
+    }
+    const { data, error } = await supabase.from('partners')
+      .update({ member_ids: ids, lead_id: lead, updated_at: new Date().toISOString() })
+      .eq('org_id', orgId).eq('id', partner.id).eq('type', 'team')
+      .select().single()
+    if (error) throw error
+    if (!Array.isArray(data?.member_ids) || data.member_ids.length !== ids.length ||
+        ids.some(id => !data.member_ids.includes(id)) || data.lead_id !== lead) {
+      throw new Error('Roster verification failed')
+    }
+    await writeAuditSoft(orgId, { action: 'partner_updated', entityType: 'partner',
+      entityId: data.id, entityName: data.name })
+    return toPartner(data)
+  }
   const p = validate(PartnerUpsertSchema, partner)
   const row = {
     ...(p.id ? { id: p.id } : {}),
     org_id: orgId,
     name: p.name,
     type: p.type,
+    member_ids: p.memberIds, lead_id: p.leadId,
     contact_name: p.contactName ?? null,
     contact_email: p.contactEmail ?? null,
     notes: p.notes ?? null,

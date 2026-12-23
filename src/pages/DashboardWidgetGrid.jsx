@@ -124,7 +124,7 @@ export default function DashboardWidgetGrid({
       const idTs = parseInt(task.id?.replace(/^t/, ''), 10)
       const createTs = (createdMs && !isNaN(createdMs)) ? createdMs : (!isNaN(idTs) ? idTs : null)
       if (createTs && createTs > cutoff && createTs <= nowMs) {
-        acts.push({ type: 'created', task, time: createTs })
+        acts.push({ type: 'created', task, time: createTs, who: USERS.find(u=>u.id===task.creatorId)?.name })
       }
       if (task.done && !acts.some(a => a.type === 'completed' && a.task.id === task.id)) {
         const updMs = task.updatedAt ? new Date(task.updatedAt).getTime() : null
@@ -145,7 +145,7 @@ export default function DashboardWidgetGrid({
       }
     }
     return acts.sort((a, b) => b.time - a.time).slice(0, 15)
-  }, [tasks])
+  }, [tasks,USERS])
 
   // Project health
   const projectHealthData = useMemo(() => computeProjectHealth(tasks, projects), [tasks, projects])

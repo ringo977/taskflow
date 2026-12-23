@@ -83,19 +83,23 @@ export const TaskUpsertSchema = z.object({
   position:     z.number().int().min(0).catch(0),
   customValues: z.record(z.any()).catch({}),
   visibility:   visibility,
+  inProgress: z.boolean().optional(),
+  teamId:         z.string().optional().nullable(),
   partnerId:      z.string().optional().nullable(),
   workpackageId:  uuid.optional().nullable(),
-  pid:          z.string().min(1),
+  pid:          z.string().min(1).nullable(),
   sec:          z.string().optional().nullable(),
   subs:         z.array(z.object({
     id:   z.string().min(1),
     t:    str(500),
+    assigneeId: uuid.nullable().optional(), due: isoDate.optional(),
     done: z.boolean().catch(false),
   })).optional().nullable(),
   cmts:         z.array(z.object({
     id:   z.string().min(1),
     who:  z.string().max(200).optional().nullable(),
     txt:  str(10_000),
+    mentionIds: z.array(uuid).optional(),
     d:    z.string().optional().nullable(),
   })).optional().nullable(),
 }).passthrough()  // allow extra fields like createdAt
@@ -105,8 +109,8 @@ export const TaskPatchSchema = z.object({
   desc:         optStr(10_000),
   who:          z.union([z.string(), z.array(z.string())]).optional().nullable(),
   pri:          priority.optional(),
-  startDate:    isoDate,
-  due:          isoDate,
+  startDate: isoDate.optional(),
+  due: isoDate.optional(),
   done:         z.boolean().optional(),
   milestoneId:  uuid.optional().nullable(),
   recurrence:   z.any().optional(),
@@ -114,6 +118,8 @@ export const TaskPatchSchema = z.object({
   activity:     z.array(z.any()).optional(),
   position:     z.number().int().min(0).optional(),
   customValues: z.record(z.any()).optional(),
+  inProgress: z.boolean().optional(),
+  teamId:         z.string().optional().nullable(),
   partnerId:      z.string().optional().nullable(),
   workpackageId:  uuid.optional().nullable(),
   visibility:   visibility.optional(),
@@ -121,12 +127,14 @@ export const TaskPatchSchema = z.object({
   subs:         z.array(z.object({
     id:   z.string().min(1),
     t:    str(500),
+    assigneeId: uuid.nullable().optional(), due: isoDate.optional(),
     done: z.boolean().catch(false),
   })).optional().nullable(),
   cmts:         z.array(z.object({
     id:   z.string().min(1),
     who:  z.string().max(200).optional().nullable(),
     txt:  str(10_000),
+    mentionIds: z.array(uuid).optional(),
     d:    z.string().optional().nullable(),
   })).optional().nullable(),
 }).passthrough()
@@ -147,6 +155,7 @@ export const ProjectUpsertSchema = z.object({
   forms:          z.array(z.any()).catch([]),
   rules:          z.array(z.any()).catch([]),
   goals:          z.array(z.any()).catch([]),
+  simpleMode: z.boolean().optional(),
   project_type:   z.enum(['standard', 'supervised']).catch('standard'),
   startDate:      isoDate,
   endDate:        isoDate,
@@ -169,12 +178,16 @@ const deliverableStatus = z.enum([
 export const DeliverableUpsertSchema = z.object({
   id:                  uuid.optional(),
   code:                str(50),
+  sequenceCode:        optStr(50),
   title:               str(255),
   description:         optStr(5000),
   owner:               optStr(255),
   dueDate:             isoDate,
   status:              deliverableStatus,
   linkedMilestoneRef:  z.string().optional().nullable(),
+  workpackageId:       uuid.optional().nullable(),
+  partnerId:           z.string().optional().nullable(),
+  documents:           z.array(z.object({ id: z.string(), name: str(255), path: z.string().optional(), url: z.string().optional() })).max(100).optional(),
   notes:               optStr(5000),
 }).passthrough()
 
@@ -207,6 +220,10 @@ export const PartnerUpsertSchema = z.object({
 
 const wpStatus = z.enum(['draft', 'active', 'review', 'complete', 'delayed']).catch('draft')
 
+const wpPerson = z.object({
+  entity: str(300), userId: z.union([uuid,z.literal('')]), name: z.string().trim().max(150)
+}).refine(p => Boolean(p.userId || p.name))
+
 export const WorkpackageUpsertSchema = z.object({
   id:             uuid.optional(),
   projectId:      z.string().optional(),
@@ -215,6 +232,11 @@ export const WorkpackageUpsertSchema = z.object({
   description:    optStr(5000),
   ownerUserId:    uuid.optional().nullable(),
   ownerPartnerId: z.string().optional().nullable(),
+  partnerIds:     z.array(z.string()).optional(),
+  wpTeam: z.object({
+    lead:z.string().max(300), internal:z.boolean(),
+    responsible:wpPerson.nullable(), members:z.array(wpPerson)
+  }).nullable().optional(),
   startDate:      isoDate,
   dueDate:        isoDate,
   status:         wpStatus,

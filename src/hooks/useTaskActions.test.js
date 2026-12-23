@@ -16,6 +16,7 @@ vi.mock('@/lib/db', () => ({
 // ── Mock @/lib/supabase ──────────────────────────────────────
 vi.mock('@/lib/supabase', () => ({
   supabase: {
+    rpc: vi.fn().mockResolvedValue({data:[],error:null}),
     from: () => ({
       select: () => ({
         or: () => ({
@@ -210,15 +211,17 @@ describe('useTaskActions', () => {
       expect(tagEntry.to).toBe('urgent')
     })
 
-    it('uses upsertTask when subs are in patch', async () => {
+    it('only writes subtasks when editing a subtask', async () => {
       const params = makeParams()
       const { result } = renderHook(() => useTaskActions(params))
 
       await act(async () => {
-        await result.current.updTask('t1', { subs: [{ id: 's1', title: 'Sub', done: false }] })
+        await result.current.updTask('t1', { subs: [{ id: 's1', t: 'Sub', done: false }] })
       })
 
-      expect(upsertTask).toHaveBeenCalled()
+      const {supabase}=await import('@/lib/supabase')
+      expect(supabase.rpc).toHaveBeenCalledWith('tf_save_subtasks',expect.objectContaining({p_task:'t1',p_events:[expect.objectContaining({field:'subAdded'})]}))
+      expect(upsertTask).not.toHaveBeenCalled()
     })
 
     it('uses updateTaskDeps when deps are in patch', async () => {
@@ -230,7 +233,7 @@ describe('useTaskActions', () => {
         await result.current.updTask('t1', { deps: ['t2'] })
       })
 
-      expect(updateTaskDeps).toHaveBeenCalledWith('org1', 't1', ['t2'])
+      expect(updateTaskDeps).toHaveBeenCalledWith('org1', 't1', ['t2'], [])
     })
   })
 
@@ -251,7 +254,7 @@ describe('useTaskActions', () => {
       expect(patched[0].done).toBe(true)
 
       // Persisted
-      expect(updateTaskField).toHaveBeenCalledWith('org1', 't1', { done: true })
+      expect(updateTaskField).toHaveBeenCalledWith('org1', 't1', expect.objectContaining({ done: true }))
 
       // Undo registered
       expect(params.pushUndo).toHaveBeenCalled()

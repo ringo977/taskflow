@@ -9,7 +9,7 @@
  * not "are" them. Each milestone has a single target_date (point),
  * typed owner, and means of verification (description).
  */
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useRef } from 'react'
 import { useLang } from '@/i18n'
 import { useOrgUsers } from '@/context/OrgUsersCtx'
 
@@ -30,6 +30,14 @@ export default function MilestonesPanel({
   const t = useLang()
   const users = useOrgUsers()
   const [showForm, setShowForm] = useState(false)
+  const [error, setError] = useState('')
+  const [saving, setSaving] = useState(false)
+  const saveLock = useRef(false)
+  const run = async action => {
+    if (saveLock.current) return
+    saveLock.current = true; setSaving(true); setError('')
+    try { return await action() } catch (e) { setError(e.message || String(e)); throw e } finally { saveLock.current = false; setSaving(false) }
+  }
   const [editId, setEditId] = useState(null)
   const [expandedId, setExpandedId] = useState(null)
   const [form, setForm] = useState({
@@ -79,11 +87,11 @@ export default function MilestonesPanel({
   }
 
   const handleSave = async () => {
-    if (!form.code.trim() || !form.name.trim()) return
+    if (saveLock.current || !form.code.trim() || !form.name.trim()) return
     try {
-      await onSave(editId ? { ...form, id: editId } : form)
+      await run(() => onSave(editId ? { ...milestones.find(x => x.id === editId), ...form, id: editId } : form))
       resetForm()
-    } catch { /* handled by hook */ }
+    } catch { /* Error is displayed below. */ }
   }
 
   const startEdit = (ms) => {
@@ -181,12 +189,12 @@ export default function MilestonesPanel({
               <span style={{ fontSize: 12, color, fontWeight: 500, flexShrink: 0 }}>{statusLabel(ms.status)}</span>
               {ms.status === 'pending' && canApprove && (
                 <>
-                  <button onClick={e => { e.stopPropagation(); onSave({ id: ms.id, status: 'achieved' }) }}
+                  <button disabled={saving} onClick={e => { e.stopPropagation(); run(() => onSave({ ...ms, status: 'achieved' })).catch(() => {}) }}
                     title={t.approveMilestone ?? 'Approve'}
                     style={{ fontSize: 13, padding: '5px 10px', background: 'var(--bg-success)', color: 'var(--tx-success)', border: 'none', borderRadius: 'var(--r1)', cursor: 'pointer', fontWeight: 600 }}>
                     ✓
                   </button>
-                  <button onClick={e => { e.stopPropagation(); onSave({ id: ms.id, status: 'missed' }) }}
+                  <button disabled={saving} onClick={e => { e.stopPropagation(); run(() => onSave({ ...ms, status: 'missed' })).catch(() => {}) }}
                     title={t.rejectMilestone ?? 'Reject'}
                     style={{ fontSize: 12, padding: '1px 6px', background: 'var(--c-danger)', color: '#fff', border: 'none', borderRadius: 3, cursor: 'pointer', fontWeight: 600 }}>
                     ✕
@@ -234,7 +242,7 @@ export default function MilestonesPanel({
                   </div>
                 )}
                 {canManage && (
-                  <button onClick={() => onRemove(ms.id, `${ms.code} ${ms.name}`)}
+                  <button disabled={saving} onClick={() => run(() => onRemove(ms.id, `${ms.code} ${ms.name}`)).catch(() => {})}
                     style={{ fontSize: 12, color: 'var(--c-danger)', background: 'transparent', border: 'none', cursor: 'pointer', padding: '6px 0 0', marginTop: 4 }}>
                     {t.deleteMs ?? 'Delete MS'}
                   </button>
@@ -245,6 +253,7 @@ export default function MilestonesPanel({
         )
       })}
 
+      {error && <div role="alert" style={{ color: 'var(--c-danger)', margin: '10px 0' }}>{error}</div>}
       {/* Create / edit form */}
       {showForm && (
         <div style={{ marginTop: 10, padding: 12, border: '1px solid var(--bd3)', borderRadius: 'var(--r1)', background: 'var(--bg2)' }}>
@@ -304,7 +313,7 @@ export default function MilestonesPanel({
               style={{ fontSize: 12, padding: '4px 10px', background: 'transparent', border: '1px solid var(--bd3)', borderRadius: 'var(--r1)', color: 'var(--tx3)', cursor: 'pointer' }}>
               {t.cancel}
             </button>
-            <button onClick={handleSave}
+            <button onClick={handleSave} disabled={saving}
               style={{ fontSize: 13, padding: '5px 10px', background: 'var(--bg-success)', color: 'var(--tx-success)', border: 'none', borderRadius: 'var(--r1)', cursor: 'pointer', fontWeight: 600 }}>
               {editId ? (t.save ?? 'Save') : (t.addMilestone ?? 'Add MS')}
             </button>

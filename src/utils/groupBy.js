@@ -1,3 +1,4 @@
+import {lane} from './teamBoard.js'
 /**
  * groupBy — shared task grouping logic for Board and List views (F2.1).
  *
@@ -8,7 +9,7 @@
  *   - 'section'    (default) — group by task.sec
  *   - 'wp'         — group by task.workpackageId
  *   - 'milestone'  — group by task.milestoneId
- *   - 'assignee'   — group by task.who (first assignee)
+ *   - 'assignee'   — group by task.who (each assignee)
  *   - 'priority'   — group by task.pri
  *   - 'partner'    — group by task.partnerId
  */
@@ -20,7 +21,7 @@ const PRIORITY_COLORS = {
   low:    'var(--c-success)',
 }
 
-export const GROUP_BY_OPTIONS = ['section', 'wp', 'milestone', 'assignee', 'priority', 'partner']
+export const GROUP_BY_OPTIONS = ['section', 'wp', 'milestone', 'assignee', 'priority', 'partner', 'due', 'state']
 
 /**
  * @param {Array} tasks - filtered tasks
@@ -32,6 +33,25 @@ export function groupTasks(tasks, groupKey, lookups = {}) {
   const { sections = [], wpById = {}, msById = {}, partnerById = {}, t = {} } = lookups
 
   switch (groupKey) {
+    case 'state':
+      return [
+        ['todo', t.projectTodo ?? 'To do', 'var(--tx3)'],
+        ['doing', t.projectDoing ?? 'In progress', 'var(--c-brand)'],
+        ['done', t.projectDone ?? 'Completed', 'var(--c-success)'],
+      ].map(([key,label,color])=>({key,label,color,tasks:tasks.filter(x=>lane(x)===key)}))
+
+    case 'due': {
+      const byDate = new Map()
+      for (const task of tasks) {
+        const date=task.due || ''
+        if (!byDate.has(date)) byDate.set(date,[])
+        byDate.get(date).push(task)
+      }
+      return [...byDate].sort(([a],[b])=>(a||'9999-99-99').localeCompare(b||'9999-99-99'))
+        .map(([date,items])=>({key:date||'undated',tasks:items,
+          label:date ? new Date(date+'T12:00:00').toLocaleDateString(lookups.lang==='it'?'it-IT':'en-GB',
+            {day:'numeric',month:'short',year:'numeric'}) : t.projectUndated ?? 'No due date'}))
+    }
     case 'wp':
       return groupByField(tasks, 'workpackageId', id => {
         const wp = wpById[id]
@@ -112,10 +132,12 @@ function groupByAssignee(tasks, unassignedLabel) {
   const noAssignee = []
 
   for (const task of tasks) {
-    const who = Array.isArray(task.who) ? task.who[0] : task.who
-    if (!who) { noAssignee.push(task); continue }
-    if (!map.has(who)) map.set(who, [])
-    map.get(who).push(task)
+    const names = new Set([task.who].flat().filter(Boolean))
+    if (!names.size) noAssignee.push(task)
+    for (const who of names) {
+      if (!map.has(who)) map.set(who, [])
+      map.get(who).push(task)
+    }
   }
 
   const groups = [...map.entries()]

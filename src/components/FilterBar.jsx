@@ -15,7 +15,8 @@ export default function FilterBar({ filters, setFilters, tasks = [], orgId, proj
   const activeCount = Object.entries(filters).filter(([k, v]) => k !== 'q' && v && v !== 'all').length
   const active = activeCount > 0 || (filters.q && filters.q !== '')
 
-  const { orgPartners } = usePartners(orgId, projectId)
+  const { orgPartners: directory } = usePartners(orgId, projectId)
+  const orgPartners = directory.filter(p=>p.type!=='team')
   const { workpackages } = useWorkpackages(orgId, projectId)
   const { milestones } = useMilestones(orgId, projectId)
   const allTags = [...new Map(tasks.flatMap(tk => tk.tags ?? []).map(tg => [tg.name, tg])).values()]
@@ -59,13 +60,15 @@ export default function FilterBar({ filters, setFilters, tasks = [], orgId, proj
             style={{ border: 'none', background: 'transparent', padding: 0, fontSize: 12, flex: 1, outline: 'none' }} />
           {localQ && <span onClick={clearSearch} style={{ cursor: 'pointer', color: 'var(--tx3)', fontSize: 14, lineHeight: 1 }}>✕</span>}
         </div>
-        {/* GroupBy always visible */}
-        {onGroupByChange && (
+        {/* GroupBy for views supporting grouping */}
+        {view !== 'calendario' && onGroupByChange && (
           <select value={groupBy ?? 'section'} onChange={e => onGroupByChange(e.target.value)} aria-label={t.groupBy ?? 'Group by'} style={{ fontSize: 12, padding: '5px 8px', fontWeight: groupBy && groupBy !== 'section' ? 600 : 400, color: groupBy && groupBy !== 'section' ? 'var(--accent)' : undefined }}>
             <option value="section">{t.groupBySection ?? 'Group: Section'}</option>
             {workpackages.length > 0 && <option value="wp">{t.groupByWp ?? 'Group: WP'}</option>}
             {milestones.length > 0 && <option value="milestone">{t.groupByMilestone ?? 'Group: Milestone'}</option>}
             <option value="assignee">{t.groupByAssignee ?? 'Group: Assignee'}</option>
+            <option value="due">{t.groupByDue}</option>
+            <option value="state">{t.groupByState}</option>
             <option value="priority">{t.groupByPriority ?? 'Group: Priority'}</option>
             {orgPartners.length > 0 && <option value="partner">{t.groupByPartner ?? 'Group: Partner'}</option>}
           </select>
@@ -76,7 +79,7 @@ export default function FilterBar({ filters, setFilters, tasks = [], orgId, proj
 
   // ── Expanded mode (full filter bar) ───────────────────────
   return (
-    <div className="filter-bar" style={{ padding: '10px 24px', borderBottom: '1px solid var(--bd3)', background: 'var(--bg1)', display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', flexShrink: 0 }}>
+    <div className="filter-bar" style={{ padding: '7px 18px', borderBottom: '1px solid var(--bd3)', background: 'var(--bg1)', display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', flexShrink: 0 }}>
       {/* Collapse button */}
       <button onClick={() => setCollapsed(true)} aria-label={t.hideFilters ?? 'Hide filters'}
         style={{ display: 'flex', alignItems: 'center', background: 'transparent', border: 'none', cursor: 'pointer', padding: '4px', color: 'var(--tx3)', fontSize: 12 }}>
@@ -99,8 +102,8 @@ export default function FilterBar({ filters, setFilters, tasks = [], orgId, proj
         </select>
       )}
       {orgPartners.length > 0 && (
-        <select value={filters.partner || 'all'} onChange={e => setFilters(f => ({ ...f, partner: e.target.value }))} aria-label={t.partnerTeam ?? 'Partner'} style={{ fontSize: 13, padding: '7px 10px' }}>
-          <option value="all">{t.partnerTeam ?? 'Partner'}</option>
+        <select value={filters.partner || 'all'} onChange={e => setFilters(f => ({ ...f, partner: e.target.value }))} aria-label={'Partner'} style={{ fontSize: 13, padding: '7px 10px' }}>
+          <option value="all">{'Partner'}</option>
           {orgPartners.filter(p => p.isActive).map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
         </select>
       )}
@@ -120,13 +123,15 @@ export default function FilterBar({ filters, setFilters, tasks = [], orgId, proj
         <SavedViews projectId={projectId} view={view} setView={setView}
           groupBy={groupBy} onGroupByChange={onGroupByChange} filters={filters} setFilters={setFilters} />
       )}
-      {onGroupByChange && (
+      {view !== 'calendario' && onGroupByChange && (
         <select value={groupBy ?? 'section'} onChange={e => onGroupByChange(e.target.value)} aria-label={t.groupBy ?? 'Group by'} style={{ fontSize: 13, padding: '7px 10px', fontWeight: groupBy && groupBy !== 'section' ? 600 : 400, color: groupBy && groupBy !== 'section' ? 'var(--accent)' : undefined }}>
           <option value="section">{t.groupBySection ?? 'Group: Section'}</option>
           {workpackages.length > 0 && <option value="wp">{t.groupByWp ?? 'Group: WP'}</option>}
           {milestones.length > 0 && <option value="milestone">{t.groupByMilestone ?? 'Group: Milestone'}</option>}
           <option value="assignee">{t.groupByAssignee ?? 'Group: Assignee'}</option>
-          <option value="priority">{t.groupByPriority ?? 'Group: Priority'}</option>
+          <option value="due">{t.groupByDue}</option>
+            <option value="state">{t.groupByState}</option>
+            <option value="priority">{t.groupByPriority ?? 'Group: Priority'}</option>
           {orgPartners.length > 0 && <option value="partner">{t.groupByPartner ?? 'Group: Partner'}</option>}
         </select>
       )}

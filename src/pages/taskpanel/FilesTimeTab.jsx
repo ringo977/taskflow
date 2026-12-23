@@ -14,13 +14,14 @@ import AttachmentsSection from './AttachmentsSection'
 
 export default function FilesTimeTab({
   task, currentUser, orgId, onUpd,
-  readOnly, sectionTitle, t,
+  readOnly, sectionTitle, t, advanced,
 }) {
   return (
     <>
-      <AttachmentsSection task={task} orgId={orgId} onUpd={onUpd} sectionTitle={sectionTitle} t={t} readOnly={readOnly} />
+      {!advanced ? <AttachmentsSection task={task} orgId={orgId} onUpd={onUpd} sectionTitle={sectionTitle} t={t} readOnly={readOnly} /> : <>
       <TimeTracker task={task} currentUser={currentUser} onUpd={onUpd} sectionTitle={sectionTitle} />
       <ApprovalSection task={task} currentUser={currentUser} onUpd={onUpd} sectionTitle={sectionTitle} />
+    </>}
     </>
   )
 }

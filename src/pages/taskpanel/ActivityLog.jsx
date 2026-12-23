@@ -1,17 +1,13 @@
 import { useState } from 'react'
 
-const FIELD_LABELS = {
-  title: 'title', desc: 'description', who: 'assignee', pri: 'priority',
-  due: 'due date', startDate: 'start date', sec: 'section', tags: 'tags',
-  done: 'status', recurrence: 'recurrence',
-}
+import {historyText} from '@/utils/history'
 
-export default function ActivityLog({ activity, sectionTitle, t }) {
+export default function ActivityLog({ activity, sectionTitle, t, lang,orgUsers,orgPartners }) {
   const [expanded, setExpanded] = useState(false)
   if (!activity.length) return null
   const shown = expanded ? activity : activity.slice(-3)
   return (
-    <div style={{ marginBottom: 20 }}>
+    <div style={{ marginBlock: 20, overflowWrap:"anywhere" }}>
       <div style={{ ...sectionTitle, marginBottom: 8, display: 'flex', alignItems: 'center', gap: 8 }}>
         {t.activityLog ?? 'Activity'}
         <span style={{ fontSize: 12, color: 'var(--tx3)', fontWeight: 400 }}>({activity.length})</span>
@@ -23,16 +19,14 @@ export default function ActivityLog({ activity, sectionTitle, t }) {
       )}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
         {shown.map((entry, i) => {
-          const label = FIELD_LABELS[entry.field] ?? entry.field
-          const fmtVal = v => v === true ? '✓' : v === false ? '✗' : v || '—'
-          const d = new Date(entry.ts)
-          const time = `${d.toLocaleDateString()} ${d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
+          const {label,from,to,time}=historyText(entry,lang,orgUsers,orgPartners)
           return (
-            <div key={i} style={{ fontSize: 12, color: 'var(--tx3)', padding: '3px 0', borderBottom: '1px solid var(--bd3)' }}>
-              <span style={{ color: 'var(--tx2)', fontWeight: 500 }}>{entry.who}</span>
-              {' '}{t.changed ?? 'changed'} <strong>{label}</strong>
-              {' '}{fmtVal(entry.from)} → {fmtVal(entry.to)}
-              <span style={{ float: 'right', fontSize: 12 }}>{time}</span>
+            <div key={i} style={{ display:'flex',gap:10,flexWrap:'wrap',justifyContent:'space-between',fontSize: 12, color: 'var(--tx3)', padding: '3px 0', borderBottom: '1px solid var(--bd3)' }}>
+              <div style={{flex:'1 1 215px',minWidth:0}}><span style={{ color: 'var(--tx2)', fontWeight: 500 }}>{entry.who}</span>
+              {' · '}<strong>{label}</strong>{entry.subject && ' «'+entry.subject+'»'}
+              {entry.field?.startsWith('comment')?null:entry.field?.endsWith('Added')?' · '+to:
+                entry.field?.endsWith('Deleted')?' · '+from:' · '+from+' → '+to}
+              </div><span style={{ whiteSpace:'nowrap', marginLeft:'auto',fontSize: 12 }}>{time}</span>
             </div>
           )
         })}

@@ -17,7 +17,7 @@ const ChunkFallback = () => (
  */
 export default function ModalLayer({
   selTask, tasks, projs, ports, pSecs, proj, user, activeOrgId, myProjectRoles, lang,
-  actions, ui,
+  actions, ui, width, resize,
 }) {
   const { updTask, delTask, addTask, addProject } = actions
   const {
@@ -30,17 +30,17 @@ export default function ModalLayer({
     <Suspense fallback={<ChunkFallback />}>
       {selTask && (
         <div
-          role="dialog" aria-modal="true"
+          role="dialog" aria-label={selTask.title}
           onClick={() => setSelId(null)}
           style={{
-            position: 'fixed', inset: 0, background: 'var(--overlay)',
+            position: 'fixed', inset: 0, pointerEvents:'none',
             display: 'flex', alignItems: 'stretch', justifyContent: 'flex-end',
             zIndex: 350,
           }}
         >
           <div onClick={e => e.stopPropagation()} className="task-sheet"
             style={{
-              width: 'min(600px, 100vw)',
+              width: 'var(--sheet-width)', pointerEvents:'auto',position:'relative',
               height: '100%',
               display: 'flex', flexDirection: 'column',
               borderLeft: '1px solid var(--bd3)',
@@ -48,7 +48,12 @@ export default function ModalLayer({
               overflow: 'hidden',
             }}
           >
-            <TaskPanel task={selTask} projects={projs} allTasks={tasks}
+            <div className="tf-resize" role="separator" aria-orientation="vertical" tabIndex={0}
+              aria-label={lang==='it'?'Larghezza pannello':'Panel width'}
+              onKeyDown={e=>{if(['ArrowLeft','ArrowRight'].includes(e.key))resize(w=>Math.max(420,Math.min(1100,w+(e.key==='ArrowLeft'?32:-32))))}}
+              onPointerDown={e=>e.currentTarget.setPointerCapture(e.pointerId)}
+              onPointerMove={e=>{if(e.currentTarget.hasPointerCapture(e.pointerId))resize(Math.max(420,Math.min(1100,window.innerWidth-e.clientX)))}}/>
+            <TaskPanel key={selTask.id} task={selTask} projects={projs} allTasks={tasks}
               currentUser={user} orgId={activeOrgId} myProjectRoles={myProjectRoles}
               onClose={() => setSelId(null)} onUpd={updTask} onDelete={delTask}
               lang={lang} />
@@ -56,7 +61,7 @@ export default function ModalLayer({
         </div>
       )}
       {showAdd && (
-        <AddModal secs={pSecs} templates={proj?.taskTemplates ?? []}
+        <AddModal myProjectRoles={myProjectRoles} secs={pSecs} templates={proj?.taskTemplates ?? []}
           onAdd={addTask} onClose={() => { setShowAdd(false); setAddDue('') }}
           currentUser={user} defaultDue={addDue}
           project={proj} orgId={activeOrgId} />
@@ -68,7 +73,7 @@ export default function ModalLayer({
       )}
       {showNewProj && (
         <NewProjectModal templates={PROJECT_TEMPLATES} portfolios={ports}
-          onAdd={(name, color, portfolio, tpl) => { addProject(name, color, portfolio, tpl); setShowNewProj(false) }}
+          onAdd={(name, color, portfolio, tpl, simple) => { ui.setView("board"); addProject(name, color, portfolio, tpl, simple); setShowNewProj(false) }}
           onClose={() => setShowNewProj(false)} lang={lang} />
       )}
       {activeForm && (

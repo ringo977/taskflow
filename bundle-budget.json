@@ -4,191 +4,279 @@
     "comment": "422.02 kB actual → 464.22 kB budget"
   },
   "vendor.js": {
-    "maxBytes": 430384,
-    "comment": "382.09 kB actual → 420.30 kB budget"
+    "maxBytes": 430823,
+    "comment": "382.48 kB actual → 420.73 kB budget"
   },
   "index.js": {
-    "maxBytes": 290871,
-    "comment": "258.23 kB actual → 284.05 kB budget"
+    "maxBytes": 342430,
+    "comment": "304.00 kB actual → 334.40 kB budget"
   },
   "html2canvas.esm.js": {
     "maxBytes": 222617,
     "comment": "197.64 kB actual → 217.40 kB budget"
   },
+  "vendor-router.js": {
+    "maxBytes": 199084,
+    "comment": "176.74 kB actual → 194.42 kB budget"
+  },
   "vendor-supabase.js": {
     "maxBytes": 193499,
     "comment": "171.79 kB actual → 188.96 kB budget"
-  },
-  "vendor-router.js": {
-    "maxBytes": 177050,
-    "comment": "157.18 kB actual → 172.90 kB budget"
   },
   "index.es.js": {
     "maxBytes": 175609,
     "comment": "155.90 kB actual → 171.49 kB budget"
   },
   "ManualPage.js": {
-    "maxBytes": 109412,
-    "comment": "97.13 kB actual → 106.85 kB budget"
-  },
-  "ProjectOverview.js": {
-    "maxBytes": 52835,
-    "comment": "46.91 kB actual → 51.60 kB budget"
-  },
-  "ProjectSettings.js": {
-    "maxBytes": 45468,
-    "comment": "40.37 kB actual → 44.40 kB budget"
+    "maxBytes": 106471,
+    "comment": "94.52 kB actual → 103.98 kB budget"
   },
   "TaskPanel.js": {
-    "maxBytes": 41505,
-    "comment": "36.85 kB actual → 40.53 kB budget"
+    "maxBytes": 48113,
+    "comment": "42.71 kB actual → 46.99 kB budget"
+  },
+  "ProjectSettings.js": {
+    "maxBytes": 45374,
+    "comment": "40.28 kB actual → 44.31 kB budget"
   },
   "ProjectSupervisionPage.js": {
-    "maxBytes": 33279,
-    "comment": "29.54 kB actual → 32.50 kB budget"
-  },
-  "DashboardWidgetGrid.js": {
-    "maxBytes": 32368,
-    "comment": "28.74 kB actual → 31.61 kB budget"
-  },
-  "PeopleView.js": {
-    "maxBytes": 25977,
-    "comment": "23.06 kB actual → 25.37 kB budget"
+    "maxBytes": 37656,
+    "comment": "33.43 kB actual → 36.77 kB budget"
   },
   "purify.es.js": {
-    "maxBytes": 35223,
-    "comment": "31.27 kB actual → 34.40 kB budget (dompurify 3.5 security update)"
+    "maxBytes": 35224,
+    "comment": "31.27 kB actual → 34.40 kB budget"
   },
-  "ProjectDashboard.js": {
-    "maxBytes": 19022,
-    "comment": "16.89 kB actual → 18.58 kB budget"
+  "DeliverableForm.js": {
+    "maxBytes": 34928,
+    "comment": "31.01 kB actual → 34.11 kB budget"
+  },
+  "ProjectOverview.js": {
+    "maxBytes": 34715,
+    "comment": "30.82 kB actual → 33.90 kB budget"
+  },
+  "DashboardWidgetGrid.js": {
+    "maxBytes": 32456,
+    "comment": "28.81 kB actual → 31.70 kB budget"
   },
   "TimelineView.js": {
-    "maxBytes": 17836,
-    "comment": "15.83 kB actual → 17.42 kB budget"
-  },
-  "CalendarView.js": {
-    "maxBytes": 15860,
-    "comment": "14.08 kB actual → 15.49 kB budget"
-  },
-  "index.css": {
-    "maxBytes": 20087,
-    "comment": "17.83 kB actual → 19.62 kB budget (restyling: token, shell, mobile nav)"
-  },
-  "ListView.js": {
-    "maxBytes": 14340,
-    "comment": "12.73 kB actual → 14.00 kB budget"
-  },
-  "BoardView.js": {
-    "maxBytes": 13802,
-    "comment": "12.25 kB actual → 13.48 kB budget"
+    "maxBytes": 30675,
+    "comment": "27.23 kB actual → 29.96 kB budget"
   },
   "WorkpackagesView.js": {
-    "maxBytes": 11601,
-    "comment": "10.30 kB actual → 11.33 kB budget"
+    "maxBytes": 30396,
+    "comment": "26.98 kB actual → 29.68 kB budget"
   },
-  "reportPdf.js": {
-    "maxBytes": 10027,
-    "comment": "8.90 kB actual → 9.79 kB budget"
+  "PeopleView.js": {
+    "maxBytes": 25726,
+    "comment": "22.84 kB actual → 25.12 kB budget"
   },
-  "HomeDashboard.js": {
-    "maxBytes": 10005,
-    "comment": "8.88 kB actual → 9.77 kB budget"
-  },
-  "PortfoliosView.js": {
-    "maxBytes": 8036,
-    "comment": "7.13 kB actual → 7.85 kB budget"
-  },
-  "ContextSidebar.js": {
-    "maxBytes": 7814,
-    "comment": "6.94 kB actual → 7.63 kB budget"
-  },
-  "AddModal.js": {
-    "maxBytes": 6701,
-    "comment": "5.95 kB actual → 6.54 kB budget"
+  "index.css": {
+    "maxBytes": 25680,
+    "comment": "22.80 kB actual → 25.08 kB budget"
   },
   "MyTasksView.js": {
+    "maxBytes": 23316,
+    "comment": "20.70 kB actual → 22.77 kB budget"
+  },
+  "GlobalSheet.js": {
+    "maxBytes": 22779,
+    "comment": "20.22 kB actual → 22.25 kB budget"
+  },
+  "MilestonesPanel.js": {
+    "maxBytes": 22628,
+    "comment": "20.09 kB actual → 22.10 kB budget"
+  },
+  "vendor-date.js": {
+    "maxBytes": 22402,
+    "comment": "19.89 kB actual → 21.88 kB budget"
+  },
+  "ProjectDashboard.js": {
+    "maxBytes": 19211,
+    "comment": "17.05 kB actual → 18.76 kB budget"
+  },
+  "CalendarView.js": {
+    "maxBytes": 16220,
+    "comment": "14.40 kB actual → 15.84 kB budget"
+  },
+  "workspace.css": {
+    "maxBytes": 15909,
+    "comment": "14.12 kB actual → 15.54 kB budget"
+  },
+  "BoardView.js": {
+    "maxBytes": 10745,
+    "comment": "9.54 kB actual → 10.49 kB budget"
+  },
+  "ListView.js": {
+    "maxBytes": 10313,
+    "comment": "9.16 kB actual → 10.07 kB budget"
+  },
+  "reportPdf.js": {
+    "maxBytes": 10106,
+    "comment": "8.97 kB actual → 9.87 kB budget"
+  },
+  "HomeDashboard.js": {
+    "maxBytes": 10091,
+    "comment": "8.96 kB actual → 9.85 kB budget"
+  },
+  "PortfoliosView.js": {
+    "maxBytes": 7856,
+    "comment": "6.97 kB actual → 7.67 kB budget"
+  },
+  "WorkspaceRow.js": {
+    "maxBytes": 6942,
+    "comment": "6.16 kB actual → 6.78 kB budget"
+  },
+  "AddModal.js": {
+    "maxBytes": 6426,
+    "comment": "5.70 kB actual → 6.28 kB budget"
+  },
+  "ProjectHeader.js": {
+    "maxBytes": 6372,
+    "comment": "5.66 kB actual → 6.22 kB budget"
+  },
+  "WpTeam.js": {
     "maxBytes": 6143,
     "comment": "5.45 kB actual → 6.00 kB budget"
   },
-  "NewProjectModal.js": {
-    "maxBytes": 5574,
-    "comment": "4.95 kB actual → 5.44 kB budget"
+  "ContextSidebar.js": {
+    "maxBytes": 5944,
+    "comment": "5.28 kB actual → 5.80 kB budget"
   },
-  "ProjectHeader.js": {
-    "maxBytes": 5345,
-    "comment": "4.75 kB actual → 5.22 kB budget"
+  "NewProjectModal.js": {
+    "maxBytes": 5910,
+    "comment": "5.25 kB actual → 5.77 kB budget"
+  },
+  "budgetExcel.js": {
+    "maxBytes": 5558,
+    "comment": "4.93 kB actual → 5.43 kB budget"
   },
   "FormSubmitModal.js": {
-    "maxBytes": 5115,
-    "comment": "4.54 kB actual → 5.00 kB budget"
+    "maxBytes": 5129,
+    "comment": "4.55 kB actual → 5.01 kB budget"
   },
   "CommandPalette.js": {
-    "maxBytes": 4986,
-    "comment": "4.43 kB actual → 4.87 kB budget"
+    "maxBytes": 4932,
+    "comment": "4.38 kB actual → 4.82 kB budget"
+  },
+  "InboxView.js": {
+    "maxBytes": 4804,
+    "comment": "4.26 kB actual → 4.69 kB budget"
   },
   "selectors.js": {
-    "maxBytes": 4628,
+    "maxBytes": 4626,
     "comment": "4.11 kB actual → 4.52 kB budget"
   },
   "TrashView.js": {
-    "maxBytes": 4573,
-    "comment": "4.06 kB actual → 4.47 kB budget"
+    "maxBytes": 4411,
+    "comment": "3.92 kB actual → 4.31 kB budget"
   },
-  "InboxView.js": {
-    "maxBytes": 3664,
-    "comment": "3.25 kB actual → 3.58 kB budget"
+  "MemberPreview.js": {
+    "maxBytes": 4347,
+    "comment": "3.86 kB actual → 4.25 kB budget"
   },
-  "groupBy.js": {
-    "maxBytes": 2172,
-    "comment": "1.93 kB actual → 2.12 kB budget"
+  "exportGantt.js": {
+    "maxBytes": 4060,
+    "comment": "3.60 kB actual → 3.96 kB budget"
   },
-  "filters.js": {
-    "maxBytes": 1444,
-    "comment": "1.28 kB actual → 1.41 kB budget"
-  },
-  "exportCsv.js": {
-    "maxBytes": 1289,
-    "comment": "1.14 kB actual → 1.26 kB budget"
-  },
-  "AvatarGroup.js": {
-    "maxBytes": 958,
-    "comment": "0.85 kB actual → 0.94 kB budget"
-  },
-  "Checkbox.js": {
-    "maxBytes": 887,
-    "comment": "0.79 kB actual → 0.87 kB budget"
+  "TaskPanel.css": {
+    "maxBytes": 4034,
+    "comment": "3.58 kB actual → 3.94 kB budget"
   },
   "useProjectLookups.js": {
-    "maxBytes": 757,
-    "comment": "0.67 kB actual → 0.74 kB budget"
+    "maxBytes": 3725,
+    "comment": "3.31 kB actual → 3.64 kB budget"
+  },
+  "PlanDeadlines.js": {
+    "maxBytes": 3147,
+    "comment": "2.79 kB actual → 3.07 kB budget"
+  },
+  "groupBy.js": {
+    "maxBytes": 2928,
+    "comment": "2.60 kB actual → 2.86 kB budget"
+  },
+  "projectMonitor.js": {
+    "maxBytes": 2682,
+    "comment": "2.38 kB actual → 2.62 kB budget"
+  },
+  "history.js": {
+    "maxBytes": 2624,
+    "comment": "2.33 kB actual → 2.56 kB budget"
+  },
+  "deliverables.js": {
+    "maxBytes": 2620,
+    "comment": "2.33 kB actual → 2.56 kB budget"
+  },
+  "timelineUtils.js": {
+    "maxBytes": 2231,
+    "comment": "1.98 kB actual → 2.18 kB budget"
+  },
+  "GlobalSheet.css": {
+    "maxBytes": 2143,
+    "comment": "1.90 kB actual → 2.09 kB budget"
+  },
+  "projectMonitor.css": {
+    "maxBytes": 2110,
+    "comment": "1.87 kB actual → 2.06 kB budget"
+  },
+  "useProjectLookups.css": {
+    "maxBytes": 2084,
+    "comment": "1.85 kB actual → 2.04 kB budget"
+  },
+  "attachments.js": {
+    "maxBytes": 1983,
+    "comment": "1.76 kB actual → 1.94 kB budget"
+  },
+  "Checkbox.js": {
+    "maxBytes": 1472,
+    "comment": "1.31 kB actual → 1.44 kB budget"
+  },
+  "exportCsv.js": {
+    "maxBytes": 1404,
+    "comment": "1.25 kB actual → 1.37 kB budget"
+  },
+  "TimelineView.css": {
+    "maxBytes": 1324,
+    "comment": "1.17 kB actual → 1.29 kB budget"
+  },
+  "AvatarGroup.js": {
+    "maxBytes": 1191,
+    "comment": "1.06 kB actual → 1.16 kB budget"
+  },
+  "schedule.js": {
+    "maxBytes": 933,
+    "comment": "0.83 kB actual → 0.91 kB budget"
   },
   "Avatar.js": {
     "maxBytes": 720,
     "comment": "0.64 kB actual → 0.70 kB budget"
   },
-  "permissions.js": {
-    "maxBytes": 660,
-    "comment": "0.59 kB actual → 0.64 kB budget"
+  "CommitDate.js": {
+    "maxBytes": 710,
+    "comment": "0.63 kB actual → 0.69 kB budget"
   },
-  "Badge.js": {
-    "maxBytes": 481,
+  "Checkbox.css": {
+    "maxBytes": 682,
+    "comment": "0.61 kB actual → 0.67 kB budget"
+  },
+  "teamBoard.js": {
+    "maxBytes": 482,
     "comment": "0.43 kB actual → 0.47 kB budget"
   },
-  "highlight.js": {
-    "maxBytes": 295,
-    "comment": "0.26 kB actual → 0.29 kB budget"
+  "Badge.js": {
+    "maxBytes": 480,
+    "comment": "0.43 kB actual → 0.47 kB budget"
+  },
+  "DeliverableForm.css": {
+    "maxBytes": 241,
+    "comment": "0.21 kB actual → 0.24 kB budget"
   },
   "format.js": {
     "maxBytes": 163,
     "comment": "0.14 kB actual → 0.16 kB budget"
   },
-  "vendor-date.js": {
-    "maxBytes": 2,
-    "comment": "0.00 kB actual → 0.00 kB budget"
-  },
   "_total": {
-    "maxBytes": 2532679,
-    "comment": "2248.47 kB actual → 2473.32 kB budget"
+    "maxBytes": 2836099,
+    "comment": "2517.84 kB actual → 2769.63 kB budget"
   }
 }

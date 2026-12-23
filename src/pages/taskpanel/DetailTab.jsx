@@ -1,3 +1,5 @@
+import { successors } from '@/views/timeline/schedule'
+import CommitDate from '@/components/CommitDate'
 /**
  * DetailTab — "what is this task about?" section of TaskPanel.
  *
@@ -9,7 +11,7 @@
  * under the 200-LOC budget and prepare for the F3.5b tabbed layout.
  */
 import { useState } from 'react'
-import Avatar from '@/components/Avatar'
+import AvatarGroup from '@/components/AvatarGroup'
 import Checkbox from '@/components/Checkbox'
 import TagsSection from './TagsSection'
 import CustomFieldsSection from './CustomFieldsSection'
@@ -17,32 +19,54 @@ import CustomFieldsSection from './CustomFieldsSection'
 export default function DetailTab({
   task, proj, projects, allTasks,
   orgUsers, orgPartners, workpackages, milestones,
-  onUpd, readOnly, ov, sectionTitle, t,
+  onUpd, readOnly, ov, sectionTitle, t, tr, children,
 }) {
   const [depSearch, setDepSearch] = useState('')
   const [showDepPicker, setShowDepPicker] = useState(false)
 
   const deps = (task.deps ?? []).map(id => allTasks.find(t => t.id === id)).filter(Boolean)
   const blockers = allTasks.filter(t => (t.deps ?? []).includes(task.id))
+  const forbidden = successors(allTasks,task.id)
   const depCandidates = allTasks.filter(t =>
-    t.id !== task.id &&
+    !forbidden.has(t.id) &&
     !(task.deps ?? []).includes(t.id) &&
     (!depSearch || t.title.toLowerCase().includes(depSearch.toLowerCase()))
   ).slice(0, 8)
-  const addDep    = (depId) => { onUpd(task.id, { deps: [...(task.deps ?? []), depId] }); setDepSearch(''); setShowDepPicker(false) }
-  const removeDep = (depId) => onUpd(task.id, { deps: (task.deps ?? []).filter(id => id !== depId) })
+  const [depBusy,setDepBusy] = useState(false)
+  const [depError,setDepError] = useState('')
+  async function saveDeps(next) {
+    if (depBusy || readOnly) return
+    setDepBusy(true)
+    setDepError('')
+    setShowDepPicker(false)
+    let code = 'UNKNOWN'
+    try {
+      const ok = await onUpd(task.id,{deps:next},error=>{
+        code = error?.code || error?.name || 'NETWORK'
+      })
+      if (ok === false) {
+        const reason = ['PGRST205','42P01','PGRST204','42703'].includes(code)
+          ? tr('Tabella o colonna non disponibile','Missing table or column')
+          : code === '42501' ? tr('Permessi insufficienti','Permission denied')
+          : tr('Salvataggio non confermato. Ricarica e verifica.','Save not confirmed. Reload and verify.')
+        setDepError(reason+' · task_dependencies · '+code)
+      } else setDepSearch('')
+    } finally { setDepBusy(false) }
+  }
+  const addDep = id => saveDeps([...(task.deps ?? []),id])
+  const removeDep = id => saveDeps((task.deps ?? []).filter(dep=>dep!==id))
 
   const whoArray = Array.isArray(task.who) ? task.who : task.who ? [task.who] : []
 
   return (
     <>
       {/* Meta */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '8px 14px', fontSize: 13, marginBottom: 20, alignItems: 'start' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'auto minmax(0,1fr)', gap: '8px 14px', fontSize: 13, marginBottom: 20, alignItems: 'start' }}>
         <span style={{ color: 'var(--tx3)' }}>{t.assigned}</span>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
           {whoArray.map(name => (
             <span key={name} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: 'var(--bg2)', padding: '2px 8px 2px 4px', borderRadius: 'var(--r1)', fontSize: 12 }}>
-              <Avatar name={name} size={16} />
+              <AvatarGroup names={[name]} size={24} />
               <span style={{ color: 'var(--tx2)' }}>{name}</span>
               <button onClick={() => onUpd(task.id, { who: whoArray.filter(n => n !== name) })}
                 disabled={readOnly}
@@ -64,16 +88,28 @@ export default function DetailTab({
           </select>
         </div>
 
-        <span style={{ color: 'var(--tx3)' }}>{t.startDate}</span>
-        <input type="date" value={task.startDate ?? ''} onChange={e => onUpd(task.id, { startDate: e.target.value || null })} disabled={readOnly}
-          style={{ fontSize: 13, padding: '4px 8px', width: 'auto', opacity: readOnly ? 0.5 : 1 }} />
-
         <span style={{ color: 'var(--tx3)' }}>{t.dueDate}</span>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <input type="date" value={task.due ?? ''} onChange={e => onUpd(task.id, { due: e.target.value || null })} disabled={readOnly}
+          <CommitDate value={task.due ?? ''} onChange={e => onUpd(task.id, { due: e.target.value || null })} disabled={readOnly}
             style={{ fontSize: 13, padding: '4px 8px', width: 'auto', color: ov ? 'var(--c-danger)' : 'var(--tx1)', opacity: readOnly ? 0.5 : 1 }} />
           {ov && <span style={{ fontSize: 13, color: 'var(--c-danger)' }}>⚠</span>}
         </div>
+
+        <span style={{ color: 'var(--tx3)' }}>Team</span>
+        <select value={task.teamId ?? ''} disabled={readOnly} onChange={e=>onUpd(task.id,{teamId:e.target.value || null})}>
+          <option value="">—</option>
+          {orgPartners.filter(p=>p.isActive && p.type==='team').map(p=><option key={p.id} value={p.id}>{p.name}</option>)}
+        </select>
+      </div>
+      <div style={sectionTitle}>{t.description}</div>
+      <div className="tf-description" data-placeholder={t.addDesc} contentEditable={!readOnly} suppressContentEditableWarning
+        onBlur={e=>{const desc=e.currentTarget.innerText.trimEnd();if(desc!==(task.desc||''))onUpd(task.id,{desc})}}>{task.desc||''}</div>
+      <details className="tf-advanced"><summary>{tr('Proprietà avanzate','Advanced properties')}</summary>
+        <fieldset disabled={readOnly}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '8px 14px', fontSize: 13, marginBottom: 20, alignItems: 'start' }}>
+        <span style={{ color: 'var(--tx3)' }}>{t.startDate}</span>
+        <CommitDate value={task.startDate ?? ''} onChange={e => onUpd(task.id, { startDate: e.target.value || null })} disabled={readOnly}
+          style={{ fontSize: 13, padding: '4px 8px', width: 'auto', opacity: readOnly ? 0.5 : 1 }} />
 
         <span style={{ color: 'var(--tx3)' }}>{t.recurrence}</span>
         <select value={task.recurrence ?? 'none'} onChange={e => onUpd(task.id, { recurrence: e.target.value === 'none' ? null : e.target.value })} disabled={readOnly}
@@ -95,11 +131,21 @@ export default function DetailTab({
           </select>
         </>}
 
-        <span style={{ color: 'var(--tx3)' }}>{t.partnerTeam ?? 'Partner/Team'}</span>
-        <select value={task.partnerId ?? ''} onChange={e => onUpd(task.id, { partnerId: e.target.value || null })} disabled={readOnly}
+        <span style={{color:'var(--tx3)'}}>Partner</span>
+        <select value={task.partnerId || (proj && !proj.simpleMode && task.customValues?.__internalPartner ? 'org' : '')} onChange={e => {
+          const value = e.target.value
+          const patch = {partnerId:value==='org' ? null : value || null}
+          if (value==='org' || task.customValues?.__internalPartner) {
+            patch.customValues = {...task.customValues}
+            if (value==='org') patch.customValues.__internalPartner = true
+            else delete patch.customValues.__internalPartner
+          }
+          onUpd(task.id,patch)
+        }} disabled={readOnly}
           style={{ fontSize: 13, padding: '4px 8px', borderRadius: 'var(--r1)', border: '1px solid var(--bd3)', background: 'transparent', color: 'var(--tx2)', opacity: readOnly ? 0.5 : 1 }}>
           <option value="">{t.noPartner ?? '—'}</option>
-          {orgPartners.filter(p => p.isActive).map(p => (
+          {proj && !proj.simpleMode && <option value="org">{t.wpInternal}</option>}
+          {orgPartners.filter(p => p.isActive && p.type !== 'team').map(p => (
             <option key={p.id} value={p.id}>{p.name}</option>
           ))}
         </select>
@@ -134,6 +180,7 @@ export default function DetailTab({
       <div style={{ marginBottom: 20 }}>
         <div style={{ ...sectionTitle, marginBottom: 8 }}>{t.dependencies}</div>
 
+        {depError && <p role="alert" style={{color:'var(--c-danger)',fontSize:13}}>{depError}</p>}
         {deps.length > 0 && (
           <div style={{ marginBottom: 6 }}>
             <div style={{ fontSize: 12, color: 'var(--tx3)', marginBottom: 4 }}>{t.waitingOn}</div>
@@ -146,7 +193,7 @@ export default function DetailTab({
                   <span style={{ flex: 1, fontSize: 13, color: dep.done ? 'var(--tx3)' : 'var(--tx1)', textDecoration: dep.done ? 'line-through' : 'none', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                     {dep.title}
                   </span>
-                  <button onClick={() => removeDep(dep.id)} style={{ border: 'none', background: 'transparent', color: 'var(--tx3)', cursor: 'pointer', fontSize: 14, padding: '2px 4px', lineHeight: 1 }}>✕</button>
+                  <button type="button" disabled={depBusy} onClick={() => removeDep(dep.id)} style={{ border: 'none', background: 'transparent', color: 'var(--tx3)', cursor: 'pointer', fontSize: 14, padding: '2px 4px', lineHeight: 1 }}>✕</button>
                 </div>
               )
             })}
@@ -166,12 +213,12 @@ export default function DetailTab({
         )}
 
         <div style={{ position: 'relative', marginTop: 6 }}>
-          <input value={depSearch}
+          <input disabled={depBusy} value={depSearch}
             onChange={e => { setDepSearch(e.target.value); setShowDepPicker(true) }}
             onFocus={() => setShowDepPicker(true)}
             placeholder={t.addDep}
             style={{ width: '100%', fontSize: 13 }} />
-          {showDepPicker && depSearch && (
+          {showDepPicker && (
             <div style={{ position: 'absolute', left: 0, right: 0, top: '100%', marginTop: 4, background: 'var(--bg1)', border: '1px solid var(--bd2)', borderRadius: 'var(--r1)', boxShadow: 'var(--shadow-md)', zIndex: 10, maxHeight: 200, overflow: 'auto' }}>
               {depCandidates.length === 0 && <div style={{ padding: '8px 12px', fontSize: 12, color: 'var(--tx3)' }}>{t.noTasks('')}</div>}
               {depCandidates.map(c => {
@@ -194,15 +241,9 @@ export default function DetailTab({
         )}
       </div>
 
-      {/* Description */}
-      <div style={{ marginBottom: 20 }}>
-        <div style={{ ...sectionTitle, marginBottom: 6 }}>{t.description}</div>
-        <div contentEditable={!readOnly} suppressContentEditableWarning
-          style={{ fontSize: 14, color: task.desc ? 'var(--tx2)' : 'var(--tx3)', outline: 'none', lineHeight: 1.65, minHeight: 32, opacity: readOnly ? 0.7 : 1 }}
-          onBlur={e => onUpd(task.id, { desc: e.target.innerText })}>
-          {task.desc || t.addDesc}
-        </div>
-      </div>
+          {children}
+        </fieldset>
+      </details>
     </>
   )
 }

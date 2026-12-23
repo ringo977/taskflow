@@ -1,15 +1,9 @@
-/**
- * DeadlinesCockpit — at-a-glance supervision panel showing upcoming
- * milestones, upcoming deliverables, overdue tasks, ownerless tasks,
- * and delayed deliverables.
- *
- * Relies on shared selectors (Phase 0) for task-level data and
- * useDeliverables (Phase 1) for deliverable-level data.
- */
-import { useState, useMemo } from 'react'
+import { localToday, addDays } from '@/views/timeline/timelineUtils'
+import { deadlineRows } from '@/views/PlanDeadlines'
+import { useState } from 'react'
 import { useLang } from '@/i18n'
 import { fmtDate } from '@/utils/format'
-import { isOverdue } from '@/utils/filters'
+
 import {
   filterOverdue,
   filterOwnerless,
@@ -60,43 +54,26 @@ function ItemRow({ label, sub, color, onClick }) {
 }
 
 // ── Main component ─────────────────────────────────────────────────
-export default function DeadlinesCockpit({ tasks, deliverables, onOpenTask, lang }) {
+export default function DeadlinesCockpit({ milestones=[], workpackages=[], onPlanTab, tasks, deliverables, onOpenTask, lang }) {
   const t = useLang()
   const [window, setWindow] = useState(14)
 
-  const today = useMemo(() => new Date().toISOString().slice(0, 10), [])
-  const horizon = useMemo(() => {
-    const d = new Date()
-    d.setDate(d.getDate() + window)
-    return d.toISOString().slice(0, 10)
-  }, [window])
-
-  // ── Task-level data (shared selectors) ───────────────
-  const overdueTasks = useMemo(() => filterOverdue(tasks), [tasks])
-  const ownerlessTasks = useMemo(() => filterOwnerless(tasks), [tasks])
-
-  // ── Deliverable-level data ───────────────────────────
-  const upcomingDeliverables = useMemo(
-    () => deliverables
-      .filter(d => d.status !== 'accepted' && d.dueDate && d.dueDate >= today && d.dueDate <= horizon)
-      .sort((a, b) => a.dueDate.localeCompare(b.dueDate)),
-    [deliverables, today, horizon],
-  )
-
-  const delayedDeliverables = useMemo(
-    () => deliverables.filter(d => d.status === 'delayed' || (d.status !== 'accepted' && d.dueDate && isOverdue(d.dueDate))),
-    [deliverables],
-  )
-
-  // Milestones = tasks linked to a structured milestone
-  const upcomingMilestones = useMemo(
-    () => tasks
-      .filter(t => t.milestoneId && !t.done && t.due && t.due >= today && t.due <= horizon)
-      .sort((a, b) => a.due.localeCompare(b.due))
-      .slice(0, 15),
-    [tasks, today, horizon],
-  )
-
+  const today = localToday()
+  const horizon = addDays(today,window)
+  const overdueTasks = filterOverdue(tasks)
+  const ownerlessTasks = filterOwnerless(tasks)
+  const open = new Set(tasks.filter(x=>!x.done).map(x=>x.id))
+  const blocked = tasks.filter(x=>!x.done && x.deps?.some(id=>open.has(id)))
+  const lateWps = workpackages.filter(w=>w.isActive && w.status!=='complete' &&
+    (w.status==='delayed' || (w.dueDate && w.dueDate<today)))
+  const deadlines = deadlineRows(milestones,deliverables,today).filter(r=>!r.closed)
+  const delayed = r=>r.late || ['delayed','missed'].includes(r.item.status)
+  const upcoming = tab=>deadlines.filter(r=>r.tab===tab && !delayed(r) && r.date && r.date<=horizon).map(r=>r.item)
+  const upcomingMilestones = upcoming('ms')
+  const upcomingDeliverables = upcoming('del')
+  const delayedDeliverables = deadlines.filter(r=>r.tab==='del' && delayed(r)).map(r=>r.item)
+  const missed = deadlines.filter(r=>r.tab==='ms' && delayed(r)).map(r=>r.item)
+  const tr = (it,en)=>lang==='it'?it:en
   const noItems = t.supNoItems
 
   return (
@@ -122,22 +99,22 @@ export default function DeadlinesCockpit({ tasks, deliverables, onOpenTask, lang
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: 12 }}>
 
         {/* Upcoming milestones */}
-        <CockpitCard testId="card-milestones" title={t.supMilestonesUpcoming} count={upcomingMilestones.length} color="var(--c-purple)">
+        <CockpitCard testId="card-milestones" title={t.supMilestonesUpcoming} count={upcomingMilestones.length} color="var(--c-brand)">
           {upcomingMilestones.length === 0
             ? <span style={{ fontSize: 12, color: 'var(--tx3)' }}>{noItems}</span>
             : upcomingMilestones.map(m => (
-              <ItemRow key={m.id} label={m.title} sub={fmtDate(m.due, lang)}
-                color="var(--c-purple)" onClick={() => onOpenTask?.(m.id)} />
+              <ItemRow key={m.id} label={[m.code,m.name].filter(Boolean).join(' · ')} sub={fmtDate(m.targetDate, lang)}
+                color="var(--c-brand)" onClick={() => onPlanTab?.('ms')} />
             ))}
         </CockpitCard>
 
         {/* Upcoming deliverables */}
-        <CockpitCard testId="card-deliverables-upcoming" title={t.supDeliverablesUpcoming} count={upcomingDeliverables.length} color="var(--c-brand)">
+        <CockpitCard testId="card-deliverables-upcoming" title={t.supDeliverablesUpcoming} count={upcomingDeliverables.length} color="var(--c-purple)">
           {upcomingDeliverables.length === 0
             ? <span style={{ fontSize: 12, color: 'var(--tx3)' }}>{noItems}</span>
             : upcomingDeliverables.map(d => (
-              <ItemRow key={d.id} label={`${d.code} — ${d.title}`} sub={fmtDate(d.dueDate, lang)}
-                color="var(--c-brand)" />
+              <ItemRow onClick={()=>onPlanTab?.('del')} key={d.id} label={`${d.code}${d.sequenceCode ? ` · ${d.sequenceCode}` : ''} — ${d.title}`} sub={fmtDate(d.dueDate, lang)}
+                color="var(--c-purple)" />
             ))}
         </CockpitCard>
 
@@ -166,12 +143,28 @@ export default function DeadlinesCockpit({ tasks, deliverables, onOpenTask, lang
           {delayedDeliverables.length === 0
             ? <span style={{ fontSize: 12, color: 'var(--tx3)' }}>{noItems}</span>
             : delayedDeliverables.map(d => (
-              <ItemRow key={d.id} label={`${d.code} — ${d.title}`}
+              <ItemRow onClick={()=>onPlanTab?.('del')} key={d.id} label={`${d.code}${d.sequenceCode ? ` · ${d.sequenceCode}` : ''} — ${d.title}`}
                 sub={d.dueDate ? fmtDate(d.dueDate, lang) : '—'}
                 color="var(--c-danger)" />
             ))}
         </CockpitCard>
 
+        {[
+          ['ms',tr('Milestone scadute','Overdue milestones'),missed],
+          ['wp',tr('WP in ritardo','Delayed WPs'),lateWps],
+          ['blocked',tr('Attività bloccate','Blocked tasks'),blocked]
+        ].map(([key,title,rows])=>(
+          <CockpitCard key={key} testId={'card-'+key} title={title} count={rows.length}
+            color={key==='blocked'?'var(--c-warning)':'var(--c-danger)'}>
+            {!rows.length && <span style={{fontSize:12,color:'var(--tx3)'}}>{noItems}</span>}
+            {rows.map(x=>{
+              const date = x.targetDate || x.dueDate || x.due
+              return <ItemRow key={x.id} label={x.title || [x.code,x.name].filter(Boolean).join(' · ')}
+                sub={date ? fmtDate(date,lang) : '—'}
+                onClick={()=>key==='blocked'?onOpenTask?.(x.id):onPlanTab?.(key)}/>
+            })}
+          </CockpitCard>
+        ))}
       </div>
     </div>
   )

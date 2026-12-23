@@ -1,8 +1,10 @@
+import ConfirmModal from '@/components/ConfirmModal'
 import { useState, useRef } from 'react'
 import { uploadAttachment, deleteAttachment, getAttachmentUrl } from '@/lib/db'
 import { useToast } from '@/context/ToastCtx'
 
 export default function AttachmentsSection({ task, orgId, onUpd, sectionTitle, t, readOnly }) {
+  const [removing,setRemoving]=useState(null)
   const fileRef = useRef(null)
   const [uploading, setUploading] = useState(false)
   const attachments = task.attachments ?? []
@@ -20,7 +22,7 @@ export default function AttachmentsSection({ task, orgId, onUpd, sectionTitle, t
 
   const handleFiles = async (e) => {
     const files = Array.from(e.target.files ?? [])
-    if (!files.length) return
+    if (readOnly || uploading || !files.length) return
     setUploading(true)
     try {
       // A failed upload is reported and NOT added to the task: never persist
@@ -35,7 +37,7 @@ export default function AttachmentsSection({ task, orgId, onUpd, sectionTitle, t
         }
       }))
       const newAttachments = results.filter(Boolean)
-      if (newAttachments.length > 0) onUpd(task.id, { attachments: [...attachments, ...newAttachments] })
+      if (newAttachments.length > 0) await onUpd(task.id, { attachments: [...attachments, ...newAttachments] })
     } finally { setUploading(false) }
     e.target.value = ''
   }
@@ -82,7 +84,11 @@ export default function AttachmentsSection({ task, orgId, onUpd, sectionTitle, t
   }
 
   return (
-    <div style={{ marginBottom: 20 }}>
+    <div className="tf-drop" style={{ marginBottom: 20 }}
+      onDragOver={e=>{e.preventDefault();if(!readOnly)e.currentTarget.dataset.over='yes'}}
+      onDragLeave={e=>delete e.currentTarget.dataset.over}
+      onDrop={e=>{e.preventDefault();e.stopPropagation();delete e.currentTarget.dataset.over
+        handleFiles({target:{files:e.dataTransfer.files}})}}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
         <div style={sectionTitle}>{t.attachments}{attachments.length > 0 ? ` (${attachments.length})` : ''}</div>
         <button onClick={() => fileRef.current?.click()} disabled={uploading || readOnly}
@@ -92,8 +98,10 @@ export default function AttachmentsSection({ task, orgId, onUpd, sectionTitle, t
         <input ref={fileRef} type="file" multiple onChange={handleFiles} style={{ display: 'none' }} />
       </div>
 
-      {attachments.length === 0 && <div style={{ fontSize: 12, color: 'var(--tx3)' }}>{t.noAttachments}</div>}
+      {attachments.length === 0 && <div style={{ fontSize: 12, color: 'var(--tx3)' }}>{readOnly?t.noAttachments:t.dropFiles}</div>}
 
+      {removing&&!readOnly&&<ConfirmModal message={t.delete+' «'+removing.name+'»?'} confirmLabel={t.delete}
+        onCancel={()=>setRemoving(null)} onConfirm={()=>{setRemoving(null);removeAtt(removing.id)}}/>}
       {attachments.map(att => (
         <div key={att.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 0', borderBottom: '1px solid var(--bd3)' }}>
           <span style={{ fontSize: 16, flexShrink: 0 }}>{iconForType(att.type)}</span>
@@ -105,7 +113,7 @@ export default function AttachmentsSection({ task, orgId, onUpd, sectionTitle, t
             <button onClick={e => { e.stopPropagation(); openAtt(att) }} aria-label={`${t.download ?? 'Download'} ${att.name}`} title={t.download ?? 'Download'}
               style={{ border: 'none', background: 'transparent', color: 'var(--tx-info)', cursor: 'pointer', fontSize: 14, padding: '4px 8px', lineHeight: 1, flexShrink: 0 }}>↓</button>
           )}
-          <button onClick={() => removeAtt(att.id)} disabled={readOnly} aria-label={`${t.delete ?? 'Delete'} ${att.name}`} style={{ border: 'none', background: 'transparent', color: 'var(--tx3)', cursor: 'pointer', fontSize: 14, padding: '2px 4px', lineHeight: 1, flexShrink: 0 }}>✕</button>
+          <button onClick={() => setRemoving(att)} disabled={readOnly || uploading} aria-label={`${t.delete ?? 'Delete'} ${att.name}`} style={{ border: 'none', background: 'transparent', color: 'var(--tx3)', cursor: 'pointer', fontSize: 14, padding: '2px 4px', lineHeight: 1, flexShrink: 0 }}>✕</button>
         </div>
       ))}
     </div>

@@ -1,3 +1,4 @@
+import { EMPTY_FILTERS } from '@/constants'
 import { lazy, Suspense, useState as useLocalState } from 'react'
 import { logger } from '@/utils/logger'
 import { LangCtx, translations } from '@/i18n'
@@ -21,7 +22,7 @@ import ModalLayer from '@/layout/ModalLayer'
 // Contexts
 import { OrgUsersProvider } from '@/context/OrgUsersCtx'
 import { ToastProvider, useToast } from '@/context/ToastCtx'
-import { InboxProvider, useInbox } from '@/context/InboxCtx'
+import { InboxProvider } from '@/context/InboxCtx'
 import { UndoProvider, useUndo } from '@/context/UndoCtx'
 
 // Lazy: context sidebar (needs projects/portfolios loaded)
@@ -44,7 +45,9 @@ export default function AppWrapper() {
 // ── App (thin orchestrator) ──────────────────────────────────
 function App() {
   const toast = useToast()
-  const inbox = useInbox()
+  const [inbox] = useLocalState(() => ({
+    push: () => window.dispatchEvent(new Event('taskflow:refresh-inbox')),
+  }))
   const { pushUndo } = useUndo()
 
   // ── Bootstrap: auth, orgs, data, settings ──────────────────
@@ -79,6 +82,7 @@ function App() {
   const proj = projs.find(p => p.id === pid)
   const pSecs = secs[pid] ?? ['To Do', 'In Progress', 'Done']
   const pTasks = tasks.filter(t => t.pid === pid)
+  const [panelWidth,setPanelWidth]=useLocalState(680)
   const selTask = tasks.find(t => t.id === ui.selId)
 
   // Shared UI bag for child components
@@ -95,15 +99,21 @@ function App() {
         setNeedsMfa(false)
       }}>
 
-    <InboxProvider orgId={activeOrgId}>
-    <OrgUsersProvider orgId={activeOrgId}>
+    <OrgUsersProvider key={activeOrgId} orgId={activeOrgId}>
+    <InboxProvider key={activeOrgId+user?.id} orgId={activeOrgId} userId={user?.id} tasks={tasks} lang={lang}>
     <LangCtx.Provider value={lang}>
-      <div className="app-shell">
+      <div className="app-shell" style={{'--detail-width':panelWidth+'px'}} data-split={selTask && (nav==='mytasks'||nav==='home'||nav==='projects')?'yes':'no'}>
 
         {/* ── Sidebar: navigation + project list (drawer on phones) ── */}
         <div className={`app-sidebar${mobileSidebar ? ' open' : ''}`}>
           <Sidebar dbStatus={dbStatus}
-            active={nav} onNav={(n) => {
+            taskScope={ui.taskScope} onScope={key => {
+              goNav('mytasks')
+              if (key.startsWith('team:')) ui.setFilters(EMPTY_FILTERS)
+              ui.setTaskScope(key)
+              setMobileSidebar(false)
+            }}
+            projectSelected={!!proj} active={nav} onNav={(n) => {
               // "Projects" with nothing selected would render an empty project: open the first one
               if (n === 'projects' && !proj && projs[0]) selProj(projs[0].id)
               else goNav(n)
@@ -138,7 +148,7 @@ function App() {
           />
 
           {/* ── Modals & overlays ────────────────────────── */}
-          <ModalLayer
+          <ModalLayer width={panelWidth} resize={setPanelWidth}
             selTask={selTask} tasks={tasks} projs={projs} ports={ports} pSecs={pSecs} proj={proj}
             user={user} activeOrgId={activeOrgId} myProjectRoles={myProjectRoles} lang={lang}
             actions={actions} ui={uiBag}
@@ -149,15 +159,20 @@ function App() {
         <MobileNav active={nav} menuOpen={mobileSidebar}
           onNav={(n) => { goNav(n); setMobileSidebar(false) }}
           onMenu={() => setMobileSidebar(v => !v)}
-          onAdd={() => {
+          onAdd={nav==='mytasks' && ui.taskScope==='preview' ? null : () => {
             setMobileSidebar(false)
+            if (nav==='mytasks') {
+              const field=document.querySelector('.tf-entry input[name="title"]')
+              if(field){field.scrollIntoView({block:'center'});field.focus()}
+              return
+            }
             if (!proj && projs[0]) ui.setPid(projs[0].id)
             ui.setAddDue(''); ui.setShowAdd(true)
           }} />
       </div>
     </LangCtx.Provider>
-    </OrgUsersProvider>
     </InboxProvider>
+    </OrgUsersProvider>
     </AuthGate>
   )
 }

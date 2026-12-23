@@ -1,0 +1,29 @@
+.gs {padding:20px;overflow:auto;font-size:13px}
+.gs header {display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-bottom:12px}
+.gs p {margin:10px 0}
+.gs button,.gs header input {padding:7px 10px}
+.gs button:enabled {background:var(--c-brand);color:white}
+.gs .gridScroll {overflow:auto;max-height:68vh}
+.gs table {border-spacing:0;border-collapse:separate;background:var(--bg1)}
+.gs th,.gs td {padding:6px;min-width:57px;text-align:center;border-bottom:1px solid #8997aa30}
+.gs th:first-child {text-align:left;position:sticky;left:0;min-width:210px;max-width:250px;z-index:1;background:var(--bg1)}
+.gs td input {width:52px;padding:5px 2px;text-align:center;color:var(--c-brand)}
+.gs .off {background:#dcecff;color:#1b4468}
+.gs .band>*,.gs .band th:first-child {background:#e8effb;color:#184da5;font-weight:bold}
+.gs .band .excess {background:#ffdfcd;color:#942d0e}
+.gs thead,.gs tfoot {position:sticky;z-index:2;background:var(--bg1)}
+.gs thead {top:0}
+.gs tfoot {bottom:0}
+.gs button.fold {background:transparent;color:inherit;text-align:left;padding:4px 2px;white-space:normal;overflow-wrap:anywhere;border:0}
+.gs button.send {padding:3px 6px;font-size:11px;margin-left:4px}
+.gs.compact .gridScroll {max-height:none;overflow:visible}
+.gs.compact table {width:100%;table-layout:fixed;margin-bottom:16px;font-size:12px}
+.gs.compact table :is(td,th) {min-width:0;padding:4px 1px;overflow-wrap:anywhere}
+.gs.compact table th:first-child {position:static;padding-left:4px}
+.gs.compact td input {box-sizing:border-box;width:100%;min-width:0;padding:4px 0;font-size:12px}
+.gs.compact td input:focus {position:relative;z-index:3;min-width:48px}
+.gs.compact tfoot {position:static}
+.gs .sheetModes {display:inline-flex;gap:4px}
+.gs .sheetModes button:enabled {border:1px solid var(--c-brand)}
+.gs .sheetModes button[aria-pressed="false"] {background:var(--bg1);color:var(--tx1);border-color:var(--bd,#a1aab8)}
+.gs .sheetModes button[aria-pressed="true"] {font-weight:600;background:var(--c-brand);color:white}

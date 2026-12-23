@@ -43,6 +43,7 @@ export default function TimeTracker({ task, currentUser, onUpd, sectionTitle }) 
     const durationMin = Math.max(1, Math.round(elapsed / 60))
     const entry = {
       id: `te_${Date.now()}`,
+      userId: currentUser?.id,
       who: currentUser?.name ?? 'User',
       start: new Date(running.startedAt).toISOString(),
       end: new Date().toISOString(),
@@ -61,6 +62,7 @@ export default function TimeTracker({ task, currentUser, onUpd, sectionTitle }) 
     if (total <= 0) return
     const entry = {
       id: `te_${Date.now()}`,
+      userId: currentUser?.id,
       who: currentUser?.name ?? 'User',
       start: new Date().toISOString(),
       end: new Date().toISOString(),

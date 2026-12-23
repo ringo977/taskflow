@@ -57,11 +57,13 @@ export function useAppActions({
     onWpStatusChange, onMsStatusChange,
   })
 
-  const updTask = (id, patch) => {
+  const updTask = async (id, patch, reportFailure) => {
     const prev = tasks.find(t => t.id === id)
-    rawUpdTask(id, patch)
+    const saved=await rawUpdTask(id, patch, reportFailure)
+    if(saved===false)return false
     try { if (prev) evaluateTaskChange(id, patch, prev) }
     catch (e) { log.error('updTask rule eval failed:', e) }
+    return true
   }
   const moveTask = (id, sec) => {
     const prev = tasks.find(t => t.id === id)

@@ -115,6 +115,12 @@ describe('TaskUpsertSchema', () => {
 // ── TaskPatchSchema ────────────────────────────────────────────
 
 describe('TaskPatchSchema', () => {
+  it('preserves omitted dates and supports explicit clearing', () => {
+    const status = validate(TaskPatchSchema, { done: false, inProgress: true })
+    expect(status).not.toHaveProperty('due')
+    expect(status).not.toHaveProperty('startDate')
+    expect(validate(TaskPatchSchema, { due: '', startDate: null })).toMatchObject({ due: null, startDate: null })
+  })
   it('accepts partial updates', () => {
     const p = validate(TaskPatchSchema, { done: true })
     expect(p.done).toBe(true)

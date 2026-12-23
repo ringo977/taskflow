@@ -13,23 +13,16 @@ import DetailTab from './taskpanel/DetailTab'
 import ActivityTab from './taskpanel/ActivityTab'
 import FilesTimeTab from './taskpanel/FilesTimeTab'
 
-/**
- * TaskPanel — detail drawer for a single task.
- *
- * Composition shell around three sibling tab components. This parent
- * owns only the header chrome (project chip, status flags, close, ⋯
- * overflow menu), the pinned title + tab switcher, and the scrollable
- * content area that renders the active tab.
- *
- * F3.5a extracted the three tabs into src/pages/taskpanel/.
- * F3.5b adds the visible tab switcher, sticky title/tabs, and a ⋯
- * menu that houses the delete action (previously inline at bottom).
- */
-export default function TaskPanel({ task, projects, allTasks = [], currentUser, orgId, myProjectRoles = {}, onClose, onUpd, onDelete, lang }) {
+import {lane,statePatch} from '@/utils/teamBoard'
+import './taskpanel/detail.css'
+
+export default function TaskPanel({ task, projects, allTasks = [], currentUser, orgId, myProjectRoles = {}, onClose, onUpd:persist, onDelete, lang }) {
   const t = useLang()
   const orgUsers = useOrgUsers()
   const [confirmDel, setConfirmDel] = useState(false)
-  const [tab, setTab] = useState('details')
+  const [status,setStatus]=useState('')
+  const saves=useRef({count:0,failed:false})
+  const tr=(it,en)=>lang==='it'?it:en
   const [menuOpen, setMenuOpen] = useState(false)
   const menuRef = useRef(null)
   const { orgPartners } = usePartners(orgId, task?.pid)
@@ -37,7 +30,7 @@ export default function TaskPanel({ task, projects, allTasks = [], currentUser, 
   const { milestones } = useMilestones(orgId, task?.pid)
 
   const proj = projects.find(p => p.id === task.pid)
-  const me = orgUsers.find(u => u.email === currentUser?.email)
+  const me = orgUsers.find(u => u.id === currentUser?.id) ?? orgUsers.find(u=>u.email && u.email===currentUser?.email)
   const isAdmin = me?.role === 'admin'
   const isManager = me?.role === 'manager'
   const projectRole = getProjectRole(currentUser, proj, orgUsers, myProjectRoles)
@@ -45,7 +38,7 @@ export default function TaskPanel({ task, projects, allTasks = [], currentUser, 
   const ov = isOverdue(task.due) && !task.done
 
   const taskWp = task.workpackageId ? workpackages.find(w => w.id === task.workpackageId) : null
-  const readOnly = !canEditTaskInWp(projectRole, taskWp, me?.id)
+  const readOnly = (!!task.workpackageId && !taskWp) || !canEditTaskInWp(projectRole, taskWp, me?.id)
   const wpLocked = !readOnly ? false : canEditTasks(projectRole)
 
   const isBlocked = (task.deps ?? [])
@@ -67,18 +60,40 @@ export default function TaskPanel({ task, projects, allTasks = [], currentUser, 
 
   const sectionTitle = { fontSize: 13, fontWeight: 600, color: 'var(--tx2)' }
 
-  const TABS = [
-    ['details',   t.tabDetails   ?? 'Details'],
-    ['activity',  t.tabActivity  ?? 'Activity'],
-    ['filestime', t.tabFilesTime ?? 'Files & Time'],
-  ]
+  async function onUpd(id,patch,reportFailure){
+    if(readOnly || id!==task.id)return false
+    if('timeEntries' in patch || 'approval' in patch){
+      // Persist these panel fields in the existing task JSON without a schema change.
+      const values={...task.customValues}
+      if('timeEntries' in patch)values.__tfTimeEntries=patch.timeEntries
+      if('approval' in patch)values.__tfApproval=patch.approval
+      patch={...patch,customValues:values}
+    }
+    const queue=saves.current
+    if(!queue.count)queue.failed=false
+    queue.count++
+    setStatus(tr('Salvataggio…','Saving…'))
+    try{
+      const ok=await persist(id,patch,reportFailure)
+      if(ok===false)queue.failed=true
+      return ok
+    }catch(error){queue.failed=true;reportFailure?.(error);return false}
+    finally{
+      queue.count--
+      if(queue.count===0)setStatus(queue.failed?tr('Errore di salvataggio','Save failed'):tr('Salvato','Saved'))
+    }
+  }
 
-  const hasOverflow = canDelete && !!onDelete
+  const hasOverflow = !readOnly && canDelete && !!onDelete
 
   return (
     <div className="task-panel" style={{ width: '100%', background: 'var(--bg1)', display: 'flex', flexDirection: 'column', overflow: 'hidden', flex: 1 }}>
       {/* Header */}
       <div style={{ padding: '12px 16px 12px 24px', borderBottom: '1px solid var(--bd3)', display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+        <button className="tf-finish" aria-pressed={!!task.done} disabled={readOnly}
+          onClick={()=>onUpd(task.id,statePatch(task.done?'todo':'done'))}>
+          {task.done?tr('✓ Completata · Riapri','✓ Completed · Reopen'):tr('✓ Segna come completata','✓ Complete task')}</button>
+        <small role="status">{status}</small>
         {proj && (
           <div style={{ display: 'flex', alignItems: 'center', gap: 7, flex: 1, minWidth: 0 }}>
             <div style={{ width: 12, height: 12, borderRadius: 4, background: proj.color, flexShrink: 0 }} />
@@ -128,7 +143,7 @@ export default function TaskPanel({ task, projects, allTasks = [], currentUser, 
         <button onClick={onClose} aria-label="Close" style={{ background: 'transparent', border: 'none', fontSize: 18, cursor: 'pointer', color: 'var(--tx3)', width: 40, height: 40, padding: 0, lineHeight: 1, borderRadius: 'var(--r1)' }}>✕</button>
       </div>
 
-      {/* Pinned title + tab switcher (below header, above scroll) */}
+      {/* Keep title and completion controls visible while scrolling. */}
       <div style={{ padding: '18px 24px 0 24px', borderBottom: '1px solid var(--bd3)', background: 'var(--bg1)', flexShrink: 0 }}>
         {wpLocked && taskWp && (
           <div style={{ fontSize: 12, color: 'var(--c-warning)', background: 'var(--c-warning)11', border: '1px solid var(--c-warning)33', borderRadius: 'var(--r1)', padding: '6px 10px', marginBottom: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -136,48 +151,32 @@ export default function TaskPanel({ task, projects, allTasks = [], currentUser, 
           </div>
         )}
 
-        <div contentEditable={!readOnly} suppressContentEditableWarning
-          style={{ fontSize: 20, fontWeight: 700, color: 'var(--tx1)', marginBottom: 8, outline: 'none', lineHeight: 1.3, letterSpacing: '-0.015em' }}
-          onBlur={e => onUpd(task.id, { title: e.target.innerText.trim() })}>
-          {task.title}
-        </div>
-
-        <div role="tablist" aria-label={t.taskTabs ?? 'Task sections'} className="tabs" style={{ marginBottom: -1, marginLeft: -12 }}>
-          {TABS.map(([v, lb]) => (
-            <button key={v} role="tab" className="tab"
-              data-testid={`tab-task-${v}`}
-              aria-selected={tab === v}
-              onClick={() => setTab(v)}>
-              {lb}
-            </button>
-          ))}
-        </div>
+        <div className="tf-edit-title" contentEditable={!readOnly} suppressContentEditableWarning
+          onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();e.currentTarget.blur()}}}
+          onBlur={e=>{const title=e.currentTarget.innerText.trim()
+            if(!title||title.length>500)e.currentTarget.innerText=task.title
+            else if(title!==task.title)onUpd(task.id,{title})
+          }}>{task.title}</div>
       </div>
-
-      {/* Scrollable content area — renders only the active tab */}
-      <div style={{ flex: 1, overflow: 'auto', padding: '20px 24px' }}>
-        {tab === 'details' && (
-          <DetailTab
-            task={task} proj={proj} projects={projects} allTasks={allTasks}
-            orgUsers={orgUsers} orgPartners={orgPartners}
-            workpackages={workpackages} milestones={milestones}
-            onUpd={onUpd} readOnly={readOnly} ov={ov}
-            sectionTitle={sectionTitle} t={t}
-          />
-        )}
-        {tab === 'activity' && (
-          <ActivityTab
-            task={task} currentUser={currentUser} orgUsers={orgUsers}
-            onUpd={onUpd}
-            readOnly={readOnly} sectionTitle={sectionTitle} t={t} lang={lang}
-          />
-        )}
-        {tab === 'filestime' && (
-          <FilesTimeTab
-            task={task} currentUser={currentUser} orgId={orgId} onUpd={onUpd}
-            readOnly={readOnly} sectionTitle={sectionTitle} t={t}
-          />
-        )}
+      <div className="tf-scroll">
+        <div className="tf-properties">
+          <label>{tr('Stato','Status')}
+            <select disabled={readOnly} value={lane(task)} onChange={e=>onUpd(task.id,statePatch(e.target.value))}>
+              <option value="todo">{tr('Da fare','To do')}</option><option value="doing">{tr('In corso','In progress')}</option><option value="done">{tr('Completata','Completed')}</option>
+            </select>
+          </label>
+          <label>{tr('Priorità','Priority')}
+            <select disabled={readOnly} value={task.pri} onChange={e=>onUpd(task.id,{pri:e.target.value})}>
+              <option value="low">{tr('Bassa','Low')}</option><option value="medium">{tr('Media','Medium')}</option><option value="high">{tr('Alta','High')}</option>
+            </select>
+          </label>
+        </div>
+        <DetailTab {...{task,proj,projects,allTasks,orgUsers,orgPartners,workpackages,milestones,onUpd,readOnly,ov,sectionTitle,t,tr}}>
+          <FilesTimeTab {...{task,currentUser,orgId,onUpd,readOnly,sectionTitle,t}} advanced/>
+        </DetailTab>
+        <ActivityTab {...{task,orgPartners,currentUser,orgUsers,onUpd,readOnly,sectionTitle,t,lang}}>
+          <FilesTimeTab {...{task,currentUser,orgId,onUpd,readOnly,sectionTitle,t}}/>
+        </ActivityTab>
       </div>
 
       {confirmDel && (

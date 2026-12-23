@@ -11,6 +11,7 @@ export const tid = (page, id) => page.locator(`[data-testid="${id}"]`)
 // ── Sidebar navigation ─────────────────────────────────────────
 export const nav = {
   home:       (page) => tid(page, 'nav-home'),
+  dashboard:  (page) => tid(page, 'nav-reports'),
   projects:   (page) => tid(page, 'nav-projects'),
   portfolios: (page) => tid(page, 'nav-portfolios'),
   myTasks:    (page) => tid(page, 'nav-mytasks'),

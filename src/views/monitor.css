@@ -1,0 +1,26 @@
+.pm-title {display:block;font-size:14px;margin-bottom:8px}
+.pm-row {width:100%;display:flex;align-items:center;gap:8px;flex-wrap:wrap;text-align:left;background:transparent;color:var(--tx1);font:inherit;font-size:13px;border:0;border-bottom:1px solid var(--bd3);padding:10px 0}
+.pm-row:last-child {border-bottom:0}
+button.pm-row:hover {background:var(--bg2);cursor:pointer}
+.pm-row>span {flex:1 1 130px;overflow-wrap:anywhere}
+.pm-row progress {width:30%;height:9px;accent-color:var(--c-brand)}
+.pm-row small,.pm-title+small,.pm-caption {display:block;color:var(--tx3);font-size:12px;line-height:1.55}
+.pm-row .pm-late {color:var(--c-danger)}
+.pm-fold {border-radius:var(--r2);background:var(--bg1);border:1px solid var(--bd3)}
+.pm-fold summary {cursor:pointer;padding:15px 18px;font-weight:600;font-size:14px}
+.pm-fold[open] summary {color:var(--c-brand)}
+.pm-dates {display:flex;gap:14px;flex-wrap:wrap;margin-top:12px}
+.pm-dates label {display:grid;gap:5px;font-size:12px;color:var(--tx2)}
+.pm-dates input {padding:7px 10px}
+.tf-project-dashboard .dash-widgets>div {flex-grow:1;min-width:min(100%,345px);overflow-wrap:anywhere}
+.tf-project-dashboard .dash-widgets>div>div:last-child {max-height:430px;overflow:auto}
+
+.pm-row progress {appearance:none;border:0;border-radius:6px;overflow:hidden;background:var(--bg2);height:6px}
+.pm-row progress::-webkit-progress-bar {background:var(--bg2)}
+.pm-row progress::-webkit-progress-value {background:var(--c-brand);border-radius:6px}
+.pm-row progress::-moz-progress-bar {background:var(--c-brand);border-radius:6px}
+.tf-project-dashboard .dash-widgets {align-items:flex-start}
+.overview-layout .pm-body {padding:0 18px 14px}
+.overview-layout .pm-panel > div {border:0!important;box-shadow:none!important;padding:0 18px 14px!important}
+.overview-layout .pm-panel > div > div:first-child {justify-content:flex-end!important}
+.overview-layout .pm-fold > summary {overflow-wrap:anywhere}

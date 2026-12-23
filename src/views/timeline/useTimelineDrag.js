@@ -59,8 +59,11 @@ export function useTimelineDrag({ onUpd, dw }) {
     }
 
     if (ds.previewStart && ds.previewDue) {
+      const suppress = e => { e.preventDefault(); e.stopPropagation() }
+      document.addEventListener('click', suppress, true)
+      setTimeout(()=>document.removeEventListener('click', suppress, true),0)
       const patch = {}
-      if (ds.previewStart !== ds.origStartDate) patch.startDate = ds.previewStart
+      if (ds.previewStart !== ds.origStartDate || (ds.type === "resizeEnd" && ds.previewDue !== ds.origDue)) patch.startDate = ds.previewStart
       if (ds.previewDue !== ds.origDue) patch.due = ds.previewDue
       if (Object.keys(patch).length) onUpd(ds.taskId, patch)
     }
@@ -92,16 +95,16 @@ export function useTimelineDrag({ onUpd, dw }) {
     if (!onUpd) return 'pointer'
     const rect = barEl.getBoundingClientRect()
     const x = e.clientX - rect.left
-    if (x <= EDGE_ZONE) return 'col-resize'
-    if (x >= rect.width - EDGE_ZONE) return 'col-resize'
+    if (x <= Math.min(EDGE_ZONE,rect.width/4)) return 'col-resize'
+    if (x >= rect.width - Math.min(EDGE_ZONE,rect.width/4)) return 'col-resize'
     return 'grab'
   }, [onUpd])
 
   const getBarDragType = useCallback((e, barEl) => {
     const rect = barEl.getBoundingClientRect()
     const x = e.clientX - rect.left
-    if (x <= EDGE_ZONE) return 'resizeStart'
-    if (x >= rect.width - EDGE_ZONE) return 'resizeEnd'
+    if (x <= Math.min(EDGE_ZONE,rect.width/4)) return 'resizeStart'
+    if (x >= rect.width - Math.min(EDGE_ZONE,rect.width/4)) return 'resizeEnd'
     return 'move'
   }, [])
 

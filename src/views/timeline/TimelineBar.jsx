@@ -5,7 +5,7 @@ export default function TimelineBar({ task, proj, tasks, startStr, dw, dragState
   const p = proj
   const ov = isOverdue(task.due) && !task.done
   const hex = p?.color ?? '#888'
-  const isBlocked = (task.deps ?? []).some(depId => tasks.find(x => x.id === depId && !x.done))
+  const isBlocked = !task.done && (task.deps ?? []).some(depId => tasks.find(x => x.id === depId && !x.done))
   const isDragging = dragState?.taskId === task.id
 
   let barBg, barBorder
@@ -21,40 +21,20 @@ export default function TimelineBar({ task, proj, tasks, startStr, dw, dragState
 
   return (
     <div style={{ height: ROW_H, borderBottom: '1px solid var(--bd3)', position: 'relative' }}>
-      {task.milestoneId ? (
         <div
           onClick={() => { if (!isDragging) onOpen(task.id) }}
-          onMouseDown={(e) => handleBarMouseDown(e, task, 'move')}
-          onMouseEnter={(e) => showHover(task, e)}
-          onMouseLeave={hideHover}
-          style={{
-            position: 'absolute',
-            left: startPx + (dw / 2) - 10,
-            top: (ROW_H - 20) / 2,
-            width: 20, height: 20,
-            transform: 'rotate(45deg)',
-            background: task.done ? 'var(--tx3)' : hex,
-            border: `2px solid ${task.done ? 'var(--tx3)' : hex}`,
-            cursor: onUpd ? 'grab' : 'pointer',
-            opacity: isDragging ? 0.5 : 1,
-            zIndex: 2,
-          }}
-        />
-      ) : (
-        <div
-          onClick={() => { if (!isDragging) onOpen(task.id) }}
-          onMouseDown={(e) => handleBarMouseDown(e, task, getBarDragType(e, e.currentTarget))}
+          onMouseDown={(e) => onUpd && e.button===0 && handleBarMouseDown(e, task, getBarDragType(e, e.currentTarget))}
           onMouseMove={(e) => {
-            if (!dragState) e.currentTarget.style.cursor = getBarCursor(e, e.currentTarget)
+            if (!dragState) e.currentTarget.style.cursor = !onUpd ? "pointer" : getBarCursor(e, e.currentTarget)
           }}
           onMouseEnter={(e) => showHover(task, e)}
           onMouseLeave={hideHover}
           style={{
-            position: 'absolute', left: startPx + 2, top: (ROW_H - BAR_H) / 2,
-            width: barW - 4, height: BAR_H,
+            position: 'absolute', left: startPx + (dw<10?0:2), top: (ROW_H - BAR_H) / 2,
+            width: barW - (dw<10?0:4), height: BAR_H,
             borderRadius: 'var(--r1)', background: barBg,
             border: `1px ${isBlocked ? 'dashed' : 'solid'} ${barBorder}`,
-            display: 'flex', alignItems: 'center', padding: '0 8px', overflow: 'hidden',
+            display: 'flex', alignItems: 'center', padding: barW>32?'0 8px':0, overflow: 'hidden',
             opacity: isDragging ? 0.5 : 1,
             transition: isDragging ? 'none' : 'opacity 0.15s',
             userSelect: 'none',
@@ -64,7 +44,6 @@ export default function TimelineBar({ task, proj, tasks, startStr, dw, dragState
             {task.title}
           </span>
         </div>
-      )}
     </div>
   )
 }

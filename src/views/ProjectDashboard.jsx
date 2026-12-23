@@ -1,8 +1,11 @@
+import { canManageProject, getProjectRole } from '@/utils/permissions'
 import { useState, useMemo, useEffect } from 'react'
 import { useLang } from '@/i18n'
 import { useOrgUsers } from '@/context/OrgUsersCtx'
 import { isOverdue } from '@/utils/filters'
-import Avatar from '@/components/Avatar'
+import MonitorRows from './MonitorRows'
+import { projectMonitor } from '@/utils/projectMonitor'
+import { computeProjectHealth } from '@/utils/selectors'
 import { usePartners } from '@/hooks/usePartners'
 import { useWorkpackages } from '@/hooks/useWorkpackages'
 import { useMilestones } from '@/hooks/useMilestones'
@@ -39,8 +42,8 @@ export default function ProjectDashboard({
   currentUser: _currentUser, myProjectRoles: _myProjectRoles, orgId, onNavigate,
 }) {
   const t = useLang()
-  useOrgUsers() // keep hook call order stable
-  const { projectPartners } = usePartners(orgId, project?.id)
+  const users = useOrgUsers()
+  const { projectPartners, orgPartners } = usePartners(orgId, project?.id)
   const { workpackages } = useWorkpackages(orgId, project?.id)
   const { milestones } = useMilestones(orgId, project?.id)
 
@@ -71,7 +74,12 @@ export default function ProjectDashboard({
   const done   = pTasks.filter(tk => tk.done).length
   const pct    = pTasks.length ? Math.round(done / pTasks.length * 100) : 0
   const odCount = pTasks.filter(tk => !tk.done && isOverdue(tk.due)).length
-  const recent = useMemo(() => [...pTasks].sort((a, b) => (b.id > a.id ? 1 : -1)).slice(0, 6), [pTasks])
+  const monitor = useMemo(() => projectMonitor(pTasks, sections ?? []), [pTasks, sections])
+  const it = lang === 'it'
+  const health = proj && computeProjectHealth(pTasks, [proj])[0].health
+  const auto = health === 'critical' ? 'off_track' : health === 'warning' ? 'at_risk' : 'on_track'
+  const rule = it ? 'Quota di attività in ritardo sul totale. Oltre il 10% a rischio, oltre il 25% fuori rotta.'
+    : 'Overdue share of all tasks. Above 10% at risk, above 25% off track.'
 
   const statusLabels = { on_track: t.onTrack, at_risk: t.atRisk, off_track: t.offTrack }
   const curStatus = STATUS_CFG[proj?.statusLabel] ?? STATUS_CFG.on_track
@@ -86,8 +94,8 @@ export default function ProjectDashboard({
 
   const upcomingMs = useMemo(() =>
     milestones
-      .filter(m => m.isActive && m.status !== 'achieved')
-      .sort((a, b) => (a.dueDate ?? '').localeCompare(b.dueDate ?? ''))
+      .filter(m => m.isActive && !['achieved', 'missed'].includes(m.status))
+      .sort((a, b) => (a.targetDate || '9999').localeCompare(b.targetDate || '9999'))
       .slice(0, 3)
       .map(ms => {
         const msTasks = pTasks.filter(tk => tk.milestoneId === ms.id)
@@ -139,7 +147,7 @@ export default function ProjectDashboard({
       const doneByDate = pTasks.filter(tk => {
         if (!tk.done) return false
         const doneEntry = (tk.activity ?? []).findLast?.(a => a.field === 'done' && a.to === true)
-        const completedDate = doneEntry?.ts ? doneEntry.ts.slice(0, 10) : tk.due
+        const completedDate = doneEntry?.ts ? String(doneEntry.ts).slice(0, 10) : null
         return completedDate && completedDate <= ds
       }).length
       points.push({ date: label, remaining: total - doneByDate, ideal: Math.round(total * (1 - (30 - i) / 30)) })
@@ -163,6 +171,9 @@ export default function ProjectDashboard({
   const handleDragEnd = () => setDragIdx(null)
   const cycleSize = (wid) => setLayout(prev => prev.map(w => w.id === wid ? { ...w, size: w.size === 'half' ? 'full' : 'half' } : w))
   const toggleVis = (wid) => setLayout(prev => prev.map(w => w.id === wid ? { ...w, visible: !w.visible } : w))
+
+  const data = { ...monitor, activity: monitor.recent, wpProgress: wpStats, milestones: upcomingMs,
+    partners: partnerStats, statusDist, byPriority: priDist, burndown: pTasks }
 
   // ── Widget renderer ────────────────────────────────────────
   const renderWidget = (widgetId) => {
@@ -197,7 +208,7 @@ export default function ProjectDashboard({
                 <span style={{ fontSize: 16, flexShrink: 0 }}>◆</span>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontSize: 12, fontWeight: 500, color: 'var(--tx1)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{ms.code} {ms.name}</div>
-                  <div style={{ fontSize: 12, color: 'var(--tx3)', marginTop: 2 }}>{ms.dueDate ?? t.noDate ?? 'No date'} · {ms.done}/{ms.total} {t.completedLower ?? 'completed'}</div>
+                  <div style={{ fontSize: 12, color: 'var(--tx3)', marginTop: 2 }}>{ms.targetDate ? new Date(ms.targetDate+'T12:00:00').toLocaleDateString(it ? 'it-IT' : 'en-GB') : t.noDate ?? '—'} · {ms.done}/{ms.total} {t.completedLower ?? 'completed'}</div>
                 </div>
                 <div style={{ width: 40, height: 40, borderRadius: '50%', border: `3px solid ${ms.pct >= 100 ? 'var(--c-success)' : 'var(--c-brand)'}`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                   <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--tx2)' }}>{ms.pct}%</span>
@@ -223,41 +234,13 @@ export default function ProjectDashboard({
           ))}
         </>
       ) : <div style={{ fontSize: 12, color: 'var(--tx3)', fontStyle: 'italic' }}>{t.noPartners ?? 'No partners'}</div>
-      case 'activity': return (
-        <>
-          <span style={{ ...SECTION_TITLE, display: 'block', marginBottom: 12 }}>{t.recentActivity}</span>
-          {recent.length === 0 && <div style={{ fontSize: 12, color: 'var(--tx3)' }}>{t.noActivity}</div>}
-          {recent.map(task => {
-            // task.who may be undefined, a string, or an array of assignees
-            // (Supabase data shape varies). Show first assignee's avatar plus
-            // a "+N" overlay when the task has multiple people on it.
-            const whoArr = Array.isArray(task.who) ? task.who : task.who ? [task.who] : []
-            const who = whoArr[0]
-            const extra = whoArr.length - 1
-            return (
-              <div key={task.id} className="row-interactive" onClick={() => onOpen(task.id)}
-                style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 4px', borderBottom: '1px solid var(--bd3)', borderRadius: 'var(--r1)', cursor: 'pointer' }}>
-                <div style={{ width: 6, height: 6, borderRadius: '50%', background: task.done ? 'var(--c-success)' : proj.color, flexShrink: 0 }} />
-                <div style={{ position: 'relative', width: 18, height: 18, flexShrink: 0 }} title={whoArr.join(', ')}>
-                  {who ? <Avatar name={who} size={18} /> : <div style={{ width: 18, height: 18, borderRadius: '50%', background: 'var(--bg3)' }} />}
-                  {extra > 0 && (
-                    <span style={{
-                      position: 'absolute', top: -5, right: -8,
-                      minWidth: 14, height: 14, padding: '0 3px',
-                      border: '1px solid var(--bg1)', borderRadius: 7,
-                      background: 'var(--c-brand)', color: 'white',
-                      fontSize: 12, fontWeight: 600, lineHeight: 1,
-                      display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                    }}>+{extra}</span>
-                  )}
-                </div>
-                <span style={{ fontSize: 12, color: 'var(--tx2)', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{task.title}</span>
-                {task.done && <span style={{ fontSize: 12, color: 'var(--c-success)', flexShrink: 0 }}>✓</span>}
-              </div>
-            )
-          })}
-        </>
-      )
+      case 'activity':
+      case 'progress':
+      case 'overdue':
+      case 'upcoming':
+      case 'workload':
+        return <MonitorRows id={widgetId} rows={data[widgetId]} lang={lang} onOpen={onOpen}
+          users={users} partners={orgPartners} title={PROJECT_WIDGET_REGISTRY.find(w => w.id === widgetId).label[lang]} />
       case 'statusDist': return (
         <>
           <span style={{ ...SECTION_TITLE, display: 'block', marginBottom: 12 }}>{t.statusDistribution ?? 'Status distribution'}</span>
@@ -298,7 +281,7 @@ export default function ProjectDashboard({
         <>
           <span style={{ ...SECTION_TITLE, display: 'block', marginBottom: 12 }}>{t.burndown ?? 'Burndown'}</span>
           <div style={{ display: 'flex', gap: 4, height: 100, alignItems: 'flex-end', borderBottom: '1px solid var(--bd3)', paddingBottom: 4 }}>
-            {burndownData.filter((_, i) => i % 3 === 0).map((pt, i) => {
+            {burndownData.filter((_, i) => i % 3 === 0 || i === 29).map((pt, i) => {
               const maxVal = Math.max(...burndownData.map(p => p.remaining), 1)
               const h = Math.round((pt.remaining / maxVal) * 90)
               const idealH = Math.round((pt.ideal / maxVal) * 90)
@@ -329,16 +312,23 @@ export default function ProjectDashboard({
   if (!proj) return null
 
   return (
-    <div className="view-pad" style={{ flex: 1, overflow: 'auto', padding: '22px 26px' }}>
+    <div className="view-pad tf-project-dashboard" style={{ flex: 1, overflow: 'auto', padding: '22px 26px' }}>
       {/* ── Top: status + KPI row + customize ─────────────── */}
       <div style={{ display: 'flex', gap: 14, marginBottom: 18, flexWrap: 'wrap', alignItems: 'center' }}>
         {/* Status badge */}
         <div style={{ ...CARD, display: 'flex', alignItems: 'center', gap: 10, minWidth: 160 }}>
-          <div style={{ width: 10, height: 10, borderRadius: '50%', background: curStatus.color }} />
-          <select value={proj.statusLabel ?? 'on_track'} onChange={e => onUpdProj(proj.id, { statusLabel: e.target.value })}
+          <label><span className="pm-caption">{it ? 'Valutazione manuale' : 'Manual assessment'}</span>
+          <select disabled={!canManageProject(getProjectRole(_currentUser, proj, users, _myProjectRoles))} value={proj.statusLabel ?? 'on_track'} onChange={e => onUpdProj(proj.id, { statusLabel: e.target.value })}
             style={{ fontSize: 13, fontWeight: 500, border: 'none', background: 'transparent', color: curStatus.color, cursor: 'pointer', outline: 'none' }}>
             {Object.keys(STATUS_CFG).map(k => <option key={k} value={k}>{statusLabels[k]}</option>)}
           </select>
+          </label>
+        </div>
+        <div style={CARD} title={rule}>
+          <span className="pm-caption">{it ? 'Stato calcolato' : 'Calculated health'} ⓘ</span>
+          <strong style={{ color: pTasks.length ? STATUS_CFG[auto].color : 'var(--tx3)', fontSize: 14 }}>
+            {pTasks.length ? statusLabels[auto] : '—'}
+          </strong>
         </div>
 
         {/* Progress KPI */}
@@ -372,6 +362,8 @@ export default function ProjectDashboard({
       <div className="dash-widgets" style={{ display: 'flex', flexWrap: 'wrap', gap: 16 }}>
         {layout.map((widget, idx) => {
           const reg = PROJECT_WIDGET_REGISTRY.find(r => r.id === widget.id)
+          const empty = !data[widget.id]?.length
+          if (!reg || (!editing && (!widget.visible || empty))) return null
           const width = widget.size === 'full' ? '100%' : 'calc(50% - 8px)'
           return (
             <div key={widget.id}
@@ -387,22 +379,22 @@ export default function ProjectDashboard({
               }}>
               {/* Edit controls */}
               {editing && (
-                <div style={{ position: 'absolute', top: 4, right: 4, zIndex: 10, display: 'flex', gap: 4 }}>
-                  <button onClick={() => cycleSize(widget.id)} title="Resize"
+                <div style={{ position: 'absolute', top: 2, right: 4, zIndex: 10, display: 'flex', gap: 4 }}>
+                  <button onClick={() => cycleSize(widget.id)} title={it ? 'Ridimensiona' : 'Resize'}
                     style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: 'var(--tx3)', fontSize: 12, padding: 4 }}>
                     {widget.size === 'full' ? '◫' : '◫◫'}
                   </button>
-                  <button onClick={() => toggleVis(widget.id)} title={widget.visible ? 'Hide' : 'Show'}
+                  <button onClick={() => toggleVis(widget.id)} title={widget.visible ? (it ? 'Nascondi' : 'Hide') : (it ? 'Mostra' : 'Show')}
                     style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: widget.visible ? 'var(--tx2)' : 'var(--tx3)', fontSize: 13, padding: 4 }}>
                     {widget.visible ? '×' : '+'}
                   </button>
                 </div>
               )}
-              {widget.visible ? (
-                <div style={CARD}>{renderWidget(widget.id)}</div>
+              {widget.visible && !empty ? (
+                <div style={editing ? {...CARD, paddingTop: 36} : CARD}>{renderWidget(widget.id)}</div>
               ) : editing ? (
-                <div style={{ ...CARD, opacity: 0.5, textAlign: 'center', padding: 20, fontSize: 12, color: 'var(--tx3)' }}>
-                  {reg?.label[lang] ?? widget.id} ({t.hidden ?? 'hidden'})
+                <div style={{ ...CARD, opacity: 0.5, textAlign: 'center', padding: 30, fontSize: 12, color: 'var(--tx3)' }}>
+                  {reg?.label[lang] ?? widget.id} · {widget.visible ? (it ? 'Senza dati' : 'No data') : t.hidden ?? 'hidden'}
                 </div>
               ) : null}
             </div>

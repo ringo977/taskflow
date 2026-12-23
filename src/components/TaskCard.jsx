@@ -13,7 +13,7 @@ export default function TaskCard({ task, onOpen, onToggle, q, lang, blocked, wpC
   const doneSubs = subs.filter(s => s.done).length
   return (
     <div onClick={() => onOpen(task.id)}
-      className="row-interactive"
+      className="row-interactive tf-project-card" data-priority={task.pri} data-completed={task.done}
       style={{
         background: 'var(--bg1)',
         border: '1px solid var(--bd3)',
@@ -30,6 +30,7 @@ export default function TaskCard({ task, onOpen, onToggle, q, lang, blocked, wpC
           <div style={{ fontSize: 14, fontWeight: 500, lineHeight: 1.45, color: task.done ? 'var(--tx3)' : 'var(--tx1)', textDecoration: task.done ? 'line-through' : 'none' }}>
             {highlight(task.title, q)}
           </div>
+          {subs.length>0 && <progress className="tf-progress" max={subs.length} value={doneSubs} aria-label={lang==='it'?'Sottoattività':'Subtasks'}/>}
           {(task.tags ?? []).length > 0 && (
             <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginTop: 6 }}>
               {task.tags.map(tg => (
