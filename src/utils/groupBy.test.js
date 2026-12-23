@@ -27,7 +27,7 @@ const lookups = { sections, wpById, msById, partnerById, t }
 
 describe('GROUP_BY_OPTIONS', () => {
   it('exports 6 options', () => {
-    expect(GROUP_BY_OPTIONS).toEqual(['section', 'wp', 'milestone', 'assignee', 'priority', 'partner'])
+    expect(GROUP_BY_OPTIONS).toEqual(['section', 'wp', 'milestone', 'assignee', 'priority', 'partner', 'due', 'state'])
   })
 })
 

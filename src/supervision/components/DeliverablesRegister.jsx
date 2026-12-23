@@ -29,6 +29,7 @@ export default function DeliverablesRegister({ deliverables, loading, onSave, on
   const filtered = filter
     ? deliverables.filter(d =>
       d.code.toLowerCase().includes(filter.toLowerCase()) ||
+      (d.sequenceCode ?? '').toLowerCase().includes(filter.toLowerCase()) ||
       d.title.toLowerCase().includes(filter.toLowerCase()) ||
       (d.owner ?? '').toLowerCase().includes(filter.toLowerCase()))
     : deliverables
@@ -53,7 +54,7 @@ export default function DeliverablesRegister({ deliverables, loading, onSave, on
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
         <input
           data-testid="deliverables-filter"
-          type="text" placeholder="Filter…" value={filter}
+          type="text" placeholder={lang==='it'?'Filtra…':'Filter…'} value={filter}
           onChange={e => setFilter(e.target.value)}
           style={{ flex: 1, maxWidth: 260, padding: '6px 10px', fontSize: 13, border: '1px solid var(--bd3)', borderRadius: 'var(--r1)', background: 'var(--bg1)', color: 'var(--tx1)' }}
         />
@@ -91,7 +92,7 @@ export default function DeliverablesRegister({ deliverables, loading, onSave, on
             <thead>
               <tr style={{ borderBottom: '2px solid var(--bd3)', textAlign: 'left' }}>
                 <th style={thStyle}>{t.supCode}</th>
-                <th style={thStyle}>{t.title}</th>
+                <th style={thStyle}>{t.deliverableTitle}</th>
                 <th style={thStyle}>{t.supOwner}</th>
                 <th style={thStyle}>{t.supDueDate}</th>
                 <th style={thStyle}>{t.supStatus}</th>
@@ -103,7 +104,7 @@ export default function DeliverablesRegister({ deliverables, loading, onSave, on
               {filtered.map(d => (
                 <tr key={d.id} style={{ borderBottom: '1px solid var(--bd3)' }} className="row-interactive">
                   <td style={tdStyle}>
-                    <span style={{ fontWeight: 600, color: 'var(--tx1)' }}>{d.code}</span>
+                    <span style={{ fontWeight: 600, color: 'var(--tx1)' }}>{d.code}{d.sequenceCode ? ` · ${d.sequenceCode}` : ''}</span>
                   </td>
                   <td style={tdStyle}>{d.title}</td>
                   <td style={tdStyle}>

@@ -54,7 +54,7 @@ export function useRealtimeSync(orgId, { onFullReload, setTasks, setProjs, secRo
       if (!row) return null
       const secRows = secRowsRef?.current ?? []
       const secName = secRows.find(s => s.id === row.section_id)?.name ?? ''
-      const mappedSubs = (subs ?? []).map(s => ({ id: s.id, t: s.title, done: s.done }))
+      const mappedSubs = (subs ?? []).map(s => ({ id: s.id, t: s.title, done: s.done, assigneeId:s.assignee_id??null, due:s.due_date??null }))
       const mappedCmts = (cmts ?? []).map(c => ({
         id: c.id, who: c.author_name, txt: c.body, d: c.created_at?.slice(0, 10),
       }))
@@ -92,6 +92,14 @@ export function useRealtimeSync(orgId, { onFullReload, setTasks, setProjs, secRo
       if (eventType === 'UPDATE' && row) {
         const secRows = secRowsRef?.current ?? []
         const secName = secRows.find(s => s.id === row.section_id)?.name ?? ''
+        const lastEvent=row.activity?.at?.(-1)
+        if(lastEvent?.field?.startsWith('sub')){
+          const {data,error}=await supabase.from('subtasks').select('*').eq('task_id',row.id).order('position')
+          if(error){debouncedFullReload();return}
+          setTasks?.(list=>list.map(t=>t.id===row.id?{...t,subs:(data||[]).map(s=>({
+            id:s.id,t:s.title,done:s.done,assigneeId:s.assignee_id??null,due:s.due_date??null
+          }))}:t))
+        }
         const rowIds = Array.isArray(row.assignee_ids) ? row.assignee_ids : []
 
         // Build profileById primarily from the local task's `who ↔ whoIds`

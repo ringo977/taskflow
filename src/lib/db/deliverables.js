@@ -7,9 +7,6 @@
 import { supabase } from '../supabase'
 import { validate, DeliverableUpsertSchema } from './schemas'
 import { writeAuditSoft } from './audit'
-import { logger } from '@/utils/logger'
-
-const log = logger('DB:Deliverables')
 
 // ── Adapter ──────────────────────────────────────────────────────
 
@@ -17,6 +14,7 @@ const toDeliverable = (r) => ({
   id: r.id,
   projectId: r.project_id,
   code: r.code,
+  sequenceCode: r.sequence_code ?? null,
   title: r.title,
   description: r.description ?? '',
   owner: r.owner ?? '',
@@ -26,25 +24,28 @@ const toDeliverable = (r) => ({
   notes: r.notes ?? '',
   createdAt: r.created_at,
   updatedAt: r.updated_at,
+  workpackageId: r.workpackage_id ?? null,
+  partnerId: r.partner_id ?? null,
+  documents: r.documents ?? [],
   linkedTaskIds: [], // populated by fetchDeliverables join
 })
 
 // ── Read ─────────────────────────────────────────────────────────
 
-export async function fetchDeliverables(projectId) {
-  const [{ data, error }, { data: links, error: linkErr }] = await Promise.all([
-    supabase
-      .from('project_deliverables')
-      .select('*')
-      .eq('project_id', projectId)
-      .order('code'),
-    supabase
-      .from('project_deliverable_tasks')
-      .select('deliverable_id, task_id')
-      .eq('org_id', (await supabase.from('projects').select('org_id').eq('id', projectId).single()).data?.org_id ?? ''),
-  ])
+export async function fetchDeliverables(projectId, { includeLinks = true } = {}) {
+  const { data, error } = await supabase
+    .from('project_deliverables')
+    .select('*')
+    .eq('project_id', projectId)
+    .order('code')
   if (error) throw error
-  if (linkErr) log.warn('Failed to fetch deliverable-task links:', linkErr.message)
+  if (!data?.length) return []
+  if (!includeLinks) return data.map(toDeliverable)
+  const { data: links, error: linkErr } = await supabase
+    .from('project_deliverable_tasks')
+    .select('deliverable_id, task_id')
+    .in('deliverable_id', data.map(d => d.id))
+  if (linkErr) throw linkErr
 
   const linkMap = {}
   for (const l of (links ?? [])) {
@@ -80,6 +81,7 @@ export async function upsertDeliverable(orgId, projectId, deliverable) {
     project_id: projectId,
     org_id: orgId,
     code: d.code,
+    ...(d.sequenceCode !== undefined ? { sequence_code: d.sequenceCode || null } : {}),
     title: d.title,
     description: d.description ?? null,
     owner: d.owner ?? null,
@@ -87,6 +89,9 @@ export async function upsertDeliverable(orgId, projectId, deliverable) {
     status: d.status,
     linked_milestone_ref: d.linkedMilestoneRef ?? null,
     notes: d.notes ?? null,
+    ...(d.workpackageId !== undefined ? { workpackage_id: d.workpackageId } : {}),
+    ...(d.partnerId !== undefined ? { partner_id: d.partnerId } : {}),
+    ...(d.documents !== undefined ? { documents: d.documents } : {}),
     updated_at: new Date().toISOString(),
   }
   const { data, error } = await supabase
@@ -126,7 +131,7 @@ export async function deleteDeliverable(orgId, deliverableId, label) {
 export async function linkTask(orgId, deliverableId, taskId) {
   const { error } = await supabase
     .from('project_deliverable_tasks')
-    .upsert({ deliverable_id: deliverableId, task_id: taskId, org_id: orgId })
+    .upsert({ deliverable_id: deliverableId, task_id: taskId, org_id: orgId }, { onConflict: 'deliverable_id,task_id', ignoreDuplicates: true })
   if (error) throw error
 }
 

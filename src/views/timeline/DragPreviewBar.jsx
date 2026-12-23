@@ -9,7 +9,7 @@ export default function DragPreviewBar({ dragState, rowLayout, startStr, dw }) {
   return (
     <div style={{
       position: 'absolute', left: prevStartPx + 2, top: layout.y + (ROW_H - BAR_H) / 2,
-      width: prevBarW - 4, height: BAR_H,
+      width: Math.max(5,prevBarW - 4), height: BAR_H,
       borderRadius: 'var(--r1)', background: 'var(--c-brand)', opacity: 0.25,
       border: '2px dashed var(--c-brand)', pointerEvents: 'none', zIndex: 6,
     }}>

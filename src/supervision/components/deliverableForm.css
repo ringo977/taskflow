@@ -1,0 +1,5 @@
+.deliverable-form input::placeholder,
+.deliverable-form textarea::placeholder {
+  color: var(--tx3);
+  opacity: 1;
+}

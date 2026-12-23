@@ -15,16 +15,19 @@ const log = logger('useDeliverables')
 
 export function useDeliverables(orgId, projectId) {
   const [deliverables, setDeliverables] = useState([])
+  const [error, setError] = useState(false)
   const [loading, setLoading] = useState(true)
 
   // ── Fetch on mount / projectId change ─────────────────────────
   const reload = useCallback(async () => {
     if (!projectId) return
     setLoading(true)
+    setError(false)
     try {
       const data = await fetchDeliverables(projectId)
       setDeliverables(data)
     } catch (err) {
+      setError(true)
       log.error('Failed to fetch deliverables:', err.message ?? err)
     } finally {
       setLoading(false)
@@ -91,5 +94,5 @@ export function useDeliverables(orgId, projectId) {
     }
   }, [])
 
-  return { deliverables, loading, reload, save, remove, addTaskLink, removeTaskLink }
+  return { error, deliverables, loading, reload, save, remove, addTaskLink, removeTaskLink }
 }

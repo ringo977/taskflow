@@ -9,7 +9,7 @@ export const HealthWidget = ({ data, t, onNav }) => {
     <WidgetErrorBoundary name="Project health">
       <div style={{ marginBottom: 0 }}>
         <SectionTitle>{t.projectHealth ?? 'Project health'}</SectionTitle>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
+        <div style={{ display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,285px),1fr))', gap: 12 }}>
           {data.map(p => {
             const healthColor = p.health === 'critical' ? 'var(--c-danger)' : p.health === 'warning' ? 'var(--c-warning)' : 'var(--c-success)'
             const healthLabel = p.health === 'critical' ? (t.healthCritical ?? 'Off track')
@@ -18,7 +18,7 @@ export const HealthWidget = ({ data, t, onNav }) => {
             return (
               <div key={p.id} onClick={() => onNav('projects', p.id)}
                 className="row-interactive"
-                style={{ background: 'var(--bg1)', borderRadius: 'var(--r2)', border: '1px solid var(--bd3)', padding: '14px 16px', cursor: 'pointer', flex: '1 1 calc(33.33% - 8px)', minWidth: 200 }}>
+                style={{ background: 'var(--bg1)', borderRadius: 'var(--r2)', border: '1px solid var(--bd3)', padding: '14px 16px', cursor: 'pointer', minWidth: 0 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
                   <div style={{ width: 8, height: 8, borderRadius: '50%', background: p.color }} />
                   <span style={{ fontSize: 13, fontWeight: 500, color: 'var(--tx1)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.name}</span>

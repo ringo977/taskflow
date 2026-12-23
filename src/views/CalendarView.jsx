@@ -1,3 +1,7 @@
+import {getProjectRole,canEditTasks,canEditTaskInWp} from '@/utils/permissions'
+import {useWorkpackages} from '@/hooks/useWorkpackages'
+import { isOrgAdmin } from '@/utils/workspace'
+import { useOrgUsers } from '@/context/OrgUsersCtx'
 import { useState, useMemo, useCallback, useRef } from 'react'
 import { useLang } from '@/i18n'
 import { applyFilters, isOverdue, applyVisibilityFilter } from '@/utils/filters'
@@ -5,7 +9,7 @@ import { applyFilters, isOverdue, applyVisibilityFilter } from '@/utils/filters'
 const PRI_DOTS = { high: 'var(--c-danger)', medium: 'var(--c-warning)', low: 'var(--c-lime)' }
 const PRI_LABELS = { high: '🔴', medium: '🟡', low: '🟢' }
 
-function toDS(d) { return d.toISOString().slice(0, 10) }
+function toDS(d) { return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-') }
 
 function getMonday(d) {
   const copy = new Date(d)
@@ -14,7 +18,7 @@ function getMonday(d) {
   return copy
 }
 
-export default function CalendarView({ tasks, projects, project, currentUser, myProjectRoles: _myProjectRoles = {}, onOpen, onMove: _onMove, onUpd, onAddTaskOnDate, filters, lang: _lang }) {
+export default function CalendarView({ tasks, projects, project, currentUser, orgId, myProjectRoles = {}, onOpen, onMove: _onMove, onUpd, onAddTaskOnDate, filters, lang: _lang }) {
   const t = useLang()
   const today = new Date()
   const todayStr = toDS(today)
@@ -26,7 +30,19 @@ export default function CalendarView({ tasks, projects, project, currentUser, my
   const [dropTarget, setDropTarget] = useState(null) // date string
   const hoverTimer = useRef(null)
 
-  const visibleTasks = applyVisibilityFilter(tasks, project, currentUser?.name)
+  const orgUsers = useOrgUsers()
+  const {workpackages}=useWorkpackages(orgId,project?.id)
+  const role=getProjectRole(currentUser,project,orgUsers,myProjectRoles)
+  const scoped=project ? tasks.filter(x=>x.pid===project.id) : tasks
+  const visibleTasks = isOrgAdmin(orgUsers, currentUser) ? scoped : applyVisibilityFilter(scoped, project, currentUser?.name)
+  const canDrag=useCallback(task=>{
+    if(!task || !onUpd)return false
+    if(!project)return true
+    if(!canEditTasks(role))return false
+    if(!task.workpackageId)return true
+    const wp=workpackages.find(w=>w.id===task.workpackageId)
+    return !!wp && canEditTaskInWp(role,wp,currentUser?.id)
+  },[project,onUpd,role,workpackages,currentUser?.id])
   const filtered = useMemo(() => applyFilters(visibleTasks, filters), [visibleTasks, filters])
 
   const byDate = useMemo(() => {
@@ -46,7 +62,7 @@ export default function CalendarView({ tasks, projects, project, currentUser, my
     const ref = new Date(todayStr + 'T12:00:00')
     return filtered.filter(task => {
       if (task.done || !task.due) return false
-      const diff = (new Date(task.due + 'T12:00:00') - ref) / 864e5
+      const diff = Math.round((new Date(task.due + 'T12:00:00') - ref) / 864e5)
       return diff >= 0 && diff <= 7
     }).sort((a, b) => a.due.localeCompare(b.due))
   }, [filtered, todayStr])
@@ -122,12 +138,12 @@ export default function CalendarView({ tasks, projects, project, currentUser, my
 
   const handleCellDrop = useCallback((e, ds) => {
     e.preventDefault()
-    if (dragTask && onUpd) {
+    if (dragTask && canDrag(filtered.find(x=>x.id===dragTask))) {
       onUpd(dragTask, { due: ds })
     }
     setDragTask(null)
     setDropTarget(null)
-  }, [dragTask, onUpd])
+  }, [dragTask, onUpd, canDrag, filtered])
 
   const handleCellDragLeave = useCallback(() => {
     setDropTarget(null)
@@ -180,7 +196,7 @@ export default function CalendarView({ tasks, projects, project, currentUser, my
             const ov = isOverdue(task.due) && !task.done
             return (
               <div key={task.id}
-                draggable
+                draggable={canDrag(task)}
                 onDragStart={e => handleChipDragStart(e, task.id)}
                 onDragEnd={() => { setDragTask(null); setDropTarget(null) }}
                 onClick={() => onOpen(task.id)}

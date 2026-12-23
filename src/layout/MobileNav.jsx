@@ -33,7 +33,7 @@ export default function MobileNav({ active, onNav, onAdd, onMenu, menuOpen }) {
     <nav className="mobile-nav" aria-label={t.mainNav ?? 'Main navigation'}>
       {item('home', t.home, <path d="M2 6.5L8 2l6 4.5V14h-4v-3.5H6V14H2z" />)}
       {item('mytasks', t.myTasks, <><circle cx="8" cy="8" r="6" /><path d="M5.2 8l2 2 3.6-4" /></>)}
-      <button className="mobile-nav-add" data-testid="mnav-add" aria-label={t.addTask ?? 'Add task'} onClick={onAdd}>+</button>
+      <button disabled={!onAdd} className="mobile-nav-add" data-testid="mnav-add" aria-label={t.addTask ?? 'Add task'} onClick={onAdd}>+</button>
       {item('inbox', t.inbox, <><path d="M2 4h12v8.5H2z" /><path d="M2 9h3.5l1 1.5h3l1-1.5H14" /></>, unread)}
       <button className="mobile-nav-item" data-testid="mnav-menu" aria-expanded={menuOpen}
         aria-current={menuOpen ? 'page' : undefined} onClick={onMenu}>

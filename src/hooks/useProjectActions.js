@@ -40,11 +40,12 @@ export const useProjectActions = ({
   inbox
 }) => {
   const addProject = useCallback(
-    async (name, color, portfolio, template) => {
+    async (name, color, portfolio, template, simpleMode = false) => {
       const id = `p${Date.now()}`
       const tpl = template ? PROJECT_TEMPLATES.find(t => t.id === template) : null
       const secNames = tpl?.sections ?? ['To Do', 'In Progress', 'Done']
       const newProj = {
+        simpleMode,
         id,
         name,
         color,
@@ -242,7 +243,10 @@ export const useProjectActions = ({
       const prev = projs.find(p => p.id === id)
       setProjs(p => p.map(proj => (proj.id === id ? { ...proj, ...patch } : proj)))
       try {
-        if (prev) await upsertProject(activeOrgId, { ...prev, ...patch })
+        if (prev && 'simpleMode' in patch && Object.keys(patch).length === 1) {
+          const { saveProjectMode } = await import('@/lib/db/projects')
+          await saveProjectMode(activeOrgId, id, patch.simpleMode)
+        } else if (prev) await upsertProject(activeOrgId, { ...prev, ...patch })
       } catch (e) {
         log.error('updProj failed:', e)
         // Revert optimistic update

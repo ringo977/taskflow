@@ -1,7 +1,10 @@
+import PlanDeadlines from './PlanDeadlines'
 import { useState } from 'react'
 import { useLang } from '@/i18n'
 import { useOrgUsers } from '@/context/OrgUsersCtx'
-import Avatar from '@/components/Avatar'
+import CommitDate from '@/components/CommitDate'
+import MonitorRows from './MonitorRows'
+import { projectMonitor } from '@/utils/projectMonitor'
 import ProjectMembersPanel from '@/components/ProjectMembersPanel'
 import PartnersPanel from '@/components/PartnersPanel'
 import WorkpackagesPanel from '@/components/WorkpackagesPanel'
@@ -76,7 +79,7 @@ function SaveTemplateButton({ tasks, proj, onUpdProject, t }) {
 // This prevents the duplication that accumulated across the three views.
 //
 export default function ProjectOverview({
-  project, tasks, onUpdProj, onOpen, lang: _lang, currentUser,
+  project, tasks, onUpdProj, onOpen, onPlanTab, orgName, lang: _lang, currentUser,
   myProjectRoles = {}, orgId,
 }) {
   const t = useLang()
@@ -90,13 +93,15 @@ export default function ProjectOverview({
   const canManage = isAdmin || (isManager && myProjectRoles[project?.id] === 'owner')
   const { orgPartners, projectPartners, loading: partnersLoading, save: savePartner, remove: removePartner, link: linkPartner, unlink: unlinkPartner } = usePartners(orgId, project?.id)
   const { workpackages, loading: wpLoading, save: saveWp, remove: removeWp } = useWorkpackages(orgId, project?.id)
-  const { milestones, loading: msLoading, save: saveMs, remove: removeMs } = useMilestones(orgId, project?.id)
+  const { milestones, loading: msLoading, error: msError, save: saveMs, remove: removeMs } = useMilestones(orgId, project?.id)
 
   const proj = project
   if (!proj) return null
 
   const pTasks = tasks.filter(task => task.pid === proj.id)
-  const recent = [...pTasks].sort((a, b) => (b.id > a.id ? 1 : -1)).slice(0, 8)
+  const recent = projectMonitor(pTasks, []).recent
+  const it = _lang === 'it'
+  const documents = pTasks.flatMap(task => (task.attachments ?? []).map(file => ({ task, file })))
   const resources = proj.resources ?? []
 
   const addResource = () => {
@@ -108,7 +113,7 @@ export default function ProjectOverview({
 
   const sectionTitleStyle = { fontSize: 13, fontWeight: 600, color: 'var(--tx2)' }
   const CARD = { background: 'var(--bg1)', borderRadius: 'var(--r2)', border: '1px solid var(--bd3)', padding: '18px 20px', boxShadow: 'var(--shadow-sm)' }
-  const CARD_COMPACT = { ...CARD, padding: '16px 18px' }
+  const hiddenTitle = { display: 'none' }
 
   return (
     <div className="overview-layout" style={{ flex: 1, overflow: 'auto', display: 'flex', gap: 20, padding: '22px 26px', alignItems: 'flex-start' }}>
@@ -117,8 +122,9 @@ export default function ProjectOverview({
       <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 16 }}>
 
         {/* Description */}
-        <div style={CARD}>
-          <div style={{ ...sectionTitleStyle, marginBottom: 8 }}>{t.projectDescription}</div>
+        <details className="pm-fold" open>
+          <summary>{t.projectDescription}</summary>
+          <div className="pm-body">
           <div
             contentEditable suppressContentEditableWarning
             onBlur={e => onUpdProj(proj.id, { description: e.target.innerText })}
@@ -126,12 +132,38 @@ export default function ProjectOverview({
           >
             {proj.description || t.descPlaceholder}
           </div>
-        </div>
+          <div className="pm-dates">
+            <label>{it ? 'Inizio progetto' : 'Project start'}
+              <CommitDate disabled={!canManage} value={proj.startDate || ''} max={proj.endDate || undefined}
+                onChange={e => onUpdProj(proj.id, { startDate: e.target.value || null })} />
+            </label>
+            <label>{it ? 'Fine progetto' : 'Project end'}
+              <CommitDate disabled={!canManage} value={proj.endDate || ''} min={proj.startDate || undefined}
+                onChange={e => onUpdProj(proj.id, { endDate: e.target.value || null })} />
+            </label>
+          </div>
+          </div>
+        </details>
 
-        {/* Key resources */}
-        <div style={CARD}>
-          <div style={{ ...sectionTitleStyle, marginBottom: 10 }}>{t.keyResources}</div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+        {!proj.simpleMode && <PlanDeadlines key={proj.id} projectId={proj.id} tasks={pTasks} milestones={milestones}
+          workpackages={workpackages} msLoading={msLoading} msError={msError} it={it} onPlanTab={onPlanTab} />}
+
+        <details className="pm-fold pm-panel" open>
+          <summary>{t.goals ?? 'Goals'}</summary>
+          <GoalsPanel project={proj} tasks={tasks} onUpdProj={onUpdProj} sectionTitleStyle={hiddenTitle} />
+        </details>
+
+        <details className="pm-fold" open>
+          <summary>{it ? 'Risorse e documenti collegati' : 'Resources and linked documents'}</summary>
+          <div className="pm-body" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            {documents.length > 0 && <details>
+              <summary style={{cursor:'pointer', fontSize:13}}>{t.attachments} · {documents.length}</summary>
+              {documents.map(({ task, file }) => (
+                <button className="pm-row" key={task.id+'-'+file.id} onClick={() => onOpen(task.id)}>
+                  <span>{file.name}<small>{task.title} ↗</small></span>
+                </button>
+              ))}
+            </details>}
             {resources.map(r => (
               <div key={r.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 10px', background: 'var(--bg2)', borderRadius: 'var(--r1)' }}>
                 <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M6 2H3a1 1 0 00-1 1v10a1 1 0 001 1h10a1 1 0 001-1v-3M9 2h5m0 0v5m0-5L7 10" stroke="var(--tx3)" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/></svg>
@@ -155,14 +187,27 @@ export default function ProjectOverview({
               <button onClick={() => setAddRes(true)} style={{ fontSize: 13, color: 'var(--tx3)', borderColor: 'var(--bd3)', padding: '5px 10px', alignSelf: 'flex-start' }}>{t.addResource}</button>
             )}
           </div>
-        </div>
+        </details>
+
+        <details className="pm-fold" open>
+          <summary>{it ? 'Attività del progetto' : 'Project tasks'} · {pTasks.length}</summary>
+          <div className="pm-body">
+          {pTasks.map(task => <button key={task.id} className="pm-row" onClick={() => onOpen(task.id)}>
+            <span>{task.done ? '✓ ' : ''}{task.title}</span>
+            <small>{[task.sec, workpackages.find(w=>w.id===task.workpackageId)?.code, task.due?.split('-').reverse().join('/')].filter(Boolean).join(' · ')}</small>
+          </button>)}
+          </div>
+        </details>
 
         {/* Workpackages */}
-        <WorkpackagesPanel
-          workpackages={workpackages} tasks={pTasks} projectPartners={projectPartners}
-          onSave={saveWp} onRemove={removeWp} loading={wpLoading}
-          canManage={canManage} sectionTitleStyle={sectionTitleStyle}
-        />
+        <details className="pm-fold">
+          <summary>{t.workpackages} · {workpackages.length}</summary>
+          <WorkpackagesPanel complex={!proj.simpleMode} orgName={orgName}
+            workpackages={workpackages} tasks={pTasks} projectPartners={projectPartners}
+            onSave={saveWp} onRemove={removeWp} loading={wpLoading}
+            canManage={canManage} sectionTitleStyle={sectionTitleStyle}
+          />
+        </details>
 
         {/* Legacy milestone migration helper (one-time; removal tracked in F1.5c) */}
         <MilestoneMigrationHelper
@@ -172,49 +217,56 @@ export default function ProjectOverview({
         />
 
         {/* Milestones */}
-        <MilestonesPanel
-          milestones={milestones} tasks={pTasks} workpackages={workpackages}
-          projectPartners={projectPartners}
-          onSave={saveMs} onRemove={removeMs} loading={msLoading}
-          canManage={canManage} sectionTitleStyle={sectionTitleStyle}
-          canApprove={isAdmin || isManager || ['owner', 'editor'].includes(myProjectRoles[proj.id])}
-        />
-
-        {/* Goals */}
-        <GoalsPanel project={proj} tasks={tasks} onUpdProj={onUpdProj} sectionTitleStyle={sectionTitleStyle} />
+        <details className="pm-fold">
+          <summary>{t.milestones} · {milestones.length}</summary>
+          <MilestonesPanel
+            milestones={milestones} tasks={pTasks} workpackages={workpackages}
+            projectPartners={projectPartners}
+            onSave={saveMs} onRemove={removeMs} loading={msLoading}
+            canManage={canManage} sectionTitleStyle={sectionTitleStyle}
+            canApprove={isAdmin || isManager || ['owner', 'editor'].includes(myProjectRoles[proj.id])}
+          />
+        </details>
 
         {/* Task Templates */}
-        <div style={CARD}>
-          <div style={{ ...sectionTitleStyle, marginBottom: 8 }}>{t.taskTemplates ?? 'Task Templates'}</div>
-          {(proj.taskTemplates ?? []).length === 0 && (
-            <div style={{ fontSize: 12, color: 'var(--tx3)', fontStyle: 'italic', marginBottom: 8 }}>{t.noTemplates ?? 'No templates. Save a task as template to reuse its structure.'}</div>
-          )}
-          {(proj.taskTemplates ?? []).map(tpl => (
-            <div key={tpl.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 10px', background: 'var(--bg2)', borderRadius: 'var(--r1)', marginBottom: 6, border: '1px solid var(--bd3)' }}>
-              <span style={{ flex: 1, fontSize: 13, color: 'var(--tx1)' }}>{tpl.name}</span>
-              {tpl.pri && <Badge pri={tpl.pri} />}
-              {tpl.subs?.length > 0 && <span style={{ fontSize: 12, color: 'var(--tx3)' }}>✓ {tpl.subs.length}</span>}
-              <button onClick={() => {
-                const updated = (proj.taskTemplates ?? []).filter(t => t.id !== tpl.id)
-                onUpdProj(proj.id, { taskTemplates: updated })
-              }} aria-label="Delete template" style={{ border: 'none', background: 'transparent', color: 'var(--tx3)', cursor: 'pointer', fontSize: 13 }}>✕</button>
-            </div>
-          ))}
-          <SaveTemplateButton tasks={pTasks} proj={proj} onUpdProject={onUpdProj} t={t} />
-        </div>
+        <details className="pm-fold">
+          <summary>{t.taskTemplates} · {proj.taskTemplates?.length ?? 0}</summary>
+          <div style={CARD}>
+            <div style={{ ...sectionTitleStyle, marginBottom: 8 }}>{t.taskTemplates ?? 'Task Templates'}</div>
+            {(proj.taskTemplates ?? []).length === 0 && (
+              <div style={{ fontSize: 12, color: 'var(--tx3)', fontStyle: 'italic', marginBottom: 8 }}>{t.noTemplates ?? 'No templates. Save a task as template to reuse its structure.'}</div>
+            )}
+            {(proj.taskTemplates ?? []).map(tpl => (
+              <div key={tpl.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 10px', background: 'var(--bg2)', borderRadius: 'var(--r1)', marginBottom: 6, border: '1px solid var(--bd3)' }}>
+                <span style={{ flex: 1, fontSize: 13, color: 'var(--tx1)' }}>{tpl.name}</span>
+                {tpl.pri && <Badge pri={tpl.pri} />}
+                {tpl.subs?.length > 0 && <span style={{ fontSize: 12, color: 'var(--tx3)' }}>✓ {tpl.subs.length}</span>}
+                <button onClick={() => {
+                  const updated = (proj.taskTemplates ?? []).filter(t => t.id !== tpl.id)
+                  onUpdProj(proj.id, { taskTemplates: updated })
+                }} aria-label="Delete template" style={{ border: 'none', background: 'transparent', color: 'var(--tx3)', cursor: 'pointer', fontSize: 13 }}>✕</button>
+              </div>
+            ))}
+            <SaveTemplateButton tasks={pTasks} proj={proj} onUpdProject={onUpdProj} t={t} />
+          </div>
+        </details>
+
       </div>
 
       {/* Right column — people & quick actions */}
-      <div className="overview-sidebar" style={{ width: 240, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <div className="overview-sidebar" style={{ width: 300, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 14 }}>
 
-        {/* Members */}
-        <ProjectMembersPanel projectId={proj.id} orgUsers={USERS} sectionTitleStyle={sectionTitleStyle} t={t} canManage={isAdmin || (isManager && myProjectRoles[proj.id] === 'owner')} />
+        <details className="pm-fold pm-panel" open>
+          <summary>{t.projectMembers}</summary>
+        <ProjectMembersPanel projectId={proj.id} orgUsers={USERS} sectionTitleStyle={hiddenTitle} t={t} canManage={isAdmin || (isManager && myProjectRoles[proj.id] === 'owner')} />
 
-        {/* Partners */}
+        </details>
+        <details className="pm-fold pm-panel" open>
+          <summary>{t.partners ?? 'Partners / Teams'}</summary>
         <PartnersPanel
           orgPartners={orgPartners} projectPartners={projectPartners} loading={partnersLoading}
           onSave={savePartner} onRemove={removePartner} onLink={linkPartner} onUnlink={unlinkPartner}
-          projectId={proj.id} canManage={canManage} sectionTitleStyle={sectionTitleStyle}
+          projectId={proj.id} canManage={canManage} sectionTitleStyle={hiddenTitle}
           partnerSuggestions={proj.partnerSuggestions ?? []}
           onDismissSuggestion={(idx) => {
             const next = (proj.partnerSuggestions ?? []).filter((_, i) => i !== idx)
@@ -222,40 +274,14 @@ export default function ProjectOverview({
           }}
         />
 
-        {/* Recent activity */}
-        <div style={CARD_COMPACT}>
-          <div style={{ ...sectionTitleStyle, marginBottom: 10 }}>{t.recentActivity}</div>
-          {recent.length === 0 && <div style={{ fontSize: 13, color: 'var(--tx3)' }}>{t.noActivity}</div>}
-          {recent.map(task => {
-            // task.who may be undefined, a string, or an array of assignees
-            // (Supabase data shape varies). Show first assignee's avatar plus
-            // a "+N" overlay when the task has multiple people on it.
-            const whoArr = Array.isArray(task.who) ? task.who : task.who ? [task.who] : []
-            const who = whoArr[0]
-            const extra = whoArr.length - 1
-            return (
-              <div key={task.id} className="row-interactive" onClick={() => onOpen(task.id)}
-                style={{ display: 'flex', alignItems: 'center', gap: 9, padding: '7px 4px', borderBottom: '1px solid var(--bd3)', borderRadius: 'var(--r1)' }}>
-                <div style={{ width: 6, height: 6, borderRadius: '50%', background: task.done ? 'var(--c-success)' : proj.color, flexShrink: 0 }} />
-                <div style={{ position: 'relative', width: 18, height: 18, flexShrink: 0 }} title={whoArr.join(', ')}>
-                  {who ? <Avatar name={who} size={18} /> : <div style={{ width: 18, height: 18, borderRadius: '50%', background: 'var(--bg3)' }} />}
-                  {extra > 0 && (
-                    <span style={{
-                      position: 'absolute', top: -5, right: -8,
-                      minWidth: 14, height: 14, padding: '0 3px',
-                      border: '1px solid var(--bg1)', borderRadius: 7,
-                      background: 'var(--c-brand)', color: 'white',
-                      fontSize: 12, fontWeight: 600, lineHeight: 1,
-                      display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                    }}>+{extra}</span>
-                  )}
-                </div>
-                <span style={{ fontSize: 13, color: 'var(--tx2)', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{task.title}</span>
-                {task.done && <span style={{ fontSize: 12, color: 'var(--c-success)', flexShrink: 0 }}>✓</span>}
-              </div>
-            )
-          })}
-        </div>
+        </details>
+        {recent.length > 0 && <details className="pm-fold" open>
+          <summary>{t.recentActivity}</summary>
+          <div className="pm-body">
+          <MonitorRows id="activity" rows={recent} title={null} users={USERS}
+            partners={orgPartners} lang={_lang} onOpen={onOpen} />
+          </div>
+        </details>}
 
         {/* Report PDF */}
         <button

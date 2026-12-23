@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useLang } from '@/i18n'
 import { useOrgUsers } from '@/context/OrgUsersCtx'
 import { getProjectRole, canEditTasks } from '@/utils/permissions'
+import { teamOf } from '@/components/WpTeam'
 import { usePartners } from '@/hooks/usePartners'
 import { useWorkpackages } from '@/hooks/useWorkpackages'
 
@@ -27,10 +28,17 @@ export default function AddModal({ secs, onAdd, onClose, currentUser, defaultDue
   const [due,       setDue]       = useState(defaultDue ?? '')
   const [pri,       setPri]       = useState('medium')
   const [selectedTemplate, setSelectedTemplate] = useState('')
-  const [partnerId, setPartnerId] = useState('')
+  const [chosenTeam, setTeamId] = useState(null)
+  const [chosenPartner, setPartnerId] = useState(null)
   const [workpackageId, setWorkpackageId] = useState('')
   const { orgPartners } = usePartners(orgId, project?.id)
   const { workpackages } = useWorkpackages(orgId, project?.id)
+
+  const selectedWp = workpackages.find(w=>w.id===workpackageId)
+  const lead = selectedWp && project && !project.simpleMode ? teamOf(selectedWp).lead : ''
+  const teamId = chosenTeam ?? orgPartners.find(p=>p.isActive && p.type==='team' && 'partner:'+p.id===lead)?.id ?? ''
+  const suggested = lead==='org' ? 'org' : orgPartners.find(p=>p.isActive && p.type!=='team' && 'partner:'+p.id===lead)?.id
+  const partnerId = chosenPartner ?? suggested ?? ''
 
   const applyTemplate = (template) => {
     setTitle(template.title || '')
@@ -45,7 +53,7 @@ export default function AddModal({ secs, onAdd, onClose, currentUser, defaultDue
   }
 
   const commit = () => {
-    if (title.trim()) { onAdd({ title, sec, who, startDate: startDate || null, due, pri, partnerId: partnerId || null, workpackageId: workpackageId || null }); onClose() }
+    if (title.trim()) { onAdd({ title, sec, who, startDate: startDate || null, due, pri, teamId: teamId || null, partnerId: partnerId === 'org' ? null : partnerId || null, internalPartner: partnerId === 'org', workpackageId: workpackageId || null }); onClose() }
   }
 
   return (
@@ -80,7 +88,8 @@ export default function AddModal({ secs, onAdd, onClose, currentUser, defaultDue
             [t.assignedLabel,  <select value={who} onChange={e => setWho(e.target.value)} style={{ width: '100%', fontSize: 13, padding: '8px 12px', boxSizing: 'border-box' }}>{memberNames.map(m => <option key={m}>{m}</option>)}</select>],
             [t.startDateLabel, <input type="date" value={startDate} onChange={e => setStartDate(e.target.value)} style={{ width: '100%', fontSize: 13, padding: '8px 12px', boxSizing: 'border-box' }} />],
             [t.dueDateLabel,   <input type="date" value={due} onChange={e => setDue(e.target.value)} style={{ width: '100%', fontSize: 13, padding: '8px 12px', boxSizing: 'border-box' }} />],
-            [t.partnerTeam ?? 'Partner/Team', <select value={partnerId} onChange={e => setPartnerId(e.target.value)} style={{ width: '100%', fontSize: 13, padding: '8px 12px', boxSizing: 'border-box' }}><option value="">{t.noPartner ?? '—'}</option>{orgPartners.filter(p => p.isActive).map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select>],
+            ['Team', <select value={teamId} onChange={e => setTeamId(e.target.value)} style={{width:'100%'}}><option value="">—</option>{orgPartners.filter(p => p.isActive && p.type==='team').map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select>],
+            [(chosenPartner===null && suggested) ? 'Partner · '+t.wpLead : 'Partner', <select value={partnerId} onChange={e => setPartnerId(e.target.value)} style={{ width: '100%', fontSize: 13, padding: '8px 12px', boxSizing: 'border-box' }}><option value="">{t.noPartner ?? '—'}</option>{project && !project.simpleMode && <option value="org">{t.wpInternal}</option>}{orgPartners.filter(p => p.isActive && p.type !== 'team').map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select>],
             ...(workpackages.length > 0 ? [[t.workpackage ?? 'Workpackage', <select value={workpackageId} onChange={e => setWorkpackageId(e.target.value)} style={{ width: '100%', fontSize: 13, padding: '8px 12px', boxSizing: 'border-box' }}><option value="">{t.noWp ?? '—'}</option>{workpackages.filter(w => w.isActive).map(w => <option key={w.id} value={w.id}>{w.code} — {w.name}</option>)}</select>]] : []),
           ].map(([lb, el]) => (
             <div key={lb}>

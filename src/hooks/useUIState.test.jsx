@@ -125,6 +125,12 @@ describe('useUIState', () => {
 
   // Test 2: selProj(id) sets pid, nav to 'projects', clears selId
   describe('selProj helper', () => {
+    it('keeps Timeline between projects', () => {
+      const { result } = renderUIStateHook()
+      act(() => result.current.setView('timeline'))
+      act(() => result.current.selProj('p2'))
+      expect(result.current.view).toBe('timeline')
+    })
     it('should set pid, nav to projects, and clear selId', () => {
       const { result } = renderUIStateHook()
 

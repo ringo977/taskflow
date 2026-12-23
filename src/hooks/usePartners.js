@@ -18,12 +18,14 @@ const log = logger('usePartners')
 export function usePartners(orgId, projectId) {
   const [orgPartners, setOrgPartners] = useState([])
   const [projectPartners, setProjectPartners] = useState([])
+  const [error, setError] = useState(false)
   const [loading, setLoading] = useState(true)
 
   // ── Fetch on mount / orgId+projectId change ───────────────────
   const reload = useCallback(async () => {
     if (!orgId) return
     setLoading(true)
+    setError(false)
     try {
       const [org, proj] = await Promise.all([
         fetchOrgPartners(orgId),
@@ -32,6 +34,7 @@ export function usePartners(orgId, projectId) {
       setOrgPartners(org)
       setProjectPartners(proj)
     } catch (err) {
+      setError(true)
       log.error('Failed to fetch partners:', err.message ?? err)
     } finally {
       setLoading(false)
@@ -41,9 +44,9 @@ export function usePartners(orgId, projectId) {
   useEffect(() => { reload() }, [reload])
 
   // ── CRUD: org-level partner ───────────────────────────────────
-  const save = useCallback(async (partner) => {
+  const save = useCallback(async (partner, rosterOnly = false) => {
     try {
-      const saved = await upsertPartner(orgId, partner)
+      const saved = await upsertPartner(orgId, partner, rosterOnly === true)
       setOrgPartners(prev => {
         const idx = prev.findIndex(p => p.id === saved.id)
         if (idx >= 0) {
@@ -98,5 +101,5 @@ export function usePartners(orgId, projectId) {
     }
   }, [orgId, projectId])
 
-  return { orgPartners, projectPartners, loading, reload, save, remove, link, unlink }
+  return { error, orgPartners, projectPartners, loading, reload, save, remove, link, unlink }
 }

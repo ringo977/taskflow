@@ -16,6 +16,7 @@ export default function ProjectMembersPanel({ projectId, orgUsers, sectionTitleS
       .catch(e => log.warn('fetchProjectMembers failed:', e.message))
   }, [projectId, busy])
 
+  const owners = members.filter(m => m.role === 'owner').map(m => m.user_name)
   const nonMembers = orgUsers.filter(u => !members.some(m => m.user_id === u.id))
 
   const handleAdd = async (userId, role = 'editor') => {
@@ -46,6 +47,9 @@ export default function ProjectMembersPanel({ projectId, orgUsers, sectionTitleS
         )}
       </div>
 
+      <div style={{ fontSize: 13, marginBottom: 12, color: 'var(--tx2)' }}>
+        <strong>{t.projectLeadLabel}</strong> · {owners.join(', ') || '—'}
+      </div>
       {showAdd && nonMembers.length > 0 && (
         <div style={{ marginBottom: 10, padding: '8px', background: 'var(--bg2)', borderRadius: 'var(--r1)', maxHeight: 160, overflow: 'auto' }}>
           {nonMembers.map(u => (

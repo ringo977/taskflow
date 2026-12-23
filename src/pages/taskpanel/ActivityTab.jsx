@@ -1,3 +1,4 @@
+import { mentionIds } from '@/utils/inbox'
 /**
  * ActivityTab — "what's happening?" section of TaskPanel.
  *
@@ -9,32 +10,26 @@
  */
 import { useRef, useState } from 'react'
 import Avatar from '@/components/Avatar'
-import Checkbox from '@/components/Checkbox'
+import Subtasks from './Subtasks'
 import { fmtDate } from '@/utils/format'
 import ActivityLog from './ActivityLog'
 import MentionPopup, { renderMentions } from './MentionPopup'
 
 export default function ActivityTab({
   task, currentUser, orgUsers, onUpd,
-  readOnly, sectionTitle, t, lang,
+  readOnly, sectionTitle, t, lang, children, orgPartners,
 }) {
-  const [ns, setNs] = useState('')
   const [nc, setNc] = useState('')
   const [mentionQuery, setMentionQuery] = useState(null)
+  const picked = useRef({})
   const commentRef = useRef(null)
 
-  const subs = task.subs ?? []
   const cmts = task.cmts ?? []
-
-  const addSub = () => {
-    if (!ns.trim()) return
-    onUpd(task.id, { subs: [...subs, { id: `s${Date.now()}`, t: ns.trim(), done: false }] })
-    setNs('')
-  }
 
   const addCmt = () => {
     if (!nc.trim()) return
-    onUpd(task.id, { cmts: [...cmts, { id: `c${Date.now()}`, who: currentUser?.name ?? 'User', txt: nc.trim(), d: new Date().toISOString().slice(0, 10) }] })
+    onUpd(task.id, { cmts: [...cmts, { id: `c${Date.now()}`, who: currentUser?.name ?? 'User', txt: nc.trim(), mentionIds: mentionIds(nc.trim(),orgUsers,picked.current), d: new Date().toISOString().slice(0, 10) }] })
+    picked.current={}
     setNc('')
     setMentionQuery(null)
   }
@@ -45,8 +40,9 @@ export default function ActivityTab({
     setMentionQuery(match ? { text: match[1], start: match.index } : null)
   }
 
-  const insertMention = (name) => {
+  const insertMention = (name,id) => {
     if (mentionQuery === null) return
+    picked.current[name]=id
     const before = nc.slice(0, mentionQuery.start)
     const after = nc.slice(mentionQuery.start + mentionQuery.text.length + 1)
     setNc(`${before}@${name} ${after}`)
@@ -56,28 +52,10 @@ export default function ActivityTab({
 
   return (
     <>
-      <ActivityLog activity={task.activity ?? []} sectionTitle={sectionTitle} t={t} />
 
-      {/* Subtasks */}
-      <div style={{ marginBottom: 20 }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-          <div style={sectionTitle}>
-            {t.subtasks}{subs.length > 0 ? ` (${subs.filter(s => s.done).length}/${subs.length})` : ''}
-          </div>
-        </div>
-        {subs.map(s => (
-          <div key={s.id} style={{ display: 'flex', alignItems: 'center', gap: 9, padding: '6px 0', borderBottom: '1px solid var(--bd3)' }}>
-            <Checkbox done={s.done} size={16} onToggle={() => onUpd(task.id, { subs: subs.map(x => x.id === s.id ? { ...x, done: !x.done } : x) })} />
-            <span style={{ fontSize: 13, flex: 1, color: s.done ? 'var(--tx3)' : 'var(--tx2)', textDecoration: s.done ? 'line-through' : 'none' }}>{s.t}</span>
-          </div>
-        ))}
-        <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>
-          <input value={ns} onChange={e => setNs(e.target.value)} placeholder={t.addSub} disabled={readOnly}
-            style={{ flex: 1, fontSize: 13, opacity: readOnly ? 0.5 : 1 }} onKeyDown={e => e.key === 'Enter' && addSub()} />
-          <button onClick={addSub} disabled={readOnly} style={{ fontSize: 13, padding: '5px 10px', opacity: readOnly ? 0.5 : 1 }}>+</button>
-        </div>
-      </div>
 
+      <Subtasks {...{task,onUpd,readOnly,t,lang,sectionTitle,orgUsers,currentUser}}/>
+      {children}
       {/* Comments */}
       <div>
         <div style={{ ...sectionTitle, marginBottom: 10 }}>{t.comments}</div>
@@ -105,10 +83,11 @@ export default function ActivityTab({
             <button onClick={addCmt} disabled={readOnly} style={{ fontSize: 13, padding: '5px 12px', opacity: readOnly ? 0.5 : 1 }}>{t.send}</button>
           </div>
           {mentionQuery !== null && (
-            <MentionPopup query={mentionQuery.text} users={orgUsers} onSelect={name => insertMention(name)} onClose={() => setMentionQuery(null)} />
+            <MentionPopup query={mentionQuery.text} users={orgUsers} onSelect={insertMention} onClose={() => setMentionQuery(null)} />
           )}
         </div>
       </div>
+    <ActivityLog orgUsers={orgUsers} orgPartners={orgPartners} lang={lang} activity={task.activity ?? []} sectionTitle={sectionTitle} t={t} />
     </>
   )
 }

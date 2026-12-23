@@ -12,7 +12,7 @@ the ordering invariants listed below automatically in CI.
 | Table      | Column           | Added in | Replaces / notes                              |
 |------------|------------------|----------|-----------------------------------------------|
 | `tasks`    | `assignee_ids`   | `025`    | UUID array; replaces legacy `assignee_name`   |
-| `tasks`    | `creator_id`     | `025`    | UUID of the user who created the task         |
+| `tasks`    | `creator_id`     | `051`    | UUID of the user who created the task         |
 | `comments` | `author_id`      | `025`    | UUID of the comment author; used by RLS       |
 
 ## Dropped columns

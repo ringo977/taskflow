@@ -1,3 +1,4 @@
+import WpTeam, { teamOf, teamInfo, prepareTeam, WpSummary } from './WpTeam'
 /**
  * WorkpackagesPanel — project-level workpackage management.
  *
@@ -5,7 +6,7 @@
  * Shows WP list with progress bars, inline create/edit form,
  * and status color coding.
  */
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useRef } from 'react'
 import { useLang } from '@/i18n'
 import { useOrgUsers } from '@/context/OrgUsersCtx'
 
@@ -20,16 +21,24 @@ const STATUS_COLORS = {
 const STATUS_KEYS = ['draft', 'active', 'review', 'complete', 'delayed']
 
 export default function WorkpackagesPanel({
-  workpackages = [], tasks = [], projectPartners = [],
+  complex = false, orgName, workpackages = [], tasks = [], projectPartners = [],
   onSave, onRemove, loading,
-  canManage = false, sectionTitleStyle = {},
+  canManage = false, sectionTitleStyle = {}, onOpenWp,
 }) {
   const t = useLang()
   const users = useOrgUsers()
   const [showForm, setShowForm] = useState(false)
+  const [error, setError] = useState('')
+  const [saving, setSaving] = useState(false)
+  const saveLock = useRef(false)
+  const run = async action => {
+    if (saveLock.current) return
+    saveLock.current = true; setSaving(true); setError('')
+    try { return await action() } catch (e) { setError(e.message || String(e)); throw e } finally { saveLock.current = false; setSaving(false) }
+  }
   const [editId, setEditId] = useState(null)
   const [expandedId, setExpandedId] = useState(null)
-  const [form, setForm] = useState({ code: '', name: '', description: '', ownerUserId: null, ownerPartnerId: null, startDate: '', dueDate: '', status: 'draft', access: 'all' })
+  const [form, setForm] = useState({ code: '', name: '', description: '', ownerUserId: null, ownerPartnerId: null, startDate: '', dueDate: '', status: 'draft', access: 'all', partnerIds: [] })
 
   // Build owner lookup maps
   const ownerOptions = useMemo(() => {
@@ -65,17 +74,21 @@ export default function WorkpackagesPanel({
   const accessLabel = (a) => t[`wpAccess${a === 'all' ? 'All' : a === 'editors' ? 'Editors' : 'OwnerOnly'}`] ?? a
 
   const resetForm = () => {
-    setForm({ code: '', name: '', description: '', ownerUserId: null, ownerPartnerId: null, startDate: '', dueDate: '', status: 'draft', access: 'all' })
+    setForm({ code: '', name: '', description: '', ownerUserId: null, ownerPartnerId: null, startDate: '', dueDate: '', status: 'draft', access: 'all', partnerIds: [] })
     setEditId(null)
     setShowForm(false)
   }
 
   const handleSave = async () => {
-    if (!form.code.trim() || !form.name.trim()) return
+    if (saveLock.current || !form.code.trim() || !form.name.trim()) return
+    if (form.startDate && form.dueDate && form.startDate > form.dueDate) { setError(t.planDateError); return }
     try {
-      await onSave(editId ? { ...form, id: editId } : form)
+      await run(() => {
+        const values = complex ? prepareTeam(form,t) : form
+        return onSave(editId ? { ...workpackages.find(x => x.id === editId), ...values, id: editId } : values)
+      })
       resetForm()
-    } catch { /* handled by hook */ }
+    } catch { /* Error is displayed below. */ }
   }
 
   const startEdit = (wp) => {
@@ -89,6 +102,8 @@ export default function WorkpackagesPanel({
       dueDate: wp.dueDate ?? '',
       status: wp.status,
       access: wp.access ?? 'all',
+      partnerIds: wp.partnerIds ?? [],
+      ...(complex ? {wpTeam:teamOf(wp)} : {}),
     })
     setEditId(wp.id)
     setShowForm(true)
@@ -140,7 +155,8 @@ export default function WorkpackagesPanel({
       {workpackages.map(wp => {
         const stats = wpStats[wp.id] ?? { total: 0, done: 0, pct: 0, tasks: [] }
         const isExpanded = expandedId === wp.id
-        const ownerLabel = resolveOwnerLabel(wp)
+        const info = complex ? teamInfo(wp,orgName,projectPartners,users,t) : null
+        const ownerLabel = complex ? (info.lead ? t.wpLead+' · '+info.lead : info.responsible) : resolveOwnerLabel(wp)
         const color = STATUS_COLORS[wp.status] ?? 'var(--tx3)'
 
         return (
@@ -155,7 +171,7 @@ export default function WorkpackagesPanel({
                 {wp.name}
               </span>
               {ownerLabel && (
-                <span style={{ fontSize: 12, color: 'var(--tx3)', flexShrink: 0 }}>{ownerLabel}</span>
+                <span style={{ fontSize: 12, color: 'var(--tx3)', maxWidth:'40%',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap' }}>{ownerLabel}</span>
               )}
               <span style={{ fontSize: 12, color: 'var(--tx3)', flexShrink: 0 }}>{stats.done}/{stats.total}</span>
               <span style={{ fontSize: 12, color, fontWeight: 500, flexShrink: 0 }}>{statusLabel(wp.status)}</span>
@@ -175,13 +191,16 @@ export default function WorkpackagesPanel({
             {/* Expanded details */}
             {isExpanded && (
               <div style={{ padding: '10px 12px', background: 'var(--bg2)', borderTop: '1px solid var(--bd3)' }}>
+                {complex && <WpSummary info={info}/>}
+                {!complex && (wp.partnerIds ?? []).length > 0 && <p>{projectPartners.filter(pp => wp.partnerIds.includes(pp.partnerId)).map(pp => pp.partner?.name).filter(Boolean).join(' · ')}</p>}
+                {onOpenWp && <button onClick={() => onOpenWp(wp.id)}>{t.planOpenTasks}</button>}
                 {wp.description && (
                   <div style={{ fontSize: 12, color: 'var(--tx2)', marginBottom: 8, lineHeight: 1.5 }}>{wp.description}</div>
                 )}
                 <div style={{ display: 'flex', gap: 16, fontSize: 12, color: 'var(--tx3)', marginBottom: 8, flexWrap: 'wrap' }}>
                   {wp.startDate && <span>{t.wpStartDate ?? 'Start'}: {wp.startDate}</span>}
                   {wp.dueDate && <span>{t.wpDueDate ?? 'Due'}: {wp.dueDate}</span>}
-                  {ownerLabel && <span>{t.wpOwner ?? 'Owner'}: {ownerLabel}</span>}
+                  {!complex && ownerLabel && <span>{t.wpOwner ?? 'Owner'}: {ownerLabel}</span>}
                   {wp.access && wp.access !== 'all' && (
                     <span style={{ fontWeight: 500, color: 'var(--c-warning)' }}>
                       🔒 {accessLabel(wp.access)}
@@ -205,7 +224,7 @@ export default function WorkpackagesPanel({
                   </div>
                 )}
                 {canManage && (
-                  <button onClick={() => onRemove(wp.id, `${wp.code} ${wp.name}`)}
+                  <button disabled={saving} onClick={() => run(() => onRemove(wp.id, `${wp.code} ${wp.name}`)).catch(() => {})}
                     style={{ fontSize: 12, color: 'var(--c-danger)', background: 'transparent', border: 'none', cursor: 'pointer', padding: '6px 0 0', marginTop: 4 }}>
                     {t.deleteWp ?? 'Delete WP'}
                   </button>
@@ -216,6 +235,7 @@ export default function WorkpackagesPanel({
         )
       })}
 
+      {error && <div role="alert" style={{ color: 'var(--c-danger)', margin: '10px 0' }}>{error}</div>}
       {/* Create / edit form */}
       {showForm && (
         <div style={{ marginTop: 10, padding: 12, border: '1px solid var(--bd3)', borderRadius: 'var(--r1)', background: 'var(--bg2)' }}>
@@ -242,7 +262,7 @@ export default function WorkpackagesPanel({
               placeholder={t.wpDueDate ?? 'Due'} title={t.wpDueDate ?? 'Due date'}
               style={{ ...inputStyle, flex: 1 }} />
           </div>
-          {/* Owner selector (unified: members + partners) */}
+          {complex ? <WpTeam form={form} setForm={setForm} orgName={orgName} partners={projectPartners} users={users}/> : <>
           <select value={currentOwnerValue} onChange={e => handleOwnerChange(e.target.value)}
             style={{ ...inputStyle, marginBottom: 8, color: currentOwnerValue ? 'var(--tx1)' : 'var(--tx3)' }}>
             <option value="">{t.selectOwner ?? 'Select owner…'}</option>
@@ -261,6 +281,13 @@ export default function WorkpackagesPanel({
               </optgroup>
             )}
           </select>
+          <fieldset style={{ border: '1px solid var(--bd3)', marginBottom: 8 }}><legend>{t.planPartners}</legend>
+            {ownerOptions.partners.map(p => <label key={p.id} style={{ display: 'inline-flex', gap: 6, margin: '4px 12px 4px 0' }}>
+              <input type="checkbox" checked={form.partnerIds.includes(p.id)} onChange={e => setForm(f => ({ ...f, partnerIds: e.target.checked ? [...f.partnerIds, p.id] : f.partnerIds.filter(id => id !== p.id) }))}/>{p.label}
+            </label>)}
+            {!ownerOptions.partners.length && <small>{t.planPartnersHint}</small>}
+          </fieldset>
+          </>}
           {/* Access level selector */}
           <div style={{ marginBottom: 8 }}>
             <select value={form.access} onChange={e => setForm(f => ({ ...f, access: e.target.value }))}
@@ -271,7 +298,7 @@ export default function WorkpackagesPanel({
             </select>
             {form.access === 'owner_only' && !form.ownerUserId && (
               <div style={{ fontSize: 12, color: 'var(--c-warning)', marginTop: 4, display: 'flex', alignItems: 'center', gap: 4 }}>
-                ⚠ {t.wpAccessOwnerOnlyWarning ?? 'No user assigned — falling back to "Editors only"'}
+                ⚠ {complex ? t.wpAccountRequired : t.wpAccessOwnerOnlyWarning ?? 'No user assigned — falling back to "Editors only"'}
               </div>
             )}
           </div>
@@ -280,7 +307,7 @@ export default function WorkpackagesPanel({
               style={{ fontSize: 12, padding: '4px 10px', background: 'transparent', border: '1px solid var(--bd3)', borderRadius: 'var(--r1)', color: 'var(--tx3)', cursor: 'pointer' }}>
               {t.cancel}
             </button>
-            <button onClick={handleSave}
+            <button onClick={handleSave} disabled={saving}
               style={{ fontSize: 13, padding: '5px 10px', background: 'var(--bg-info)', color: 'var(--tx-info)', border: 'none', borderRadius: 'var(--r1)', cursor: 'pointer', fontWeight: 600 }}>
               {editId ? (t.save ?? 'Save') : (t.addWorkpackage ?? 'Add WP')}
             </button>

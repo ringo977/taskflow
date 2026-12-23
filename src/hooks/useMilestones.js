@@ -16,15 +16,17 @@ const log = logger('useMilestones')
 export function useMilestones(orgId, projectId) {
   const [milestones, setMilestones] = useState([])
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
 
   // ── Fetch on mount / projectId change ────────────────────────
   const reload = useCallback(async () => {
     if (!projectId) { setMilestones([]); setLoading(false); return }
-    setLoading(true)
+    setLoading(true); setError('')
     try {
       const mss = await fetchMilestones(projectId)
       setMilestones(mss)
     } catch (err) {
+      setError(err.message || String(err))
       log.error('Failed to fetch milestones:', err.message ?? err)
     } finally {
       setLoading(false)
@@ -79,5 +81,5 @@ export function useMilestones(orgId, projectId) {
     }
   }, [orgId, projectId])
 
-  return { milestones, loading, reload, save, remove, reorder }
+  return { milestones, loading, error, reload, save, remove, reorder }
 }

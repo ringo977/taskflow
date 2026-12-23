@@ -7,25 +7,34 @@ import { validate, TaskUpsertSchema, TaskPatchSchema } from './schemas'
 // ── Shared helper: persist subtasks or comments ─────────────────
 // Eliminates the duplication between upsertTask and updateTaskField.
 async function _persistRelated(taskId, orgId, items, table, toRow) {
+  // The comment UI is append-only. Preserve concurrent replies and original authors.
+  if (table === 'comments') {
+    if (!items?.length) return
+    const {error}=await supabase.from(table).upsert(items.map(toRow),{onConflict:'id',ignoreDuplicates:true})
+    if (error) throw error
+    return
+  }
   const keepIds = (items ?? []).map(i => i.id)
   if (keepIds.length) {
-    await supabase.from(table).delete()
+    const {error:deleteError}=await supabase.from(table).delete()
       .eq('task_id', taskId).not('id', 'in', `(${keepIds.map(id => `"${id}"`).join(',')})`)
+    if(deleteError)throw deleteError
     const { error } = await supabase.from(table).upsert(items.map(toRow))
     if (error) throw error
   } else {
-    await supabase.from(table).delete().eq('task_id', taskId)
+    const {error}=await supabase.from(table).delete().eq('task_id', taskId)
+    if(error)throw error
   }
 }
 
 const subToRow = (orgId, taskId) => (s, i) => ({
   id: s.id, org_id: orgId, task_id: taskId,
-  title: s.t, done: s.done, position: i,
+  title: s.t, done: s.done, position: i, assignee_id:s.assigneeId||null, due_date:s.due||null,
 })
 
 const cmtToRow = (orgId, taskId, userId) => c => ({
   id: c.id, org_id: orgId, task_id: taskId,
-  author_name: c.who, body: c.txt,
+  author_name: c.who, body: c.txt, mention_ids: c.mentionIds ?? [],
   author_id: userId ?? null,
   created_at: c.d ? `${c.d}T00:00:00Z` : new Date().toISOString(),
 })
@@ -37,14 +46,14 @@ export async function fetchTasks(orgId) {
     { data: tasks, error: te },
     { data: subtasks, error: se },
     { data: comments, error: ce },
-    { data: depRows },
+    { data: depRows, error: depError },
     secRows,
     { data: profileRows },
   ] = await Promise.all([
     supabase.from('tasks').select('*').eq('org_id', orgId).is('deleted_at', null).order('position').order('created_at'),
     supabase.from('subtasks').select('*').eq('org_id', orgId).order('position'),
     supabase.from('comments').select('*').eq('org_id', orgId).order('created_at'),
-    supabase.from('task_dependencies').select('*').eq('org_id', orgId).then(r => r).catch(() => ({ data: [], error: null })),
+    supabase.from('task_dependencies').select('*').eq('org_id', orgId).then(r => r).catch(error => ({ data: [], error })),
     fetchSectionRows(orgId),
     supabase.from('profiles').select('id, display_name'),
   ])
@@ -55,6 +64,7 @@ export async function fetchTasks(orgId) {
   if (te) throw te
   if (se) throw se
   if (ce) throw ce
+  if (depError) console.warn('task_dependencies read failed',depError.code || 'NETWORK')
 
   const secMap = {}
   for (const s of secRows) secMap[s.id] = s.name
@@ -62,7 +72,7 @@ export async function fetchTasks(orgId) {
   const subMap = {}
   for (const s of subtasks ?? []) {
     subMap[s.task_id] = subMap[s.task_id] ?? []
-    subMap[s.task_id].push({ id: s.id, t: s.title, done: s.done })
+    subMap[s.task_id].push({ id: s.id, t: s.title, done: s.done, assigneeId:s.assignee_id??null, due:s.due_date??null })
   }
   const cmtMap = {}
   for (const c of comments ?? []) {
@@ -80,7 +90,7 @@ export async function fetchTasks(orgId) {
 
 // ── Upsert (full task + related) ────────────────────────────────
 
-export async function upsertTask(orgId, task, sectionRows) {
+export async function upsertTask(orgId, task, sectionRows, selectedUserId) {
   const t = validate(TaskUpsertSchema, task)
   const secRow = sectionRows?.find(s => s.project_id === t.pid && s.name === t.sec)
 
@@ -89,8 +99,8 @@ export async function upsertTask(orgId, task, sectionRows) {
   // UI renders chips in the order of assignee_ids. Re-sorting by the input
   // `names` array keeps existing chips stable when a new one is added.
   const names = Array.isArray(t.who) ? t.who : t.who ? [t.who] : []
-  let assigneeIds = []
-  if (names.length > 0) {
+  let assigneeIds = selectedUserId ? [selectedUserId].flat() : []
+  if (!selectedUserId && names.length > 0) {
     const { data: profiles } = await supabase
       .from('profiles').select('id, display_name').in('display_name', names)
     const byName = Object.fromEntries((profiles ?? []).map(p => [p.display_name, p.id]))
@@ -105,7 +115,7 @@ export async function upsertTask(orgId, task, sectionRows) {
     priority: t.pri,
     start_date: t.startDate,
     due_date: t.due,
-    done: t.done,
+    done: t.done, in_progress: t.inProgress,
     milestone_id: t.milestoneId ?? null,
     attachments: t.attachments,
     tags: t.tags,
@@ -113,6 +123,7 @@ export async function upsertTask(orgId, task, sectionRows) {
     position: t.position,
     custom_values: t.customValues,
     visibility: t.visibility,
+    team_id: t.teamId ?? null,
     partner_id: t.partnerId ?? null,
     workpackage_id: t.workpackageId ?? null,
     updated_at: new Date().toISOString(),
@@ -142,11 +153,12 @@ export async function upsertTask(orgId, task, sectionRows) {
 // subtasks/comments/attachments if present in the patch.
 
 const FIELD_MAP = {
-  done: 'done', title: 'title', desc: 'description',
+  attachments:'attachments', inProgress: 'in_progress', done: 'done', title: 'title', desc: 'description',
   pri: 'priority', startDate: 'start_date', due: 'due_date',
   recurrence: 'recurrence', milestoneId: 'milestone_id',
   tags: 'tags', activity: 'activity', position: 'position',
   customValues: 'custom_values', visibility: 'visibility',
+  teamId: 'team_id',
   partnerId: 'partner_id',
   workpackageId: 'workpackage_id',
 }
@@ -155,7 +167,7 @@ export async function updateTaskField(orgId, taskId, patch) {
   const p = validate(TaskPatchSchema, patch)
   const db = { updated_at: new Date().toISOString() }
   for (const [client, col] of Object.entries(FIELD_MAP)) {
-    if (client in p) {
+    if (Object.hasOwn(patch, client) && p[client] !== undefined) {
       const v = p[client]
       // Empty strings are invalid for date columns — coerce to null
       if ((col === 'start_date' || col === 'due_date') && !v) { db[col] = null; continue }
@@ -172,7 +184,9 @@ export async function updateTaskField(orgId, taskId, patch) {
   // Explicit error / length check: a silent failure here would persist
   // `assignee_ids: []` on the task and make the optimistic chip vanish on
   // the next refetch.
-  if ('who' in p) {
+  if (Array.isArray(patch.whoIds) && 'who' in p) {
+    db.assignee_ids = patch.whoIds
+  } else if ('who' in p) {
     const names = Array.isArray(p.who) ? p.who : p.who ? [p.who] : []
     if (names.length > 0) {
       const { data: profiles, error: profilesErr } = await supabase
@@ -200,9 +214,7 @@ export async function updateTaskField(orgId, taskId, patch) {
   const userId = user?.id ?? null
   if ('subs' in p) await _persistRelated(taskId, orgId, p.subs, 'subtasks', subToRow(orgId, taskId))
   if ('cmts' in p) await _persistRelated(taskId, orgId, p.cmts, 'comments', cmtToRow(orgId, taskId, userId))
-  if ('attachments' in p) {
-    await supabase.from('tasks').update({ attachments: p.attachments ?? [] }).eq('id', taskId)
-  }
+
 
   // Audit — emit targeted events for the most meaningful field changes
   if ('done' in p) {
@@ -232,18 +244,33 @@ export async function updateTaskField(orgId, taskId, patch) {
 
 // ── Dependencies ────────────────────────────────────────────────
 
-export async function updateTaskDeps(orgId, taskId, depIds) {
-  await supabase.from('task_dependencies').delete().eq('task_id', taskId)
-  if (depIds.length) {
+export async function updateTaskDeps(orgId, taskId, depIds, previous = []) {
+  const added = [...new Set(depIds)].filter(id => !previous.includes(id))
+  const removed = previous.filter(id => !depIds.includes(id))
+  if (added.length) {
     const { error } = await supabase.from('task_dependencies').insert(
-      depIds.map(depId => ({ org_id: orgId, task_id: taskId, depends_on_id: depId }))
+      added.map(depId => ({ org_id: orgId, task_id: taskId, depends_on_id: depId }))
     )
+    // A previous attempt may already have committed before the response was lost.
+    if (error && error.code !== '23505') throw error
+  }
+  if (removed.length) {
+    const { error } = await supabase.from('task_dependencies').delete()
+      .eq('org_id', orgId).eq('task_id', taskId).in('depends_on_id', removed)
     if (error) throw error
+  }
+  const {data,error} = await supabase.from('task_dependencies')
+    .select('depends_on_id').eq('org_id',orgId).eq('task_id',taskId)
+  if (error) throw error
+  const actual = [...new Set(data.map(row=>row.depends_on_id))]
+  if (added.some(id=>!actual.includes(id)) || removed.some(id=>actual.includes(id))) {
+    throw Object.assign(new Error('Dependency change not confirmed'),{code:'DEP_VERIFY'})
   }
   await writeAuditSoft(orgId, {
     action: 'task_deps_changed', entityType: 'task', entityId: taskId,
-    diff: { deps: depIds },
+    diff: { deps: actual },
   })
+  return actual
 }
 
 // ── Move & reorder ──────────────────────────────────────────────

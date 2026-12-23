@@ -20,6 +20,7 @@ export function useUIState({ activeOrgId }) {
   // `location.pathname` would re-parse on every navigation and clobber state.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const initRoute = useMemo(() => parseRoute(location.pathname), [])
+  const [taskScope, setTaskScope] = useState('mine')
   const [nav, setNav] = useState(initRoute.nav)
   const [pid, setPid] = useState(() =>
     initRoute.pid || oget(activeOrgId, 'projs', seedFor(activeOrgId).projs)[0]?.id || ''
@@ -36,6 +37,10 @@ export function useUIState({ activeOrgId }) {
   // ── Global keyboard shortcuts ──────────────────────────────────────────
   useEffect(() => {
     const handler = (e) => {
+      if (nav === 'mytasks' && taskScope === 'preview') {
+        if (e.key === 'Escape') setTaskScope('mine')
+        return
+      }
       const tag = (e.target.tagName || '').toLowerCase()
       const inInput =
         tag === 'input' || tag === 'textarea' || tag === 'select' || e.target.isContentEditable
@@ -54,6 +59,7 @@ export function useUIState({ activeOrgId }) {
           return
         }
         if (selId) {
+          if(document.activeElement?.isContentEditable)document.activeElement.blur()
           setSelId(null)
           return
         }
@@ -101,7 +107,7 @@ export function useUIState({ activeOrgId }) {
 
     window.addEventListener('keydown', handler)
     return () => window.removeEventListener('keydown', handler)
-  }, [showCmdK, selId, showAdd])
+  }, [showCmdK, selId, showAdd, nav, taskScope])
 
   // ── Sync state → URL ───────────────────────────────────────────────────
   const skipUrlSync = useRef(false)
@@ -130,12 +136,16 @@ export function useUIState({ activeOrgId }) {
 
   // ── Navigation helpers ─────────────────────────────────────────────────
   const selProj = (id) => {
+    if (nav !== 'projects' || view === 'settings') setView('board')
     setPid(id)
     setNav('projects')
     setSelId(null)
   }
 
+  useEffect(() => { setTaskScope('mine') }, [activeOrgId])
   const goNav = (n) => {
+    if (n === 'mytasks') setTaskScope('mine')
+    if (n === 'projects' && nav !== 'projects') setView('board')
     setNav(n)
     setSelId(null)
   }
@@ -147,6 +157,7 @@ export function useUIState({ activeOrgId }) {
 
   // ── Return ─────────────────────────────────────────────────────────────
   return {
+    taskScope, setTaskScope,
     // Core UI state
     nav,
     setNav,

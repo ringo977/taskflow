@@ -1,9 +1,10 @@
+import ProjectTask from './ProjectTask'
+import { isOrgAdmin } from '@/utils/workspace'
 import { useState, useRef, useCallback, useMemo } from 'react'
 import { useLang } from '@/i18n'
 import { applyFilters, applyVisibilityFilter } from '@/utils/filters'
-import { getProjectRole, canEditTasks } from '@/utils/permissions'
+import { getProjectRole, canEditTasks, canEditTaskInWp } from '@/utils/permissions'
 import { useOrgUsers } from '@/context/OrgUsersCtx'
-import TaskCard from '@/components/TaskCard'
 import ConfirmModal from '@/components/ConfirmModal'
 import EmptyHint from '@/components/EmptyHint'
 import { useProjectLookups } from '@/hooks/useProjectLookups'
@@ -11,7 +12,7 @@ import { groupTasks } from '@/utils/groupBy'
 
 const BOARD_PAGE_SIZE = 20
 
-export default function BoardView({ tasks, secs, project, currentUser, myProjectRoles = {}, onOpen, onToggle, onMove, onReorder, onAddTask, onUpdateSecs, filters, lang, orgId, groupBy = 'section' }) {
+export default function BoardView({ tasks, secs, project, currentUser, myProjectRoles = {}, onOpen, onUpd, onToggle, onMove, onReorder, onAddTask, onUpdateSecs, filters, lang, orgId, groupBy = 'section' }) {
   const t = useLang()
   const orgUsers = useOrgUsers()
   const projectRole = getProjectRole(currentUser, project, orgUsers, myProjectRoles)
@@ -34,6 +35,9 @@ export default function BoardView({ tasks, secs, project, currentUser, myProject
   const [confirmDelSec, setConfirmDelSec] = useState(null)
   const [colLimit, setColLimit] = useState({})  // per-column visible limit
   const q = filters.q
+  const writable = task => !!onUpd && !readOnly && (!task.workpackageId ||
+    (!!wpById[task.workpackageId] && canEditTaskInWp(projectRole,wpById[task.workpackageId],currentUser?.id)))
+  const common = { users:orgUsers,lang,project,secs,wpById,msById,partnerById,onUpd,onOpen,onMove,onToggle,query:q }
   const cardRefs = useRef({})
 
   const commitAdd = (sec) => {
@@ -49,9 +53,10 @@ export default function BoardView({ tasks, secs, project, currentUser, myProject
     setAddingSec(false)
   }
 
+  const sectionLocked=sec=>readOnly||tasks.some(x=>x.sec===sec&&!writable(x))
   const renameSec = (oldName) => {
     const name = editSecName.trim()
-    if (name && name !== oldName && !secs.includes(name) && onUpdateSecs) {
+    if (!sectionLocked(oldName) && name && name !== oldName && !secs.includes(name) && onUpdateSecs) {
       onUpdateSecs(secs.map(s => s === oldName ? name : s))
       tasks.filter(t => t.sec === oldName).forEach(t => onMove(t.id, name))
     }
@@ -60,7 +65,7 @@ export default function BoardView({ tasks, secs, project, currentUser, myProject
   }
 
   const deleteSec = (secName) => {
-    if (!onUpdateSecs) return
+    if (!onUpdateSecs || sectionLocked(secName)) return
     const secTasks = tasks.filter(t => t.sec === secName)
     if (secTasks.length > 0) {
       const target = secs.find(s => s !== secName) ?? 'To Do'
@@ -81,7 +86,8 @@ export default function BoardView({ tasks, secs, project, currentUser, myProject
     return refs.length
   }, [])
 
-  const visibleTasks = applyVisibilityFilter(tasks, project, currentUser?.name)
+  const visibleTasks = isOrgAdmin(orgUsers, currentUser) ? tasks : applyVisibilityFilter(tasks, project, currentUser?.name)
+  const orphanTasks = applyFilters(visibleTasks.filter(task => !secs.includes(task.sec)), filters)
   const isGrouped = groupBy && groupBy !== 'section'
 
   // Compute groups for non-section groupBy
@@ -89,22 +95,24 @@ export default function BoardView({ tasks, secs, project, currentUser, myProject
     if (!isGrouped) return null
     const filtered = applyFilters(visibleTasks, filters)
     return groupTasks(filtered, groupBy, {
-      sections: secs,
+      sections: secs, lang,
       wpById,
       msById,
       partnerById,
       t,
     })
-  }, [isGrouped, visibleTasks, filters, groupBy, secs, wpById, msById, partnerById, t])
+  }, [isGrouped, visibleTasks, filters, groupBy, secs, wpById, msById, partnerById, t, lang])
 
   const handleDrop = (sec, e) => {
     e.preventDefault()
     if (!drag || readOnly) return
     const dragTask = visibleTasks.find(t => t.id === drag)
-    if (!dragTask) return
+    if (!dragTask || !writable(dragTask)) return
 
-    const _filtered = applyFilters(visibleTasks.filter(t => t.sec === sec), filters)
-    const idx = getDropIndex(sec, e.clientY)
+    const destination = visibleTasks.filter(t => t.sec === sec && t.id!==drag)
+    const shown = applyFilters(visibleTasks.filter(t => t.sec === sec), filters)
+    const target = shown.slice(getDropIndex(sec, e.clientY)).find(t=>t.id!==drag)
+    const idx = target ? destination.indexOf(target) : destination.length
 
     if (dragTask.sec !== sec) {
       onMove(drag, sec)
@@ -121,14 +129,14 @@ export default function BoardView({ tasks, secs, project, currentUser, myProject
   }
 
   return (
-    <>
+    <div className="tf-work project-board">
     <style>{`
       @keyframes cardSlideIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
       .board-card { animation: cardSlideIn 0.2s var(--ease) both; }
       .board-card[draggable]:hover { box-shadow: 0 2px 8px rgba(0,0,0,.08); }
       .board-col { transition: background 0.15s var(--ease), border-color 0.15s var(--ease); }
     `}</style>
-    <div className="board-container" style={{ display: 'flex', gap: 14, padding: '18px 24px', overflow: 'auto', flex: 1, alignItems: 'flex-start' }}>
+    <div className="board-container tf-board" style={{ display: 'flex', gap: 14, padding: '18px 24px', overflow: 'auto', flex: 1, alignItems: 'flex-start' }}>
       {/* ── Grouped columns (non-section groupBy) ──────── */}
       {isGrouped && groups && groups.map(grp => {
         const limit = colLimit[grp.key] ?? BOARD_PAGE_SIZE
@@ -147,12 +155,8 @@ export default function BoardView({ tasks, secs, project, currentUser, myProject
             </div>
             {shown.map((task, i) => (
               <div key={task.id} className="board-card" style={{ animationDelay: `${i * 30}ms` }}>
-                <TaskCard task={task} onOpen={onOpen} onToggle={onToggle} q={q} lang={lang}
-                  blocked={(task.deps ?? []).some(depId => incompleteIds.has(depId))}
-                  wpCode={task.workpackageId && wpById[task.workpackageId]?.code}
-                  msCode={task.milestoneId && msById[task.milestoneId]?.code}
-                  partnerName={task.partnerId && partnerById[task.partnerId]?.name}
-                />
+                <ProjectTask board task={task} {...common} write={writable(task)}
+                  blocked={task.deps?.some(id=>incompleteIds.has(id))}/>
               </div>
             ))}
             {hasMore && (
@@ -169,6 +173,10 @@ export default function BoardView({ tasks, secs, project, currentUser, myProject
       })}
 
       {/* ── Section columns (default groupBy) ──────────── */}
+      {!isGrouped && orphanTasks.length > 0 && <div style={{minWidth:260,padding:12,background:'var(--bg1)',borderRadius:'var(--r2)'}}>
+        <strong>{lang==='it'?'Senza sezione':'No section'} · {orphanTasks.length}</strong>
+        {orphanTasks.map(task=><button key={task.id} className="pm-row" onClick={()=>onOpen(task.id)}>{task.title}</button>)}
+      </div>}
       {!isGrouped && secs.map(sec => {
         const filtered = applyFilters(visibleTasks.filter(t => t.sec === sec), filters)
         const total    = visibleTasks.filter(t => t.sec === sec).length
@@ -204,7 +212,7 @@ export default function BoardView({ tasks, secs, project, currentUser, myProject
                   onKeyDown={e => { if (e.key === 'Enter') renameSec(sec); if (e.key === 'Escape') setEditingSec(null) }}
                   onBlur={() => renameSec(sec)} />
               ) : (
-                <span onDoubleClick={() => { if (!readOnly) { setEditingSec(sec); setEditSecName(sec) } }}
+                <span onDoubleClick={() => { if (!sectionLocked(sec)) { setEditingSec(sec); setEditSecName(sec) } }}
                   style={{ fontSize: 14, fontWeight: 600, color: 'var(--tx2)', cursor: readOnly ? 'default' : 'default', flex: 1 }}
                   title={readOnly ? '' : t.dblClickRename}>
                   {sec}
@@ -215,7 +223,7 @@ export default function BoardView({ tasks, secs, project, currentUser, myProject
                   {q ? `${filtered.length}/${total}` : total}
                 </span>
                 {secs.length > 1 && (
-                  <button aria-label={t.deleteSection} onClick={() => { if (tasks.some(tk => tk.sec === sec)) setConfirmDelSec(sec); else deleteSec(sec) }} disabled={readOnly} title={readOnly ? '' : t.deleteSection}
+                  <button aria-label={t.deleteSection} onClick={() => { if (tasks.some(tk => tk.sec === sec)) setConfirmDelSec(sec); else deleteSec(sec) }} disabled={sectionLocked(sec)} title={readOnly ? '' : t.deleteSection}
                     style={{ border: 'none', background: 'transparent', color: readOnly ? 'var(--tx3)' : 'var(--tx3)', cursor: readOnly ? 'default' : 'pointer', fontSize: 13, padding: '2px 4px', lineHeight: 1, opacity: readOnly ? 0.3 : 0.5 }}>✕</button>
                 )}
               </div>
@@ -226,21 +234,12 @@ export default function BoardView({ tasks, secs, project, currentUser, myProject
                 {isOver && dropIdx === i && drag !== task.id && (
                   <div style={{ height: 3, background: 'var(--c-brand)', borderRadius: 2, margin: '2px 0', transition: 'all 0.1s' }} />
                 )}
-                <div ref={el => { if (el) cardRefs.current[sec][i] = el }}
+                <div ref={el => { if (cardRefs.current[sec]) cardRefs.current[sec][i] = el }}
                   className="board-card"
-                  draggable={!readOnly} onDragStart={() => setDrag(task.id)} onDragEnd={() => { setDrag(null); setOver(null); setDropIdx(null) }}
+                  draggable={writable(task)} onDragStart={() => setDrag(task.id)} onDragEnd={() => { setDrag(null); setOver(null); setDropIdx(null) }}
                   style={{ opacity: drag === task.id ? 0.4 : 1, cursor: readOnly ? 'default' : 'grab', animationDelay: `${i * 30}ms` }}>
-                  <TaskCard
-                    task={task}
-                    onOpen={onOpen}
-                    onToggle={onToggle}
-                    q={q}
-                    lang={lang}
-                    blocked={(task.deps ?? []).some(depId => incompleteIds.has(depId))}
-                    wpCode={task.workpackageId && wpById[task.workpackageId]?.code}
-                    msCode={task.milestoneId && msById[task.milestoneId]?.code}
-                    partnerName={task.partnerId && partnerById[task.partnerId]?.name}
-                  />
+                  <ProjectTask board task={task} {...common} write={writable(task)}
+                  blocked={task.deps?.some(id=>incompleteIds.has(id))}/>
                 </div>
               </div>
             ))}
@@ -313,6 +312,6 @@ export default function BoardView({ tasks, secs, project, currentUser, myProject
         onCancel={() => setConfirmDelSec(null)}
       />
     )}
-    </>
+    </div>
   )
 }

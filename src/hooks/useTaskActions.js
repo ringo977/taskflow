@@ -1,3 +1,4 @@
+import {relatedEvents,subChanges} from '@/utils/subtaskEvents'
 import { useCallback } from 'react'
 import { logger } from '@/utils/logger'
 import { supabase } from '@/lib/supabase'
@@ -61,13 +62,14 @@ export function useTaskActions({
 
   // ── CRUD — optimistic + persist ──────────────────────────────
   const updTask = useCallback(
-    async (id, patch) => {
+    async (id, patch, reportFailure) => {
       const prev = tasks.find(t => t.id === id)
       const entries = []
       const who = user?.name ?? 'System'
       const ts = new Date().toISOString()
       if (prev) {
-        const TRACK = ['title', 'desc', 'who', 'pri', 'due', 'startDate', 'sec', 'recurrence']
+        entries.push(...relatedEvents(prev,patch,who,ts))
+        const TRACK = ['inProgress','title', 'desc', 'who', 'pri', 'due', 'startDate', 'sec', 'recurrence']
         for (const k of TRACK) {
           if (!(k in patch)) continue
           const same = k === 'who'
@@ -87,15 +89,34 @@ export function useTaskActions({
       const activityPatch = entries.length ? { activity: [...(prev?.activity ?? []), ...entries] } : {}
       const fullPatch = { ...patch, ...activityPatch }
 
-      setTasks(p => p.map(t => (t.id === id ? { ...t, ...fullPatch } : t)))
+      setTasks(p => p.map(t => (t.id === id ? { ...t, ...fullPatch, ...('who' in patch ? { whoIds: patch.whoIds ?? [] } : {}) } : t)))
       try {
-        if ('deps' in patch) {
-          await updateTaskDeps(activeOrgId, id, patch.deps)
+        if(prev && Array.isArray(patch.subs) && Object.keys(patch).length===1){
+          const changes=subChanges(prev.subs,patch.subs)
+          if(!changes.length)return true
+          const {data,error}=await supabase.rpc('tf_save_subtasks',{
+            p_org:activeOrgId,p_task:id,p_changes:changes,p_events:entries
+          })
+          if(error)throw error
+          if(Array.isArray(data))setTasks(list=>list.map(x=>x.id===id&&x.activity===activityPatch.activity?{...x,activity:data}:x))
+          return true
         }
-        if ('subs' in patch || 'cmts' in patch) {
-          const updated = tasks.find(t => t.id === id)
-          if (updated) await upsertTask(activeOrgId, { ...updated, ...fullPatch }, secRowsRef.current)
-        } else if (!('deps' in patch && Object.keys(patch).length === 1)) {
+        if ('pid' in patch) {
+          const section=secRowsRef.current.find(s=>s.project_id===patch.pid && s.name===patch.sec)
+          if (prev?.pid !== null || !section) throw new Error('Invalid project destination')
+          const {error}=await supabase.from('tasks').update({
+            project_id:patch.pid,section_id:section.id,updated_at:new Date().toISOString()
+          }).eq('id',id).eq('org_id',activeOrgId).is('project_id',null).select('id').single()
+          if(error)throw error
+          return true
+        }
+        if ('deps' in patch) {
+          const deps = await updateTaskDeps(activeOrgId, id, patch.deps, prev?.deps ?? [])
+          if (Array.isArray(deps)) setTasks(list=>list.map(t=>
+            t.id===id && t.deps===patch.deps ? {...t,deps} : t))
+        }
+        // Related edits use the selective writer to preserve unrelated fields.
+        if (!('deps' in patch && Object.keys(patch).length === 1)) {
           await updateTaskField(activeOrgId, id, fullPatch)
         }
         if ('who' in patch && prev) {
@@ -103,7 +124,7 @@ export function useTaskActions({
           const oldArr = Array.isArray(prev.who) ? prev.who : prev.who ? [prev.who] : []
           const added = newArr.filter(n => !oldArr.includes(n))
           for (const name of added) {
-            autoAddAssigneeToProject(prev.pid, name)
+            if (prev.pid && !patch.whoIds) autoAddAssigneeToProject(prev.pid, name)
           }
           if (JSON.stringify(newArr) !== JSON.stringify(oldArr)) {
             inbox.push({
@@ -138,11 +159,17 @@ export function useTaskActions({
             }
           }
         }
+        return true
       } catch (e) {
         log.error('updTask failed:', e)
         // Revert optimistic update
-        if (prev) setTasks(p => p.map(t => (t.id === id ? prev : t)))
+        if ('deps' in patch && Object.keys(patch).length===1) {
+          if (prev) setTasks(list=>list.map(t=>
+            t.id===id && t.deps===patch.deps ? {...t,deps:prev.deps} : t))
+          reportFailure?.(e)
+        } else if (prev) setTasks(p => p.map(t => (t.id === id ? prev : t)))
         toast(tr.msgSaveError, 'error')
+        return false
       }
     },
     [tasks, setTasks, activeOrgId, secRowsRef, user, autoAddAssigneeToProject, toast, tr, inbox]
@@ -154,16 +181,18 @@ export function useTaskActions({
       if (!task) return
       const done = !task.done
       const prevDone = task.done
-      setTasks(p => p.map(t => (t.id === id ? { ...t, done } : t)))
+      const activity=[...(task.activity||[]),{ts:new Date().toISOString(),who:user?.name,field:'done',from:prevDone,to:done}]
+      setTasks(p => p.map(t => (t.id === id ? { ...t, done, activity } : t)))
       pushUndo(
         done ? tr.msgTaskCompleted(task.title) : tr.msgTaskReopened(task.title),
         () => {
-          setTasks(p => p.map(t => (t.id === id ? { ...t, done: prevDone } : t)))
-          updateTaskField(activeOrgId, id, { done: prevDone }).catch(e => log.error('Undo togTask failed:', e))
+          const undoLog=[...activity,{ts:new Date().toISOString(),who:user?.name,field:'done',from:done,to:prevDone}]
+          setTasks(p => p.map(t => (t.id === id ? { ...t, done: prevDone,activity:undoLog } : t)))
+          updateTaskField(activeOrgId, id, { done: prevDone,activity:undoLog }).catch(e => log.error('Undo togTask failed:', e))
         }
       )
       try {
-        await updateTaskField(activeOrgId, id, { done })
+        await updateTaskField(activeOrgId, id, { done,activity })
         inbox.push({
           type: done ? 'task_completed' : 'task_reopened',
           actor: user?.name ?? 'System',
@@ -185,7 +214,7 @@ export function useTaskActions({
       } catch (e) {
         log.error('togTask failed:', e)
         // Revert optimistic update
-        setTasks(p => p.map(t => (t.id === id ? { ...t, done: prevDone } : t)))
+        setTasks(p => p.map(t => (t.id === id ? { ...t, done: prevDone,activity:task.activity } : t)))
         toast(tr.msgSaveError, 'error')
       }
     },
@@ -241,25 +270,26 @@ export function useTaskActions({
   )
 
   const addTask = useCallback(
-    async ({ title, sec, who, startDate, due, pri }) => {
+    async ({ title, sec, who, startDate, due, pri, pid: target = pid, desc = '', subs = [], visibility = 'all', done = false, inProgress = false, assigneeId, teamId, partnerId, workpackageId, internalPartner }) => {
       const newTask = {
         id: `t${Date.now()}`,
-        pid,
+        ...(assigneeId ? {whoIds:[assigneeId].flat()} : {}),
+        ...(internalPartner && !partnerId ? {customValues:{__internalPartner:true}} : {}),
+        pid: target, creatorId: user?.id ?? null, teamId, partnerId, workpackageId,
         title,
         sec,
         who,
         startDate: startDate || null,
         due,
         pri,
-        desc: '',
-        subs: [],
+        desc, subs, visibility,
         cmts: [],
         deps: [],
-        done: false,
+        done, inProgress: !done && inProgress,
       }
       setTasks(p => [...p, newTask])
       try {
-        await upsertTask(activeOrgId, newTask, secRowsRef.current)
+        await upsertTask(activeOrgId, newTask, secRowsRef.current, ...(assigneeId ? [assigneeId] : []))
         toast(tr.msgTaskCreated(title), 'success')
         inbox.push({
           type: 'task_created',
@@ -267,11 +297,13 @@ export function useTaskActions({
           message: tr.msgDidCreate(title),
           taskId: newTask.id,
         })
+        return true
       } catch (e) {
         log.error('addTask failed:', e)
         // Revert optimistic add
         setTasks(p => p.filter(t => t.id !== newTask.id))
         toast(tr.msgSaveError, 'error')
+        return false
       }
     },
     [pid, setTasks, activeOrgId, secRowsRef, user, toast, tr, inbox]

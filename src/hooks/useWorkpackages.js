@@ -16,15 +16,17 @@ const log = logger('useWorkpackages')
 export function useWorkpackages(orgId, projectId) {
   const [workpackages, setWorkpackages] = useState([])
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
 
   // ── Fetch on mount / projectId change ────────────────────────
   const reload = useCallback(async () => {
     if (!projectId) { setWorkpackages([]); setLoading(false); return }
-    setLoading(true)
+    setLoading(true); setError('')
     try {
       const wps = await fetchWorkpackages(projectId)
       setWorkpackages(wps)
     } catch (err) {
+      setError(err.message || String(err))
       log.error('Failed to fetch workpackages:', err.message ?? err)
     } finally {
       setLoading(false)
@@ -79,5 +81,5 @@ export function useWorkpackages(orgId, projectId) {
     }
   }, [orgId, projectId])
 
-  return { workpackages, loading, reload, save, remove, reorder }
+  return { workpackages, loading, error, reload, save, remove, reorder }
 }

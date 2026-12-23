@@ -7,6 +7,10 @@
  */
 
 export const PROJECT_WIDGET_REGISTRY = [
+  { id: 'overdue', label: { it: 'Attività in ritardo', en: 'Overdue tasks' }, defaultSize: 'half' },
+  { id: 'upcoming', label: { it: 'Prossime scadenze', en: 'Upcoming deadlines' }, defaultSize: 'half' },
+  { id: 'workload', label: { it: 'Carico per collaboratore', en: 'Workload by person' }, defaultSize: 'half' },
+  { id: 'progress', label: { it: 'Avanzamento per sezione', en: 'Section progress' }, defaultSize: 'half' },
   { id: 'wpProgress',    label: { it: 'Avanzamento WP',       en: 'WP progress' },        defaultSize: 'half' },
   { id: 'milestones',    label: { it: 'Prossime milestone',    en: 'Upcoming milestones' }, defaultSize: 'half' },
   { id: 'partners',      label: { it: 'Partner engagement',    en: 'Partner engagement' },  defaultSize: 'half' },
