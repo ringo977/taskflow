@@ -34,7 +34,7 @@ src/
   utils/           funzioni pure: permessi, filtri, routing, selettori, export
   i18n/            it.js ed en.js
 supabase/
-  migrations/      001–067, numerazione continua; vincoli in INVARIANTS.md
+  migrations/      001–068, numerazione continua; vincoli in INVARIANTS.md
   functions/       calendar-feed (feed iCal)
 e2e/               Playwright; selettori in fixtures/sel.js
 ```
@@ -130,6 +130,8 @@ separato: il via a `tf-pubblica` non vale come via al merge.
 - E2E: selettori `data-testid` centralizzati in `e2e/fixtures/sel.js`, niente attese a tempo fisso.
 - Migrazioni solo in avanti: nuovo file `NNN_nome.sql` con il numero successivo; i vincoli di ordine
   vanno in `INVARIANTS.md` e in `scripts/migration-lint.js`.
+- Funzioni `SECURITY DEFINER`: controllano chi chiama, fissano `search_path` e revocano `EXECUTE` a
+  `public` e `anon` (Supabase lo concede da solo a ogni funzione nuova).
 - Commit in stile convenzionale (`fix(pwa): …`), di norma in italiano.
 - Dimensione dei file: oltre 300 righe segnalarlo nella PR, oltre 500 motivarlo, oltre 700 evitare.
   Regole complete in `docs/CONSOLIDATION.md`.
@@ -139,12 +141,12 @@ separato: il via a `tf-pubblica` non vale come via al merge.
 - `main` contiene la **2.25** (PR #6, tag `v2.25`, 23 dicembre 2026), pubblicata con CI verde: budget,
   timesheet individuali e globali, revisione ore dello staff, Gantt interattivo, supervisione,
   migrazioni 051–065.
-- 822 unit test in 38 file, tutti verdi; coverage dei file misurati circa 80%.
+- 823 unit test in 39 file, tutti verdi; coverage dei file misurati circa 80%.
 - `package.json` riporta ancora `0.5.4`: non è la versione del prodotto.
 - `README.md` e `DEVELOPMENT.md` non descrivono la 2.25 (migrazioni, router, numero di test) e
   parlano di valori Supabase predefiniti che non esistono più.
-- Le migrazioni 066 (permessi su `add_project_member` e `remove_project_member`) e 067 (nessuno può
-  assegnarsi un ruolo in `org_members`) sono nel repository ma vanno ancora applicate a mano su Supabase.
+- Migrazioni 066, 067 e 068 (permessi sui membri e sulle funzioni `SECURITY DEFINER`) applicate in
+  produzione il 29/12/2026.
 - Le nuove registrazioni sono disattivate in Supabase dal 29/12/2026.
 - Le funzioni AI sono state rimosse; `VITE_AI_PROXY_URL` resta solo come nome storico per l'invio email.
 - La password di test è nella cronologia pubblica di git dal 20/03/2026. La cronologia non viene

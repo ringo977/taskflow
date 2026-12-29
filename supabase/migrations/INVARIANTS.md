@@ -58,6 +58,11 @@ UPDATE/DELETE RLS policies using `author_id = auth.uid()`.
 policies created by `006` and `040`, which let users choose their own role.
 **067 must come after 040.** Never re-run 006 or 040 once 067 is applied.
 
+### `067` → `068`
+`068_security_definer_hardening.sql` makes `ensure_org_membership()` the only
+self-enrolment path: it narrows the INSERT policy created by `067` and drops its helper.
+**068 must come after 067.** Never re-run 067 once 068 is applied.
+
 ---
 
 ## Indexes

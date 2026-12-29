@@ -74,6 +74,11 @@ const ORDERING_INVARIANTS = [
     after: '067',
     reason: '067 replaces the permissive org_members policies recreated by 040',
   },
+  {
+    before: '067',
+    after: '068',
+    reason: '068 restricts the org_members INSERT policy and drops the helper created by 067',
+  },
 ]
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
