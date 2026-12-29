@@ -15,7 +15,7 @@ npm run dev
 ```
 
 Opens at `http://localhost:5173/taskflow/`.
-Login with any test account — password: `mimic2026`
+Sign in with an enabled account. Test credentials are not stored in this repository: ask the administrator.
 
 ---
 

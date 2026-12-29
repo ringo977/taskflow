@@ -4,7 +4,7 @@ export function content(lang) {
     start: L ? (
       <>
         <h3>Accesso</h3>
-        <p>Vai su <code>/taskflow/</code> e accedi con email e password. Sono disponibili account di test con password <code>mimic2026</code>.</p>
+        <p>Vai su <code>/taskflow/</code> e accedi con email e password.</p>
         <h3>Autenticazione a due fattori (2FA)</h3>
         <p>Se l'admin ha configurato il 2FA, dopo il login ti verrà chiesto un codice a 6 cifre dall'app di autenticazione (Google Authenticator, Authy, ecc.). Al primo accesso con 2FA, scansiona il QR code mostrato a schermo.</p>
         <h3>Organizzazione</h3>
@@ -13,7 +13,7 @@ export function content(lang) {
     ) : (
       <>
         <h3>Signing in</h3>
-        <p>Go to <code>/taskflow/</code> and sign in with email and password. Test accounts are available with password <code>mimic2026</code>.</p>
+        <p>Go to <code>/taskflow/</code> and sign in with email and password.</p>
         <h3>Two-factor authentication (2FA)</h3>
         <p>If 2FA is configured by the admin, you'll be asked for a 6-digit code from your authenticator app (Google Authenticator, Authy, etc.) after login. On first enrollment, scan the QR code shown on screen.</p>
         <h3>Organization</h3>

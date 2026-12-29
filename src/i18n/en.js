@@ -28,7 +28,6 @@ const en = {
   searchPlaceholder: 'Search tasks, projects…', noResults: 'No results',
   signIn: 'Sign in', email: 'Email', password: 'Password',
   signing: 'Signing in…', emailNotFound: 'Email not found.', wrongPassword: 'Wrong password.',
-  testAccounts: 'Test accounts — password:',
   goodMorning: 'Good morning', goodAfternoon: 'Good afternoon', goodEvening: 'Good evening',
   completedLower: 'completed', expiredCount: n => `${n} overdue`, optional: 'optional',
   portfolioName: 'Portfolio name', color: 'Color',

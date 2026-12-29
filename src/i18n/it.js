@@ -28,7 +28,6 @@ const it = {
   searchPlaceholder: 'Cerca task, progetti…', noResults: 'Nessun risultato',
   signIn: 'Accedi', email: 'Email', password: 'Password',
   signing: 'Accesso…', emailNotFound: 'Email non trovata.', wrongPassword: 'Password errata.',
-  testAccounts: 'Account di test — password:',
   goodMorning: 'Buongiorno', goodAfternoon: 'Buon pomeriggio', goodEvening: 'Buonasera',
   completedLower: 'completato', expiredCount: n => `${n} scaduti`, optional: 'opzionale',
   portfolioName: 'Nome portfolio', color: 'Colore',
