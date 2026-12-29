@@ -147,7 +147,16 @@ separato: il via a `tf-pubblica` non vale come via al merge.
   parlano di valori Supabase predefiniti che non esistono più.
 - Migrazioni 066, 067 e 068 (permessi sui membri e sulle funzioni `SECURITY DEFINER`) applicate in
   produzione il 29/12/2026.
-- Le nuove registrazioni sono disattivate in Supabase dal 29/12/2026.
+- Le nuove registrazioni sono chiuse in Supabase dal 29/12/2026. Prima di riaprirle servono la
+  variante B (iscrizione solo con approvazione di un admin, tramite `org_join_requests`: nuova
+  migrazione 069) e la schermata "in attesa di approvazione" nell'app.
+- Il ramo `fix/sicurezza-ci-demo-membri` va pubblicato con una sola PR. Finché non è su `main`, non
+  rilanciare la CI su `main`: il workflow precedente pubblica artefatti con credenziali e token.
+- Difetti noti, non corretti:
+  - in People, "Projects" mostra i progetti con task assegnati, non le appartenenze (`MemberCard.jsx`,
+    `PeopleView.jsx`, anche nel filtro per progetto);
+  - nei progetti semplici non si gestiscono i membri: il pannello è solo in Overview, che lì è
+    nascosta. Per ora: passare ad avanzato, aggiungere i membri, tornare a semplice.
 - Le funzioni AI sono state rimosse; `VITE_AI_PROXY_URL` resta solo come nome storico per l'invio email.
 - La password di test è nella cronologia pubblica di git dal 20/03/2026. La cronologia non viene
   riscritta: gli account che la usavano sono stati eliminati o hanno cambiato password il 29/12/2026.
