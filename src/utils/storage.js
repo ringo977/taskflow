@@ -49,12 +49,6 @@ export const sidebarStorage = {
   set: (v) => storage.set('sidebar_collapsed', v),
 }
 
-/** Org seeding flag — true once demo data has been written. */
-export const seedStorage = {
-  isDone: (orgId) => storage.get(`${orgId}_seeded`, false),
-  markDone: (orgId) => storage.set(`${orgId}_seeded`, true),
-}
-
 /** Org id captured during signup flow. */
 export const signupOrgStorage = {
   get: () => storage.get('signup_org', null),

@@ -64,6 +64,16 @@ const ORDERING_INVARIANTS = [
     after: '027',
     reason: 'audit_log (026) must exist before dropping columns (027) so audit triggers stay intact',
   },
+  {
+    before: '047',
+    after: '066',
+    reason: 'project member RPCs (066) call has_required_aal(), created by 047',
+  },
+  {
+    before: '040',
+    after: '067',
+    reason: '067 replaces the permissive org_members policies recreated by 040',
+  },
 ]
 
 // ── Helpers ──────────────────────────────────────────────────────────────────

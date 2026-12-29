@@ -1,7 +1,4 @@
 import { storage } from '@/utils/storage'
-// eslint-disable-next-line no-unused-vars
-import { PROJECT_COLORS, INITIAL_PROJECTS, INITIAL_PORTFOLIOS, INITIAL_SECTIONS, INITIAL_TASKS } from '@/data/initialData'
-import { BIOMIMX_PROJECTS, BIOMIMX_PORTFOLIOS, BIOMIMX_SECTIONS, BIOMIMX_TASKS } from '@/data/biomimxData'
 
 export const EMPTY_FILTERS = { q: '', pri: 'all', who: 'all', due: 'all', done: 'all', tag: 'all', ms: 'all' }
 
@@ -131,14 +128,6 @@ export const PROJECT_TEMPLATES = [
     ],
   },
 ]
-
-export const ORG_SEEDS = {
-  polimi:  { projs: INITIAL_PROJECTS,  ports: INITIAL_PORTFOLIOS,  secs: INITIAL_SECTIONS,  tasks: INITIAL_TASKS },
-  biomimx: { projs: BIOMIMX_PROJECTS,  ports: BIOMIMX_PORTFOLIOS,  secs: BIOMIMX_SECTIONS,  tasks: BIOMIMX_TASKS },
-  _empty:  { projs: [],                ports: [],                  secs: {},                tasks: [] },
-}
-
-export const seedFor = (orgId) => ORG_SEEDS[orgId] ?? ORG_SEEDS._empty
 
 export const oget = (orgId, key, fb) => storage.get(`${orgId}_${key}`, fb)
 export const oset = (orgId, key, val) => storage.set(`${orgId}_${key}`, val)

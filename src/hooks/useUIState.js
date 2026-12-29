@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useMemo } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { parseRoute, buildPath } from '@/utils/routing'
-import { EMPTY_FILTERS, seedFor, oget } from '@/constants'
+import { EMPTY_FILTERS, oget } from '@/constants'
 
 /**
  * useUIState Hook
@@ -23,7 +23,7 @@ export function useUIState({ activeOrgId }) {
   const [taskScope, setTaskScope] = useState('mine')
   const [nav, setNav] = useState(initRoute.nav)
   const [pid, setPid] = useState(() =>
-    initRoute.pid || oget(activeOrgId, 'projs', seedFor(activeOrgId).projs)[0]?.id || ''
+    initRoute.pid || oget(activeOrgId, 'projs', [])[0]?.id || ''
   )
   const [view, setView] = useState(initRoute.view || 'board')
   const [selId, setSelId] = useState(initRoute.taskId)

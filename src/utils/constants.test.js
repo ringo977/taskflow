@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest'
-import { EMPTY_FILTERS, PROJECT_TEMPLATES, seedFor, oget, oset } from '../constants'
+import { EMPTY_FILTERS, PROJECT_TEMPLATES, oget, oset } from '../constants'
 
 beforeEach(() => localStorage.clear())
 
@@ -94,23 +94,6 @@ describe('PROJECT_TEMPLATES', () => {
         }
       }
     }
-  })
-})
-
-describe('seedFor', () => {
-  it('returns polimi seed for "polimi"', () => {
-    const seed = seedFor('polimi')
-    expect(seed).toHaveProperty('projs')
-    expect(seed).toHaveProperty('ports')
-    expect(seed).toHaveProperty('secs')
-    expect(seed).toHaveProperty('tasks')
-  })
-
-  it('returns empty seed for unknown org', () => {
-    const seed = seedFor('unknown_org_xyz')
-    expect(seed.projs).toEqual([])
-    expect(seed.ports).toEqual([])
-    expect(seed.tasks).toEqual([])
   })
 })
 

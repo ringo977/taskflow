@@ -20,8 +20,6 @@ export {
 
 export { uploadAttachment, deleteAttachment, getAttachmentUrl } from './attachments'
 
-export { seedOrg } from './seed'
-
 export {
   fetchOrgDirectory,
   fetchMyMemberships, fetchUserOrgIds, ensureOrgMembership,

@@ -34,7 +34,7 @@ src/
   utils/           funzioni pure: permessi, filtri, routing, selettori, export
   i18n/            it.js ed en.js
 supabase/
-  migrations/      001–065, numerazione continua; vincoli in INVARIANTS.md
+  migrations/      001–067, numerazione continua; vincoli in INVARIANTS.md
   functions/       calendar-feed (feed iCal)
 e2e/               Playwright; selettori in fixtures/sel.js
 ```
@@ -79,6 +79,9 @@ node scripts/check-workspace.mjs    # visibilità, inbox, gruppi ┘ lanciarli a
   attesi sono 0; i warning su `src` sono noti.
 - E2E: `npm run e2e:smoke` non richiede login; `npm run e2e:auth` accede al **Supabase reale** con le
   credenziali di `.env.e2e`. Lanciarli solo su richiesta.
+- Gli E2E con login non pubblicano artefatti: tracce, report e screenshot contengono credenziali, token
+  e dati reali, e il repository è pubblico. Per il debug rieseguirli in locale, dove la traccia dei test
+  (non del login) resta in `test-results/`, ignorata da git.
 - `e2e/supervision.spec.js` non rientra in nessun progetto di `playwright.config.js`: oggi non gira.
 
 ## Rilascio
@@ -140,6 +143,9 @@ separato: il via a `tf-pubblica` non vale come via al merge.
 - `package.json` riporta ancora `0.5.4`: non è la versione del prodotto.
 - `README.md` e `DEVELOPMENT.md` non descrivono la 2.25 (migrazioni, router, numero di test) e
   parlano di valori Supabase predefiniti che non esistono più.
+- Le migrazioni 066 (permessi su `add_project_member` e `remove_project_member`) e 067 (nessuno può
+  assegnarsi un ruolo in `org_members`) sono nel repository ma vanno ancora applicate a mano su Supabase.
+- Le nuove registrazioni sono disattivate in Supabase dal 29/12/2026.
 - Le funzioni AI sono state rimosse; `VITE_AI_PROXY_URL` resta solo come nome storico per l'invio email.
 - La password di test è nella cronologia pubblica di git dal 20/03/2026. La cronologia non viene
   riscritta: gli account che la usavano sono stati eliminati o hanno cambiato password il 29/12/2026.
@@ -152,6 +158,8 @@ separato: il via a `tf-pubblica` non vale come via al merge.
 - Non aprire, copiare o committare `.env.local`, `.env.e2e`, `passwords/` ed `e2e/.auth/`.
 - Non scrivere credenziali, nemmeno di test, in codice, documentazione o commit. Nel frontend va solo
   la anon key, mai la `service_role`.
+- Non reintrodurre dati dimostrativi scritti dal client: anche `npm run dev` e gli E2E usano il
+  Supabase reale. Un'organizzazione senza progetti resta vuota.
 - Non modificare o rinumerare migrazioni esistenti, e non indebolire la RLS per far funzionare la UI.
 - Non aggiornare `bundle-budget.json` solo per far passare la CI: prima capire la crescita.
 - Non aggiungere dipendenze senza verificarne il peso sul bundle.

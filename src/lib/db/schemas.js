@@ -40,7 +40,8 @@ const visibility = z.enum(['all', 'team', 'private']).catch('all')
 
 const orgRole = z.enum(['admin', 'manager', 'member', 'guest'])
 
-const projectRole = z.enum(['admin', 'manager', 'member', 'viewer'])
+// Same roles accepted by the add_project_member RPC (migration 066).
+const projectRole = z.enum(['owner', 'editor', 'viewer', 'member'])
 
 const projectStatus = z.enum(['active', 'on_hold', 'completed', 'archived']).catch('active')
 

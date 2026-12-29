@@ -101,18 +101,6 @@ jobs:
           E2E_PASSWORD: ${{ secrets.E2E_PASSWORD }}
           E2E_TOTP_SECRET: ${{ secrets.E2E_TOTP_SECRET }}
 
-      - name: Upload Playwright report
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: playwright-report-auth
-          path: playwright-report/
-          retention-days: 7
-
-      - name: Upload test traces
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: playwright-traces-auth
-          path: test-results/
-          retention-days: 7
+      # Niente upload di artefatti: il repository è pubblico e report, tracce e
+      # screenshot di questi test contengono credenziali, token di sessione e dati
+      # reali. Per il debug: rieseguire in locale (vedi CLAUDE.md).

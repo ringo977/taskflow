@@ -44,7 +44,6 @@ vi.mock('@/utils/routing', () => ({
 // ── Mock @/constants ──────────────────────────────────────────
 vi.mock('@/constants', () => ({
   EMPTY_FILTERS: { q: '', pri: 'all', who: 'all', due: 'all', done: 'all', tag: 'all' },
-  seedFor: vi.fn((orgId) => ({ projs: [] })),
   oget: vi.fn((obj, key, fallback) => fallback),
 }))
 

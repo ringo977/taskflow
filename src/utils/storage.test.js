@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest'
-import { storage, sidebarStorage, seedStorage, signupOrgStorage } from './storage'
+import { storage, sidebarStorage, signupOrgStorage } from './storage'
 
 beforeEach(() => localStorage.clear())
 
@@ -81,17 +81,6 @@ describe('sidebarStorage', () => {
   it('round-trips collapsed state', () => {
     sidebarStorage.set({ sec1: true, sec2: false })
     expect(sidebarStorage.get()).toEqual({ sec1: true, sec2: false })
-  })
-})
-
-describe('seedStorage', () => {
-  it('returns false for unseeded org', () => {
-    expect(seedStorage.isDone('org1')).toBe(false)
-  })
-
-  it('returns true after marking done', () => {
-    seedStorage.markDone('org1')
-    expect(seedStorage.isDone('org1')).toBe(true)
   })
 })
 

@@ -208,12 +208,12 @@ describe('OrgRoleSchema', () => {
 })
 
 describe('ProjectRoleSchema', () => {
-  it.each(['admin', 'manager', 'member', 'viewer'])('accepts %s', (role) => {
+  it.each(['owner', 'editor', 'viewer', 'member'])('accepts %s', (role) => {
     expect(validate(ProjectRoleSchema, role)).toBe(role)
   })
 
-  it('rejects invalid role', () => {
-    expect(() => validate(ProjectRoleSchema, 'owner')).toThrow(/Validation failed/)
+  it.each(['admin', 'manager', 'superadmin'])('rejects %s, which is not a project role', (role) => {
+    expect(() => validate(ProjectRoleSchema, role)).toThrow(/Validation failed/)
   })
 })
 

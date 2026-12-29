@@ -20,6 +20,12 @@ try {
   // .env.e2e not present — env vars must be set externally
 }
 
+// Traces and screenshots of logged-in pages hold session tokens and real data:
+// never record them in CI, where the repository (and its artifacts) is public.
+const privateCapture = process.env.CI
+  ? { trace: 'off', screenshot: 'off' }
+  : {}
+
 /**
  * Playwright E2E configuration for TaskFlow.
  *
@@ -66,7 +72,8 @@ export default defineConfig({
     {
       name: 'setup',
       testMatch: /auth\.setup\.js/,
-      use: { ...devices['Desktop Chrome'] },
+      // Types the real password and TOTP code: never recorded, not even locally.
+      use: { ...devices['Desktop Chrome'], trace: 'off', screenshot: 'off' },
     },
 
     /* ── Auth: requires Supabase backend; reuses the saved session ── */
@@ -74,7 +81,7 @@ export default defineConfig({
       name: 'auth',
       testMatch: /auth-app|dashboard-layout|permissions-viewer|templates|multi-assignee/,
       dependencies: ['setup'],
-      use: { ...devices['Desktop Chrome'], storageState: 'e2e/.auth/state.json' },
+      use: { ...devices['Desktop Chrome'], storageState: 'e2e/.auth/state.json', ...privateCapture },
     },
   ],
 

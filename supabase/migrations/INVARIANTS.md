@@ -48,6 +48,16 @@ UPDATE/DELETE RLS policies using `author_id = auth.uid()`.
 **027 must come after 026** to ensure audit triggers remain intact when
 `assignee_name` is removed.
 
+### `047` → `066`
+`066_project_member_authorization.sql` makes the project member RPCs call
+`has_required_aal()`, created by `047_require_aal2.sql`.
+**066 must come after 047.**
+
+### `040` → `067`
+`067_org_members_self_enrollment.sql` replaces the `org_members` INSERT/DELETE
+policies created by `006` and `040`, which let users choose their own role.
+**067 must come after 040.** Never re-run 006 or 040 once 067 is applied.
+
 ---
 
 ## Indexes

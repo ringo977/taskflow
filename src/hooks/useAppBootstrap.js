@@ -1,17 +1,16 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react'
 import { logger } from '@/utils/logger'
-import { storage, seedStorage } from '@/utils/storage'
+import { storage } from '@/utils/storage'
 import { supabase } from '@/lib/supabase'
 import { getMfaLevel, getFactors } from '@/lib/auth'
 import {
   fetchOrgData, fetchSectionRows,
   ensureOrgMembership, fetchUserOrgIds,
-  seedOrg,
 } from '@/lib/db'
 import { useRealtimeSync } from '@/hooks/useRealtimeSync'
 import { useLocalStorageSync } from '@/hooks/useLocalStorageSync'
 import { INITIAL_ORGS } from '@/data/orgs'
-import { seedFor, oget } from '@/constants'
+import { oget } from '@/constants'
 import { deferAuthWork } from '@/utils/routing'
 
 const log = logger('Bootstrap')
@@ -38,10 +37,10 @@ export function useAppBootstrap() {
   const [orgs, setOrgs] = useState(() => storage.get('orgs', INITIAL_ORGS))
   const [activeOrgId, setActiveOrgId] = useState(() => storage.get('activeOrgId', 'polimi'))
 
-  const [projs, setProjs] = useState(() => oget(activeOrgId, 'projs', seedFor(activeOrgId).projs))
-  const [ports, setPorts] = useState(() => oget(activeOrgId, 'ports', seedFor(activeOrgId).ports))
-  const [secs, setSecs] = useState(() => oget(activeOrgId, 'secs', seedFor(activeOrgId).secs))
-  const [tasks, setTasks] = useState(() => oget(activeOrgId, 'tasks', seedFor(activeOrgId).tasks))
+  const [projs, setProjs] = useState(() => oget(activeOrgId, 'projs', []))
+  const [ports, setPorts] = useState(() => oget(activeOrgId, 'ports', []))
+  const [secs, setSecs] = useState(() => oget(activeOrgId, 'secs', {}))
+  const [tasks, setTasks] = useState(() => oget(activeOrgId, 'tasks', []))
   const [myProjectRoles, setMyProjectRoles] = useState({})
 
   // ── Refs ──────────────────────────────────────────────────────
@@ -60,20 +59,10 @@ export function useAppBootstrap() {
     setDbStatus('syncing')
     try {
       const data = await fetchOrgData(orgId)
-      if (data.projs.length === 0 && !seedStorage.isDone(orgId)) {
-        const seed = seedFor(orgId)
-        await seedOrg(orgId, seed)
-        seedStorage.markDone(orgId)
-        const seeded = await fetchOrgData(orgId)
-        setProjs(seeded.projs); setPorts(seeded.ports)
-        setSecs(seeded.secs);   setTasks(seeded.tasks)
-        setMyProjectRoles(seeded.myProjectRoles ?? {})
-      } else {
-        seedStorage.markDone(orgId)
-        setProjs(data.projs); setPorts(data.ports)
-        setSecs(data.secs);   setTasks(data.tasks)
-        setMyProjectRoles(data.myProjectRoles ?? {})
-      }
+      // An empty org stays empty: never write demo data from the client.
+      setProjs(data.projs); setPorts(data.ports)
+      setSecs(data.secs);   setTasks(data.tasks)
+      setMyProjectRoles(data.myProjectRoles ?? {})
       // Cache section rows for mutations
       secRowsRef.current = await fetchSectionRows(orgId)
       setDbStatus('supabase')
@@ -259,10 +248,10 @@ export function useAppBootstrap() {
   const switchOrg = async (newOrgId) => {
     setActiveOrgId(newOrgId)
     // Load from localStorage immediately for snappy UX
-    setProjs(oget(newOrgId, 'projs', seedFor(newOrgId).projs))
-    setPorts(oget(newOrgId, 'ports', seedFor(newOrgId).ports))
-    setSecs(oget(newOrgId, 'secs', seedFor(newOrgId).secs))
-    setTasks(oget(newOrgId, 'tasks', seedFor(newOrgId).tasks))
+    setProjs(oget(newOrgId, 'projs', []))
+    setPorts(oget(newOrgId, 'ports', []))
+    setSecs(oget(newOrgId, 'secs', {}))
+    setTasks(oget(newOrgId, 'tasks', []))
     setMyProjectRoles({})
     // Then sync from Supabase
     await loadOrgData(newOrgId)
