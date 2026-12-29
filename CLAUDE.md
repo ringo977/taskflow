@@ -75,8 +75,8 @@ node scripts/check-timesheets.mjs   # timesheet, bilanci, Excel │ non sono in 
 node scripts/check-workspace.mjs    # visibilità, inbox, gruppi ┘ lanciarli a mano
 ```
 
-- `npm run lint` in locale analizza anche `playwright-report/` e `coverage/`, se presenti, e produce
-  migliaia di falsi errori. Su `src` gli errori sono 0 (i warning sono noti).
+- `npm run lint` esclude gli artefatti generati (`dist/`, `coverage/`, `playwright-report/`). Gli errori
+  attesi sono 0; i warning su `src` sono noti.
 - E2E: `npm run e2e:smoke` non richiede login; `npm run e2e:auth` accede al **Supabase reale** con le
   credenziali di `.env.e2e`. Lanciarli solo su richiesta.
 - `e2e/supervision.spec.js` non rientra in nessun progetto di `playwright.config.js`: oggi non gira.
@@ -93,6 +93,22 @@ node scripts/check-workspace.mjs    # visibilità, inbox, gruppi ┘ lanciarli a
 5. Tag `vX.Y` sul merge commit.
 
 La versione mostrata agli utenti è scritta a mano in `src/layout/Sidebar.jsx`.
+
+### Alias locali
+
+Definiti in `.git/config` sul Mac di Marco: non sono versionati e in un nuovo clone vanno ricreati.
+
+- `git tf-inizia X.Y`: con albero pulito, aggiorna `main` in fast-forward e crea `release/X.Y`.
+  Non fa push.
+- `git tf-pubblica`: da `release/X.Y`, con tutte le modifiche in stage e la versione aggiornata in
+  `Sidebar.jsx`, esegue i controlli, crea il commit, fa push del solo ramo release e apre la pagina
+  della PR.
+
+Nessuno dei due fa push su `main`. `tf-pubblica` rende però pubblico il ramo: Claude lo esegue solo
+su richiesta di Marco. Il merge della PR pubblica in produzione e richiede un via esplicito e
+separato: il via a `tf-pubblica` non vale come via al merge.
+
+### Keepalive
 
 `keepalive.yml` committa su `main` ogni 3 giorni (`chore: keepalive ping [skip ci]`): fare
 `git pull --ff-only` prima di iniziare. Un commit con `[skip ci]` non avvia né CI né deploy.
@@ -125,6 +141,8 @@ La versione mostrata agli utenti è scritta a mano in `src/layout/Sidebar.jsx`.
 - `README.md` e `DEVELOPMENT.md` non descrivono la 2.25 (migrazioni, router, numero di test) e
   parlano di valori Supabase predefiniti che non esistono più.
 - Le funzioni AI sono state rimosse; `VITE_AI_PROXY_URL` resta solo come nome storico per l'invio email.
+- La password di test è nella cronologia pubblica di git dal 20/03/2026. La cronologia non viene
+  riscritta: gli account che la usavano sono stati eliminati o hanno cambiato password il 29/12/2026.
 
 ## Da non fare
 
